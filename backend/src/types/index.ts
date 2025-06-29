@@ -118,9 +118,8 @@ export interface Notification {
 export interface RegisterRequest {
   email: string;
   password: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
+  full_name: string;
+  role: string;
 }
 
 export interface LoginRequest {

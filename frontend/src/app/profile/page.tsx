@@ -7,7 +7,7 @@ import ChangePasswordForm from '../../components/ChangePasswordForm';
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
   const [formData, setFormData] = useState({
-    name: user?.name || '',
+    name: user?.full_name || '',
     email: user?.email || '',
     phone: user?.phone || '',
     bio: user?.bio || '',
