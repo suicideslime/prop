@@ -3,8 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 // import { AuthProvider } from '@/hooks/useAuth'
 import { AuthProvider } from '@/hooks/useAuth';
-
-
+import Navigation from '@/components/Navigation';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,36 +20,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        {/* <nav className="bg-white shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16">
-              <div className="flex">
-                <div className="flex-shrink-0 flex items-center">
-                  <a href="/" className="text-2xl font-bold text-indigo-600">
-                    Propitious
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-center">
-                <a
-                  href="/auth/login"
-                  className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  Login
-                </a>
-                <a
-                  href="/auth/signup"
-                  className="ml-4 bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700"
-                >
-                  Sign up
-                </a>
-              </div>
-            </div>
-          </div>
-        </nav> */}
-      <AuthProvider>
-        {children}
-      </AuthProvider>
+        <AuthProvider>
+          <Navigation />
+          {children}
+        </AuthProvider>
 
         <footer className="bg-white border-t">
           <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">

@@ -9,7 +9,7 @@ const prisma = new PrismaClient()
 // Register new user
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, fullName, phoneNumber } = req.body
+    const { email, password, role, full_name } = req.body
 
     // Debug log
     console.log('Registering email:', email);
@@ -34,9 +34,8 @@ router.post('/register', async (req, res) => {
       data: {
         email,
         password: hashedPassword,
-        full_name: fullName,
-        phone_number: phoneNumber,
-        role: 'user'
+        full_name,
+        role
       }
     })
 

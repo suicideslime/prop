@@ -3,20 +3,35 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { Home, Building2, Search, Users } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 
 export default function SignupPage() {
+  const searchParams = useSearchParams();
   const { signup, loading, error } = useAuth();
+  const role = new URLSearchParams(searchParams.toString())?.get("role") || "tenant"
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    role: 'user' as 'user' | 'host',
+    confirmPassword: '',
+    role: 'tenant' as 'tenant' | 'host',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
+
     e.preventDefault();
+    
+    if (formData.password !== formData.confirmPassword) {
+      return;
+    }
+    
     try {
-      await signup(formData.name, formData.email, formData.password, formData.role);
+      
+      
+      // Map tenant/host to backend roles
+      const backendRole = role === 'tenant' ? 'user' : 'host';
+      await signup(formData.name, formData.email, formData.password, backendRole);
     } catch (err) {
       // Error is handled by the auth context
     }
@@ -29,25 +44,69 @@ export default function SignupPage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleRoleSelect = (role: 'tenant' | 'host') => {
+    // setFormData(prev => ({ ...prev, role }));
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Create your account
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Or{' '}
-          <Link
-            href="/login"
-            className="font-medium text-indigo-600 hover:text-indigo-500"
-          >
-            sign in to your existing account
-          </Link>
-        </p>
+        <div className="text-center">
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
+            Join Propitious Home Finder
+          </h2>
+          <p className="text-sm text-gray-600">
+            Create your account to start your journey
+          </p>
+        </div>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        <div className="bg-white py-8 px-4 shadow-xl rounded-lg sm:px-10">
+          {/* Role Selection */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              I want to:
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleRoleSelect('tenant')}
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
+                  role === 'tenant'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                <div className="flex items-center mb-2">
+                  <Search className="w-5 h-5 mr-2" />
+                  <span className="font-medium">Find a Home</span>
+                </div>
+                <p className="text-xs text-gray-600">
+                  I'm looking to rent or buy a property
+                </p>
+              </button>
+              
+              <button
+                type="button"
+                onClick={() => handleRoleSelect('host')}
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
+                  role === 'host'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                <div className="flex items-center mb-2">
+                  <Building2 className="w-5 h-5 mr-2" />
+                  <span className="font-medium">List Property</span>
+                </div>
+                <p className="text-xs text-gray-600">
+                  I want to rent out my property
+                </p>
+              </button>
+            </div>
+          </div>
+
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
@@ -72,6 +131,7 @@ export default function SignupPage() {
                   value={formData.name}
                   onChange={handleChange}
                   className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Enter your full name"
                 />
               </div>
             </div>
@@ -93,6 +153,7 @@ export default function SignupPage() {
                   value={formData.email}
                   onChange={handleChange}
                   className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Enter your email address"
                 />
               </div>
             </div>
@@ -114,39 +175,62 @@ export default function SignupPage() {
                   value={formData.password}
                   onChange={handleChange}
                   className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Create a strong password"
                 />
               </div>
             </div>
 
             <div>
               <label
-                htmlFor="role"
+                htmlFor="confirmPassword"
                 className="block text-sm font-medium text-gray-700"
               >
-                I want to
+                Confirm Password
               </label>
               <div className="mt-1">
-                <select
-                  id="role"
-                  name="role"
-                  value={formData.role}
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                >
-                  <option value="user">Book accommodations</option>
-                  <option value="host">List my property</option>
-                </select>
+                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${
+                    formData.confirmPassword && formData.password !== formData.confirmPassword
+                      ? 'border-red-300'
+                      : 'border-gray-300'
+                  }`}
+                  placeholder="Confirm your password"
+                />
               </div>
+              {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                <p className="mt-1 text-sm text-red-600">
+                  Passwords do not match
+                </p>
+              )}
             </div>
 
             <div>
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                disabled={loading || formData.password !== formData.confirmPassword}
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account...' : 'Create account'}
+                {loading ? 'Creating account...' : `Create ${role === 'tenant' ? 'Tenant' : 'Host'} Account`}
               </button>
+            </div>
+
+            <div className="text-center">
+              <p className="text-sm text-gray-600">
+                Already have an account?{' '}
+                <Link
+                  href="/login"
+                  className="font-medium text-indigo-600 hover:text-indigo-500"
+                >
+                  Sign in here
+                </Link>
+              </p>
             </div>
           </form>
         </div>
