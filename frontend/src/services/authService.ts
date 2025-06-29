@@ -1,0 +1,167 @@
+import axios from 'axios';
+import { api } from './api';
+import { User } from '../types/auth';
+
+export const authService = {
+  async login(email: string, password: string): Promise<{ user: User; token: string }> {
+    try {
+      const response = await api.post('/auth/login', {
+        email,
+        password,
+      });
+      
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+      }
+      
+      // Transform backend response to match frontend User type
+      const user: User = {
+        id: response.data.user.id,
+        name: response.data.user.full_name,
+        email: response.data.user.email,
+        role: response.data.user.role,
+        createdAt: new Date().toISOString(), // Backend doesn't return these, using defaults
+        updatedAt: new Date().toISOString(),
+      };
+      
+      return {
+        user,
+        token: response.data.token
+      };
+    } catch (error: any) {
+      console.error('Login error (frontend):', error?.response?.data || error);
+      throw error;
+    }
+  },
+
+  async signup(credentials: { name: string; email: string; password: string; role: string }): Promise<{ user: User; token: string }> {
+    try {
+      const response = await api.post('/auth/register', {
+        fullName: credentials.name,
+        email: credentials.email,
+        password: credentials.password,
+      });
+      
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+      }
+      
+      // Transform backend response to match frontend User type
+      const user: User = {
+        id: response.data.user.id,
+        name: response.data.user.full_name,
+        email: response.data.user.email,
+        role: response.data.user.role,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      
+      return {
+        user,
+        token: response.data.token
+      };
+    } catch (error: any) {
+      console.error('Register error:', error?.response?.data || error);
+      throw error;
+    }
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await api.post('/auth/logout');
+    } finally {
+      localStorage.removeItem('token');
+      delete api.defaults.headers.common['Authorization'];
+    }
+  },
+
+  async getCurrentUser(): Promise<User | null> {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return null;
+
+      const response = await api.get('/auth/me');
+      
+      // Transform backend response to match frontend User type
+      const user: User = {
+        id: response.data.id,
+        name: response.data.full_name,
+        email: response.data.email,
+        role: response.data.role,
+        phone: response.data.phone_number,
+        createdAt: response.data.created_at || new Date().toISOString(),
+        updatedAt: response.data.updated_at || new Date().toISOString(),
+      };
+      
+      return user;
+    } catch (error) {
+      console.error('Get current user error:', error);
+      return null;
+    }
+  },
+
+  async updateProfile(data: { name?: string; avatar?: string }): Promise<User> {
+    const response = await api.patch('/auth/profile', data);
+    
+    // Transform backend response to match frontend User type
+    const user: User = {
+      id: response.data.id,
+      name: response.data.full_name,
+      email: response.data.email,
+      role: response.data.role,
+      phone: response.data.phone_number,
+      createdAt: response.data.created_at || new Date().toISOString(),
+      updatedAt: response.data.updated_at || new Date().toISOString(),
+    };
+    
+    return user;
+  },
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await api.post('/auth/change-password', { currentPassword, newPassword });
+  },
+
+  async verifyEmail(token: string): Promise<void> {
+    await api.post('/auth/verify-email', { token });
+  },
+
+  async resendVerificationEmail(): Promise<void> {
+    await api.post('/auth/resend-verification');
+  },
+
+  async forgotPassword(email: string): Promise<void> {
+    await api.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    await api.post('/auth/reset-password', { token, password });
+  },
+
+  async socialLogin(provider: 'google' | 'facebook', token: string): Promise<User> {
+    const response = await api.post(`/auth/${provider}`, { token });
+    localStorage.setItem('token', response.data.token);
+    api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+    
+    // Transform backend response to match frontend User type
+    const user: User = {
+      id: response.data.user.id,
+      name: response.data.user.full_name,
+      email: response.data.user.email,
+      role: response.data.user.role,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    
+    return user;
+  },
+
+  setAuthToken(token: string | null) {
+    if (token) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+      delete api.defaults.headers.common['Authorization'];
+    }
+  }
+}; 

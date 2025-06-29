@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                       String                   @id @default(uuid())
+  email                    String                   @unique
+  password                 String
+  full_name                String?
+  role                     String                   @default("user")
+  is_active                Boolean                  @default(true)
+  avatar_url               String?
+  phone_number             String?
+  created_at               DateTime                 @default(now())
+  updated_at               DateTime                 @updatedAt
+  bookings                 Booking[]
+  agentConversations       Conversation[]           @relation("AgentConversations")
+  conversations            Conversation[]
+  messages                 Message[]
+  notification_preferences NotificationPreferences?
+  properties               Property[]
+  reviews                  Review[]
+  wishlists                Wishlist[]
+
+  @@map("users")
+}
+
+model Property {
+  id              String         @id @default(uuid())
+  title           String
+  description     String
+  location        String
+  price_per_night Float
+  bedrooms        Int
+  bathrooms       Int
+  area            Float
+  images          String[]
+  amenities       String[]
+  host_id         String
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @updatedAt
+  max_guests      Int?
+  bookings        Booking[]
+  conversations   Conversation[]
+  host            User           @relation(fields: [host_id], references: [id])
+  reviews         Review[]
+  wishlists       Wishlist[]
+
+  @@map("properties")
+}
+
+model Booking {
+  id          String   @id @default(uuid())
+  property_id String
+  user_id     String
+  check_in    DateTime
+  check_out   DateTime
+  total_price Float
+  status      String   @default("pending")
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  property    Property @relation(fields: [property_id], references: [id])
+  user        User     @relation(fields: [user_id], references: [id])
+  payment     Payment?
+  review      Review?
+
+  @@map("bookings")
+}
+
+model Payment {
+  id                     String   @id @default(uuid())
+  booking_id             String   @unique
+  amount                 Float
+  currency               String   @default("USD")
+  payment_method         String
+  status                 String   @default("pending")
+  payment_intent_id      String?
+  payment_method_details Json?
+  refund_amount          Float?
+  refund_reason          String?
+  created_at             DateTime @default(now())
+  updated_at             DateTime @updatedAt
+  booking                Booking  @relation(fields: [booking_id], references: [id])
+
+  @@map("payments")
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  booking_id  String   @unique
+  property_id String
+  user_id     String
+  rating      Int
+  comment     String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  booking     Booking  @relation(fields: [booking_id], references: [id])
+  property    Property @relation(fields: [property_id], references: [id])
+  user        User     @relation(fields: [user_id], references: [id])
+
+  @@map("reviews")
+}
+
+model Wishlist {
+  id          String   @id @default(uuid())
+  user_id     String
+  property_id String
+  created_at  DateTime @default(now())
+  property    Property @relation(fields: [property_id], references: [id])
+  user        User     @relation(fields: [user_id], references: [id])
+
+  @@unique([user_id, property_id])
+  @@map("wishlists")
+}
+
+model Conversation {
+  id              String    @id @default(uuid())
+  property_id     String
+  user_id         String
+  agent_id        String
+  last_message_at DateTime  @default(now())
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  agent           User      @relation("AgentConversations", fields: [agent_id], references: [id])
+  property        Property  @relation(fields: [property_id], references: [id])
+  user            User      @relation(fields: [user_id], references: [id])
+  messages        Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id              String       @id @default(uuid())
+  conversation_id String
+  sender_id       String
+  content         String
+  status          String       @default("sent")
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+  conversation    Conversation @relation(fields: [conversation_id], references: [id])
+  sender          User         @relation(fields: [sender_id], references: [id])
+
+  @@map("messages")
+}
+
+model NotificationPreferences {
+  id                  String   @id @default(uuid())
+  user_id             String   @unique
+  email_notifications Boolean  @default(true)
+  sms_notifications   Boolean  @default(true)
+  marketing_emails    Boolean  @default(true)
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+  user                User     @relation(fields: [user_id], references: [id])
+
+  @@map("notification_preferences")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  VILLA
+  LAND
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  RENTED
+  SOLD
+}

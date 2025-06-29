@@ -1,0 +1,4 @@
+ALTER TABLE users
+  ADD COLUMN address VARCHAR(255),
+  ADD COLUMN bio TEXT,
+  ADD COLUMN avatar TEXT; 

@@ -1,0 +1,260 @@
+'use client'
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { useAuth } from '../../hooks/useAuth';
+import { Conversation, Message } from '../../types/message';
+import { messageService } from '../../services/messageService';
+
+export default function MessagesPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!user) {
+      router.push('/auth/login');
+      return;
+    }
+
+    const fetchConversations = async () => {
+      try {
+        setLoading(true);
+        const data = await messageService.getConversations();
+        setConversations(data);
+        setError(null);
+      } catch (err) {
+        setError('Failed to load conversations');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConversations();
+  }, [user, router]);
+
+  useEffect(() => {
+    if (selectedConversation) {
+      const fetchMessages = async () => {
+        try {
+          const data = await messageService.getMessages(selectedConversation.id);
+          setMessages(data);
+          // Mark unread messages as read
+          data
+            .filter(message => !message.read && message.receiver.id === user?.id)
+            .forEach(message => messageService.markAsRead(message.id));
+        } catch (err) {
+          setError('Failed to load messages');
+        }
+      };
+
+      fetchMessages();
+    }
+  }, [selectedConversation, user]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedConversation || !newMessage.trim()) return;
+
+    try {
+      const message = await messageService.sendMessage(
+        selectedConversation.id,
+        newMessage.trim()
+      );
+      setMessages([...messages, message]);
+      setNewMessage('');
+    } catch (err) {
+      setError('Failed to send message');
+    }
+  };
+
+  const getOtherParticipant = (conversation: Conversation) => {
+    return conversation.participants.find(p => p.id !== user?.id);
+  };
+
+  if (!user) return null;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Messages</h1>
+          <p className="mt-2 text-gray-600">
+            Communicate with hosts and guests
+          </p>
+        </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md mb-6">
+            {error}
+          </div>
+        )}
+
+        <div className="bg-white shadow rounded-lg overflow-hidden">
+          <div className="grid grid-cols-12 h-[600px]">
+            {/* Conversations List */}
+            <div className="col-span-4 border-r border-gray-200 overflow-y-auto">
+              {loading ? (
+                <div className="flex justify-center items-center h-full">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                </div>
+              ) : conversations.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-gray-500">No conversations yet</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-gray-200">
+                  {conversations.map(conversation => {
+                    const otherParticipant = getOtherParticipant(conversation);
+                    return (
+                      <button
+                        key={conversation.id}
+                        onClick={() => setSelectedConversation(conversation)}
+                        className={`w-full p-4 hover:bg-gray-50 focus:outline-none ${
+                          selectedConversation?.id === conversation.id
+                            ? 'bg-gray-50'
+                            : ''
+                        }`}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className="relative h-12 w-12 rounded-full overflow-hidden flex-shrink-0">
+                            <Image
+                              src={otherParticipant?.avatar || '/placeholder-avatar.jpg'}
+                              alt={otherParticipant?.name || ''}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm font-medium text-gray-900 truncate">
+                                {otherParticipant?.name}
+                              </p>
+                              {conversation.unreadCount > 0 && (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                  {conversation.unreadCount}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-500 truncate">
+                              {conversation.lastMessage?.content ||
+                                'No messages yet'}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Messages */}
+            <div className="col-span-8 flex flex-col">
+              {selectedConversation ? (
+                <>
+                  <div className="p-4 border-b border-gray-200">
+                    <div className="flex items-center space-x-3">
+                      <div className="relative h-10 w-10 rounded-full overflow-hidden">
+                        <Image
+                          src={
+                            getOtherParticipant(selectedConversation)?.avatar ||
+                            '/placeholder-avatar.jpg'
+                          }
+                          alt={
+                            getOtherParticipant(selectedConversation)?.name || ''
+                          }
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-gray-900">
+                          {getOtherParticipant(selectedConversation)?.name}
+                        </h3>
+                        <p className="text-sm text-gray-500">
+                          {selectedConversation.property.title}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                    {messages.map(message => (
+                      <div
+                        key={message.id}
+                        className={`flex ${
+                          message.sender.id === user.id
+                            ? 'justify-end'
+                            : 'justify-start'
+                        }`}
+                      >
+                        <div
+                          className={`max-w-xs px-4 py-2 rounded-lg ${
+                            message.sender.id === user.id
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-gray-100 text-gray-900'
+                          }`}
+                        >
+                          <p className="text-sm">{message.content}</p>
+                          <p
+                            className={`text-xs mt-1 ${
+                              message.sender.id === user.id
+                                ? 'text-indigo-200'
+                                : 'text-gray-500'
+                            }`}
+                          >
+                            {new Date(message.createdAt).toLocaleTimeString()}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  <form
+                    onSubmit={handleSendMessage}
+                    className="p-4 border-t border-gray-200"
+                  >
+                    <div className="flex space-x-4">
+                      <input
+                        type="text"
+                        value={newMessage}
+                        onChange={e => setNewMessage(e.target.value)}
+                        placeholder="Type a message..."
+                        className="flex-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!newMessage.trim()}
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                      >
+                        Send
+                      </button>
+                    </div>
+                  </form>
+                </>
+              ) : (
+                <div className="flex-1 flex items-center justify-center">
+                  <p className="text-gray-500">
+                    Select a conversation to start messaging
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+} 
