@@ -19,7 +19,7 @@ export const register = async (
   next: NextFunction
 ) => {
   try {
-    const { email, password, fullName, phoneNumber, role } = req.body;
+    const { email, password, full_name, role } = req.body;
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
@@ -42,8 +42,7 @@ export const register = async (
       data: {
         email,
         password: hashedPassword,
-        fullName,
-        phoneNumber,
+        full_name,
         role: userRole
       }
     });

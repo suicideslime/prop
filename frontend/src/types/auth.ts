@@ -1,6 +1,6 @@
 export interface User {
   id: string;
-  name: string;
+  full_name: string;
   email: string;
   role: 'user' | 'host';
   phone?: string;

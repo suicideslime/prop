@@ -19,6 +19,7 @@ import {
 
 const Navigation = () => {
   const { user, logout } = useAuth();
+  console.log(user?.role)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);

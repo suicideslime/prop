@@ -38,7 +38,7 @@ export const authService = {
   async signup(credentials: { name: string; email: string; password: string; role: string }): Promise<{ user: User; token: string }> {
     try {
       const response = await api.post('/auth/register', {
-        fullName: credentials.name,
+        full_name: credentials.name,
         email: credentials.email,
         password: credentials.password,
         role: credentials.role

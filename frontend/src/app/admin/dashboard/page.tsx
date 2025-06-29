@@ -283,13 +283,13 @@ export default function AdminDashboardPage() {
                                 <div className="flex-shrink-0">
                                   <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-gray-500">
                                     <span className="text-sm font-medium leading-none text-white">
-                                      {user.name.charAt(0)}
+                                      {user?.name.charAt(0)}
                                     </span>
                                   </span>
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-medium text-gray-900 truncate">
-                                    {user.name}
+                                    {user?.name}
                                   </p>
                                   <p className="text-sm text-gray-500">
                                     {user.email}

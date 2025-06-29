@@ -14,7 +14,7 @@ export class AuthService {
 
   async register(data: RegisterRequest): Promise<AuthResponse> {
     console.log('Register data:', data);
-    const { email, password, fullName, phoneNumber } = data;
+    const { email, password, full_name, role } = data;
 
     // Check if user already exists
     const existingUser = await this.pool.query(
@@ -33,9 +33,9 @@ export class AuthService {
     // Create user
     const result = await this.pool.query(
       `INSERT INTO users (
-        id, email, password, full_name, phone_number
+        id, email, password, full_name, role
       ) VALUES (gen_random_uuid(), $1, $2, $3, $4) RETURNING *`,
-      [email, passwordHash, fullName, phoneNumber]
+      [email, passwordHash, full_name, role]
     );
 
     const user = result.rows[0];

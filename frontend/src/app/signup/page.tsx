@@ -4,9 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Home, Building2, Search, Users } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 
 export default function SignupPage() {
+  const searchParams = useSearchParams();
   const { signup, loading, error } = useAuth();
+  const role = new URLSearchParams(searchParams.toString())?.get("role") || "tenant"
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -16,6 +19,7 @@ export default function SignupPage() {
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
+
     e.preventDefault();
     
     if (formData.password !== formData.confirmPassword) {
@@ -23,8 +27,10 @@ export default function SignupPage() {
     }
     
     try {
+      
+      
       // Map tenant/host to backend roles
-      const backendRole = formData.role === 'tenant' ? 'user' : 'host';
+      const backendRole = role === 'tenant' ? 'user' : 'host';
       await signup(formData.name, formData.email, formData.password, backendRole);
     } catch (err) {
       // Error is handled by the auth context
@@ -39,7 +45,7 @@ export default function SignupPage() {
   };
 
   const handleRoleSelect = (role: 'tenant' | 'host') => {
-    setFormData(prev => ({ ...prev, role }));
+    // setFormData(prev => ({ ...prev, role }));
   };
 
   return (
@@ -67,7 +73,7 @@ export default function SignupPage() {
                 type="button"
                 onClick={() => handleRoleSelect('tenant')}
                 className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
-                  formData.role === 'tenant'
+                  role === 'tenant'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
@@ -85,7 +91,7 @@ export default function SignupPage() {
                 type="button"
                 onClick={() => handleRoleSelect('host')}
                 className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
-                  formData.role === 'host'
+                  role === 'host'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
@@ -211,7 +217,7 @@ export default function SignupPage() {
                 disabled={loading || formData.password !== formData.confirmPassword}
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account...' : `Create ${formData.role === 'tenant' ? 'Tenant' : 'Host'} Account`}
+                {loading ? 'Creating account...' : `Create ${role === 'tenant' ? 'Tenant' : 'Host'} Account`}
               </button>
             </div>
 
