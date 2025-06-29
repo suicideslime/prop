@@ -41,6 +41,7 @@ export const authService = {
         fullName: credentials.name,
         email: credentials.email,
         password: credentials.password,
+        role: credentials.role
       });
       
       if (response.data.token) {

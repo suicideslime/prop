@@ -19,7 +19,7 @@ export const register = async (
   next: NextFunction
 ) => {
   try {
-    const { email, password, fullName, phoneNumber } = req.body;
+    const { email, password, fullName, phoneNumber, role } = req.body;
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
@@ -30,6 +30,10 @@ export const register = async (
       throw new AppError('Email already registered', 400);
     }
 
+    // Validate role
+    const validRoles = ['user', 'host'];
+    const userRole = validRoles.includes(role) ? role : 'user';
+
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
@@ -39,7 +43,8 @@ export const register = async (
         email,
         password: hashedPassword,
         fullName,
-        phoneNumber
+        phoneNumber,
+        role: userRole
       }
     });
 
@@ -63,7 +68,8 @@ export const register = async (
           id: user.id,
           email: user.email,
           fullName: user.fullName,
-          phoneNumber: user.phoneNumber
+          phoneNumber: user.phoneNumber,
+          role: user.role
         },
         token
       }
@@ -108,7 +114,8 @@ export const login = async (
           id: user.id,
           email: user.email,
           fullName: user.fullName,
-          phoneNumber: user.phoneNumber
+          phoneNumber: user.phoneNumber,
+          role: user.role
         },
         token
       }
