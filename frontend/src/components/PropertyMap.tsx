@@ -17,7 +17,7 @@ export function PropertyMap({ location, className = '' }: PropertyMapProps) {
     if (!mapRef.current) return;
 
     const initMap = async () => {
-      const { Map, Marker } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
+      const { Map, Marker } = await google.maps.importLibrary("maps") as any;
       
       const position = {
         lat: location.coordinates.lat,

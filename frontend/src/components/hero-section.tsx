@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -22,13 +23,16 @@ export function HeroSection() {
   return (
     <div className="relative isolate">
       {/* Background Image */}
-      <div
-        className="absolute inset-0 -z-10 h-full w-full bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/images/hero-bg.jpg')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50" />
+      <div className="absolute inset-0 -z-10">
+        <Image
+          src="https://ygyfhpuggsmldfrwcoxx.supabase.co/storage/v1/object/sign/hero-img/envato-labs-ai-a587d886-c0e4-4cba-ba37-69026d340ff8.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9hNWE0YjBkMS01NjliLTQxYjctYjkwZC05MTJkYzFhZTc2Y2IiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJoZXJvLWltZy9lbnZhdG8tbGFicy1haS1hNTg3ZDg4Ni1jMGU0LTRjYmEtYmEzNy02OTAyNmQzNDBmZjguanBnIiwiaWF0IjoxNzUxMjQxMDI0LCJleHAiOjE3ODI3NzcwMjR9.5NdGMEiojMKK0iz7dFwM0ewofMZtBo7aYPvTPtKTpa0"
+          alt="Beautiful modern home exterior with clean architecture"
+          fill
+          priority
+          className="object-cover"
+        />
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-black/40" />
       </div>
 
       {/* Content */}

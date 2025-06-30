@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,7 +48,7 @@ const AMENITIES = [
   { value: 'furnished', label: 'Furnished' },
 ];
 
-export default function PropertiesPage() {
+function PropertiesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -211,31 +211,43 @@ export default function PropertiesPage() {
           </div>
         </div>
 
-        {/* Properties Grid/List */}
+        {/* Properties Grid */}
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Icons.spinner className="h-8 w-8 animate-spin" />
           </div>
         ) : error ? (
           <div className="text-center py-12">
-            <p className="text-red-500">Failed to load properties. Please try again.</p>
+            <p className="text-red-500">Error loading properties: {error}</p>
           </div>
         ) : properties.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">No properties found matching your criteria.</p>
+            <p className="text-muted-foreground">No properties found.</p>
           </div>
         ) : (
-          <div className={view === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'space-y-6'}>
+          <div className={`grid gap-6 ${
+            view === 'grid' 
+              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
+              : 'grid-cols-1'
+          }`}>
             {properties.map((property) => (
               <PropertyCard
                 key={property.id}
                 property={property}
-                view={view}
+                onClick={() => router.push(`/properties/${property.id}`)}
               />
             ))}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+export default function PropertiesPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <PropertiesPageContent />
+    </Suspense>
   );
 } 
