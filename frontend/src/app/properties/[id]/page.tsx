@@ -39,22 +39,21 @@ export default function PropertyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
-  console.log(params.id);
-  useEffect(() => {
-    const fetchProperty = async () => {
-      try {
-        const response = await api.get(`/properties/${params.id}`);
-        setProperty(response.data);
-      } catch (err) {
-        console.error('Error fetching property:', err);
-        setError('Failed to load property details. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchProperty = async () => {
+  //     try {
+  //       const response = await api.get(`/properties/${params.id}`);
+  //       setProperty(response.data);
+  //     } catch (err) {
 
-    fetchProperty();
-  }, [params.id]);
+  //       setError('Failed to load property details. Please try again.');
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchProperty();
+  // }, [params.id]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-NG', {
