@@ -35,7 +35,7 @@ interface Property {
 export default function PropertyPage() {
   const params = useParams();
   const { user } = useAuth();
-  const [property, setProperty] = useState<Property | []>([]);
+  const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
