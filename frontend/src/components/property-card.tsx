@@ -22,9 +22,10 @@ interface Property {
 interface PropertyCardProps {
   property: Property;
   view: 'grid' | 'list';
+  onClick?: () => void;
 }
 
-export function PropertyCard({ property, view }: PropertyCardProps) {
+export function PropertyCard({ property, view  ,onClick }: PropertyCardProps) {
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',

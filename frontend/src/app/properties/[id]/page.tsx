@@ -93,7 +93,7 @@ export default function PropertyPage() {
           <div className="space-y-4">
             <div className="relative aspect-video">
               <Image
-                src={property.images[selectedImage]}
+                src={(property.images || [])[selectedImage]}
                 alt={property.title}
                 fill
                 className="object-cover rounded-lg"

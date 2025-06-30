@@ -2,11 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { PropertyCard } from "@/components/property-card"
 import { useProperties } from "@/hooks/useProperties"
 
 export function FeaturedProperties() {
+  const router = useRouter()
   const { properties, loading, error } = useProperties({
     search: "",
     type: "",
@@ -16,7 +18,7 @@ export function FeaturedProperties() {
     sort: "date_desc",
   })
 
-  const featuredProperties = properties.slice(0, 4)
+  const featuredProperties = properties?.slice(0, 4) || []
 
   if (loading) {
     return (
@@ -56,6 +58,7 @@ export function FeaturedProperties() {
             key={property.id}
             property={property}
             view="grid"
+            onClick={() => router.push(`/properties/${property.id}`)}
           />
         ))}
       </div>
