@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../../../../contexts/AuthContext';
-import { propertyService } from '../../../../services/propertyService';
-import { Property } from '../../../../types/property';
+import { useAuth } from '@/hooks/useAuth';
+import { propertyService } from '@/services/propertyService';
+import { Property } from '@/types/property';
 
 type PropertyFormData = Omit<Property, 'id' | 'host' | 'reviews' | 'rating' | 'createdAt' | 'updatedAt'>;
 
