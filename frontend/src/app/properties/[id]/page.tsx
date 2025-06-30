@@ -129,7 +129,7 @@ export default function PropertyPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Icons.users className="h-5 w-5 text-muted-foreground" />
+                <Icons.sun className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="text-sm text-muted-foreground">Max Guests</p>
                   <p className="font-semibold">{property.maxGuests}</p>
