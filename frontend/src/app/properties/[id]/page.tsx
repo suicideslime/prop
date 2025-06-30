@@ -9,28 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/ui/icons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
+import { Property } from '@/types/property';
 import { api } from '@/services/api';
-
-interface Property {
-  id: string;
-  title: string;
-  description: string;
-  price_per_night: number;
-  location: string;
-  property_type: string;
-  bedrooms: number;
-  bathrooms: number;
-  area: number;
-  images: string[];
-  amenities: string[];
-  created_at: string;
-  host: {
-    id: string;
-    full_name: string;
-    email: string;
-    phone_number: string;
-  };
-}
 
 export default function PropertyPage() {
   const params = useParams();
@@ -39,7 +19,7 @@ export default function PropertyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
-  console.log(params.id);
+  
   useEffect(() => {
     const fetchProperty = async () => {
       try {
@@ -93,30 +73,32 @@ export default function PropertyPage() {
           <div className="space-y-4">
             <div className="relative aspect-video">
               <Image
-                src={(property.images || [])[selectedImage]}
+                src={(property.images || [])[selectedImage] || '/placeholder-property.jpg'}
                 alt={property.title}
                 fill
                 className="object-cover rounded-lg"
               />
             </div>
-            <div className="grid grid-cols-4 gap-4">
-              {property.images.map((image, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`relative aspect-video ${
-                    selectedImage === index ? 'ring-2 ring-primary' : ''
-                  }`}
-                >
-                  <Image
-                    src={image}
-                    alt={`${property.title} - Image ${index + 1}`}
-                    fill
-                    className="object-cover rounded-lg"
-                  />
-                </button>
-              ))}
-            </div>
+            {property.images && property.images.length > 1 && (
+              <div className="grid grid-cols-4 gap-4">
+                {property.images.map((image, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImage(index)}
+                    className={`relative aspect-video ${
+                      selectedImage === index ? 'ring-2 ring-primary' : ''
+                    }`}
+                  >
+                    <Image
+                      src={image}
+                      alt={`${property.title} - Image ${index + 1}`}
+                      fill
+                      className="object-cover rounded-lg"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Property Details */}
@@ -124,9 +106,11 @@ export default function PropertyPage() {
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="text-3xl font-bold">{property.title}</h1>
-                <p className="text-muted-foreground mt-2">{property.location}</p>
+                <p className="text-muted-foreground mt-2">
+                  {property.location.city}, {property.location.country}
+                </p>
               </div>
-              <Badge variant="secondary">{property.property_type}</Badge>
+              <Badge variant="secondary">{property.type}</Badge>
             </div>
 
             <div className="grid grid-cols-3 gap-4 mt-6">
@@ -145,10 +129,10 @@ export default function PropertyPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Icons.ruler className="h-5 w-5 text-muted-foreground" />
+                <Icons.users className="h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Area</p>
-                  <p className="font-semibold">{property.area} sq ft</p>
+                  <p className="text-sm text-muted-foreground">Max Guests</p>
+                  <p className="font-semibold">{property.maxGuests}</p>
                 </div>
               </div>
             </div>
@@ -181,7 +165,8 @@ export default function PropertyPage() {
         <div className="space-y-6">
           {/* Price Card */}
           <Card className="p-6">
-            <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
+            <p className="text-3xl font-bold">{formatPrice(property.pricePerNight)}</p>
+            <p className="text-sm text-muted-foreground">per night</p>
             <Button className="w-full mt-4">
               {user ? 'Contact Owner' : 'Sign in to Contact'}
             </Button>
@@ -193,15 +178,19 @@ export default function PropertyPage() {
             <div className="space-y-4">
               <div>
                 <p className="text-sm text-muted-foreground">Name</p>
-                <p className="font-medium">{property.host.full_name}</p>
+                <p className="font-medium">{property.host.name}</p>
               </div>
+              {property.host.bio && (
+                <div>
+                  <p className="text-sm text-muted-foreground">Bio</p>
+                  <p className="font-medium">{property.host.bio}</p>
+                </div>
+              )}
               <div>
-                <p className="text-sm text-muted-foreground">Email</p>
-                <p className="font-medium">{property.host.email}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Phone</p>
-                <p className="font-medium">{property.host.phone_number}</p>
+                <p className="text-sm text-muted-foreground">Member since</p>
+                <p className="font-medium">
+                  {new Date(property.host.joinedAt).toLocaleDateString()}
+                </p>
               </div>
             </div>
           </Card>

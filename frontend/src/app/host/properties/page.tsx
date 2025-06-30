@@ -2,9 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { useAuth } from '../../../hooks/useAuth';
-import { Property } from '../../../types/property';
-import { propertyService } from '../../../services/propertyService';
+import { useAuth } from '@/hooks/useAuth';
+import { Property } from '@/types/property';
+import { propertyService } from '@/services/propertyService';
 
 export default function HostPropertiesPage() {
   const router = useRouter();
