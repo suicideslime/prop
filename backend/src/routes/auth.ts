@@ -127,20 +127,21 @@ router.get('/me', async (req, res) => {
       return res.status(401).json({ error: 'No token provided' })
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') as any
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key') 
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      select: {
-        id: true,
-        email: true,
-        full_name: true,
-        role: true,
-        phone_number: true,
-        created_at: true,
-        updated_at: true
-      }
-    })
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        where: { id: (decoded as any).serId },
+        select: {
+            id: true,
+            email: true,
+            full_name: true,
+            role: true,
+            phone_number: true,
+            created_at: true,
+            updated_at: true,
+        },
+    });
 
     if (!user) {
       return res.status(404).json({ error: 'User not found' })

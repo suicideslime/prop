@@ -14,8 +14,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "^5.10.0",
+    "@prisma/client": "^6.10.1",
     "@supabase/supabase-js": "^2.50.0",
+    "@types/morgan": "^1.9.10",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -37,7 +38,7 @@
     "@types/node": "^20.11.20",
     "@types/pg": "^8.15.2",
     "nodemon": "^3.1.10",
-    "prisma": "^5.10.0",
+    "prisma": "^6.10.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
   },
