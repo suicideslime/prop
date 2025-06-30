@@ -1,12 +1,13 @@
+"use client"
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../../../contexts/AuthContext';
-import { User } from '../../../types/user';
-import { Property } from '../../../types/property';
-import { Booking } from '../../../types/booking';
-import { userService } from '../../../services/userService';
-import { propertyService } from '../../../services/propertyService';
-import { bookingService } from '../../../services/bookingService';
+import { useAuth } from '@/hooks/useAuth';
+import { User } from '@/types/user';
+import { Property } from '@/types/property';
+import { Booking } from '@/types/booking';
+import { userService } from '@/services/userService';
+import { propertyService } from '@/services/propertyService';
+import { bookingService } from '@/services/bookingService';
 
 interface DashboardStats {
   totalUsers: number;
@@ -27,7 +28,7 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'properties' | 'bookings'>('overview');
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'host') {
       router.push('/');
       return;
     }
@@ -35,16 +36,23 @@ export default function AdminDashboardPage() {
     const fetchStats = async () => {
       try {
         setLoading(true);
-        const [users, properties, bookings] = await Promise.all([
+        const [users, properties
+          , 
+          // bookings
+
+        ] = await Promise.all([
           userService.getAllUsers(),
           propertyService.getAllProperties(),
-          bookingService.getAllBookings(),
+          // bookingService.getAllBookings(),
         ]);
 
-        const totalRevenue = bookings.reduce(
-          (sum, booking) => sum + booking.totalPrice,
-          0
-        );
+        const totalRevenue =  [] as any
+        //  bookings.reduce(
+        //   (sum, booking) => sum + booking.totalPrice,
+        //   0
+        // );
+
+        let bookings = [] as any
 
         setStats({
           totalUsers: users.length,
@@ -66,7 +74,7 @@ export default function AdminDashboardPage() {
     fetchStats();
   }, [user, router]);
 
-  if (!user || user.role !== 'admin') return null;
+  if (!user || user.role !== 'host') return null;
 
   return (
     <div className="min-h-screen bg-gray-50">

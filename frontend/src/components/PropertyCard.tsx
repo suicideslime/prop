@@ -56,7 +56,7 @@ export default function PropertyCard({ property, onClick }: PropertyCardProps) {
         <div className="mt-4 flex items-center justify-between">
           <div>
             <span className="text-lg font-semibold text-gray-900">
-              ${property.price}
+              ${property.pricePerNight}
             </span>
             <span className="text-sm text-gray-500"> / night</span>
           </div>

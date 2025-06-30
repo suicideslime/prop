@@ -2,9 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { useAuth } from '../../../contexts/AuthContext';
-import { Booking } from '../../../types/booking';
-import { bookingService } from '../../../services/bookingService';
+import { useAuth } from '@/hooks/useAuth';
+import { Booking } from '@/types/booking';
+import { bookingService } from '@/services/bookingService';
 
 export default function HostDashboardPage() {
   const router = useRouter();

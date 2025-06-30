@@ -15,7 +15,7 @@ export const propertyService = {
     return response.data;
   },
 
-  async createProperty(data: Omit<Property, 'id' | 'host' | 'reviews' | 'rating' | 'createdAt' | 'updatedAt'>): Promise<Property> {
+  async createProperty(data: any): Promise<Property> {
     const response = await axios.post(`${API_URL}/properties`, data);
     return response.data;
   },

@@ -5,9 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { Property } from '../types/property';
 import { propertyService } from '../services/propertyService';
 
-interface BookingFormProps {
-  property: Property;
-}
+interface BookingFormProps  {
+  property: Property & {price:number};
+} 
 
 export default function BookingForm({ property }: BookingFormProps) {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function BookingForm({ property }: BookingFormProps) {
 
   const calculateTotalPrice = () => {
     const nights = calculateTotalNights();
-    return nights * property.price;
+    return nights * (property as any).price;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

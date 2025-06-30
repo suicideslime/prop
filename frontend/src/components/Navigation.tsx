@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const Navigation = () => {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAuth() as any;
   console.log(user?.role)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
