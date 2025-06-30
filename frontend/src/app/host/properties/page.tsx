@@ -22,7 +22,8 @@ export default function HostPropertiesPage() {
     const fetchProperties = async () => {
       try {
         setLoading(true);
-        const data = await propertyService.getHostProperties();
+        const data = []
+        //  await propertyService.getHostProperties();
         setProperties(data);
         setError(null);
       } catch (err) {
