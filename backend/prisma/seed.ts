@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
+import { prisma } from "./index"
 
 async function main() {
   // Create test user
@@ -43,5 +41,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await prisma.$disconnect();                                               
   }); 

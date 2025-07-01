@@ -10,13 +10,14 @@ import paymentRoutes from "./routes/payments";
 import reviewRoutes from "./routes/reviews";
 import wishlistRoutes from "./routes/wishlists";
 import morgan from "morgan";
+import { prisma } from "./config/prisma";
 // import conversationRoutes from './routes/conversations'; // Not found, comment out
 // import messageRoutes from './routes/message.routes';
 
 dotenv.config();
 
 const app = express();
-const prisma = new PrismaClient();
+// const prisma = new PrismaClient();
 const port = process.env.PORT || 3001;
 
 // Middleware
