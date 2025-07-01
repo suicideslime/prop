@@ -1,4 +1,4 @@
-'use client';
+"use client"
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
@@ -25,6 +25,7 @@ export default function PropertyPage() {
       try {
         const response = await api.get(`/properties/${params.id}`);
         setProperty(response.data);
+        console.log(response)
       } catch (err) {
         console.error('Error fetching property:', err);
         setError('Failed to load property details. Please try again.');

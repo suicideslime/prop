@@ -23,7 +23,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { PropertyCard } from '@/components/property-card';
+import { PropertyCard } from '@/components/ui/property-card';
 import { useProperties } from '@/hooks/useProperties';
 
 const SORT_OPTIONS = [

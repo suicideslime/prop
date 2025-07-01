@@ -1,148 +1,220 @@
 'use client'
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AuthState, User, LoginCredentials, SignupCredentials } from '../types/auth';
-import { authService } from '../services/authService';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-interface AuthContextType extends AuthState {
-  login: (credentials: LoginCredentials) => Promise<void>;
-  signup: (credentials: SignupCredentials) => Promise<void>;
-  logout: () => Promise<void>;
-  updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
-  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+import { User, Session } from '@supabase/supabase-js';
+import { fetchUserProfile, UserProfile, getVerificationStatus } from '@/utils/userUtils';
+import { api } from '@/services/api';
+
+// Define AuthTokens type
+interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+interface AuthContextProps {
+  user: User | null;
+  session: Session | null;
+  userProfile: UserProfile | null;
+  isVerified: boolean;
+  verificationStatus: string | null;
+  userRoles: string[];
+  isLoading: boolean;
+  signIn: (email: string, password: string) => Promise<{
+    error: Error | null;
+    data: any | null;
+  }>;
+  signUp: (
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+    phoneNumber: string
+  ) => Promise<{
+    error: Error | null;
+    data: any | null;
+  }>;
+  signOut: () => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUserProfile: () => Promise<void>;
+}
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const [state, setState] = useState<AuthState>({
-    user: null,
-    token: null,
-    loading: true,
-    error: null,
-  });
+const AuthContext = createContext<AuthContextProps>({
+  user: null,
+  session: null,
+  userProfile: null,
+  isVerified: false,
+  verificationStatus: null,
+  userRoles: [],
+  isLoading: true,
+  signIn: async () => ({ error: null, data: null }),
+  signUp: async () => ({ error: null, data: null }),
+  signOut: async () => {},
+  logout: async () => {},
+  refreshUserProfile: async () => {},
+});
+
+export const useAuth = () => useContext(AuthContext);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isVerified, setIsVerified] = useState(false);
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [tokens, setTokens] = useState<AuthTokens | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check for stored token on mount
-    const token = localStorage.getItem('token');
-    if (token) {
-      authService.setAuthToken(token);
-      loadUser();
-    } else {
-      setState(prev => ({ ...prev, loading: false }));
-    }
+    const loadUser = async () => {
+      try {
+        const storedToken = localStorage.getItem('token');
+        if (storedToken) {
+          await fetchUser(storedToken);
+        }
+      } catch (err) {
+        console.error('Error loading user:', err);
+        localStorage.removeItem('token');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadUser();
   }, []);
 
-  const loadUser = async () => {
+  const fetchUser = async (token: string) => {
     try {
-      const user = await authService.getCurrentUser();
-      const token = localStorage.getItem('token');
-      setState({ user, token, loading: false, error: null });
+      const response = await api.get('/auth/me');
+      setUser(response.user);
     } catch (err) {
-      localStorage.removeItem('token');
-      authService.setAuthToken(null);
-      setState({ user: null, token: null, loading: false, error: null });
-    }
-  };
-
-  const login = async (credentials: LoginCredentials) => {
-    try {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      const { user, token } = await authService.login(credentials.email, credentials.password);
-      localStorage.setItem('token', token);
-      authService.setAuthToken(token);
-      setState({ user, token, loading: false, error: null });
-    
-    } catch (err: any) {
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: err.response?.data?.message || 'Failed to login',
-      }));
+      console.error('Error fetching user:', err);
       throw err;
     }
   };
 
-  const signup = async (credentials: SignupCredentials) => {
-    try {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      const { user, token } = await authService.signup(credentials);
-      localStorage.setItem('token', token);
-      authService.setAuthToken(token);
-      setState({ user, token, loading: false, error: null });
-      // router.push('/');
-    } catch (err: any) {
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: err.response?.data?.message || 'Failed to sign up',
-      }));
-      throw err;
+  const refreshUserProfile = async () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      await fetchUser(token);
     }
   };
 
-  const logout = async () => {
+  const signIn = async (email: string, password: string) => {
     try {
-      await authService.logout();
+      setError(null);
+      setLoading(true);
+      
+      const response = await api.post('/auth/login', { email, password });
+      const { user, token,status,message } = response.data || response;
+
+      
+      console.log('Login response:', response);
+      
+      if (status!== 'success') {
+        throw new Error(message || 'Login failed');
+      }
+      
+      
+      if (!token || !user) {
+        throw new Error('Invalid login response - missing token or user data');
+      }
+      
+      localStorage.setItem('token', token);
+      setUser(user);
+      
+      return { data: response, error: null };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred during login';
+      setError(errorMessage);
+      console.error('Login error:', err);
+      return { 
+        data: null, 
+        error: new Error(errorMessage)
+      };
     } finally {
-      localStorage.removeItem('token');
-      authService.setAuthToken(null);
-      setState({ user: null, token: null, loading: false, error: null });
-      router.push('/login');
+      setLoading(false);
     }
   };
 
-  const updateProfile = async (data: { name?: string; avatar?: string }) => {
+  const signUp = async (
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+    phoneNumber: string
+  ) => {
     try {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      const user = await authService.updateProfile(data);
-      setState(prev => ({ ...prev, user, loading: false, error: null }));
-    } catch (err: any) {
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: err.response?.data?.message || 'Failed to update profile',
-      }));
-      throw err;
+      setError(null);
+      setLoading(true);
+      
+      const response = await api.post('/auth/register', {
+        email,
+        password,
+        firstName,
+        lastName,
+        phoneNumber,
+      });
+      console.log('Register response:', response);
+      const { status,user,token,message} =response.data
+      
+      if (status !== 'success') {
+        throw new Error(message || 'Registration failed');
+      }
+      
+      // const { user, token } = response.data || response;
+      
+      if (!token || !user) {
+        throw new Error('Invalid registration response - missing token or user data');
+      }
+      
+      localStorage.setItem('token', token);
+      setUser(user);
+      
+      return { data: response, error: null };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred during registration';
+      setError(errorMessage);
+      console.error('Registration error:', err);
+      return { 
+        data: null, 
+        error: new Error(errorMessage)
+      };
+    } finally {
+      setLoading(false);
     }
   };
 
-  const changePassword = async (currentPassword: string, newPassword: string) => {
-    try {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      await authService.changePassword(currentPassword, newPassword);
-      setState(prev => ({ ...prev, loading: false, error: null }));
-    } catch (err: any) {
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: err.response?.data?.message || 'Failed to change password',
-      }));
-      throw err;
-    }
+  const signOut = async () => {
+    localStorage.removeItem('token');
+    setUser(null);
+    setSession(null);
+    setUserProfile(null);
+    setIsVerified(false);
+    setVerificationStatus(null);
+    setUserRoles([]);
+    setTokens(null);
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        ...state,
-        login,
-        signup,
-        logout,
-        updateProfile,
-        changePassword,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
+  const logout = signOut;
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-} 
+  const value = {
+    user,
+    session,
+    userProfile,
+    isVerified,
+    verificationStatus,
+    userRoles,
+    signIn,
+    signUp,
+    signOut,
+    logout,
+    loading,
+    isLoading: loading,
+    refreshUserProfile,
+    tokens,
+    error,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
