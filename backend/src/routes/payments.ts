@@ -34,6 +34,7 @@ router.get('/', protect, async (req, res) => {
     const skip = (parseInt(page as string) - 1) * parseInt(limit as string)
     const take = parseInt(limit as string)
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = {
       booking: {
         user_id: req.user!.id

@@ -38,6 +38,7 @@ router.get('/', async (req, res) => {
     const take = parseInt(limit as string)
 
     // Build filter conditions
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = {}
     if (minPrice) where.price_per_night = { gte: parseFloat(minPrice as string) }
     if (maxPrice) where.price_per_night = { ...where.price_per_night, lte: parseFloat(maxPrice as string) }

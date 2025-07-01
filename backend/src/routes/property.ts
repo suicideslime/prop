@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import { getAllProperties, getPropertyById } from '../controllers/propertyController';
+// import { Router } from 'express';
+// import { getAllProperties, getPropertyById } from '../controllers/propertyController';
 
-const router = Router();
+// const router = Router();
 
-router.get('/', getAllProperties);
-router.get('/:id', getPropertyById);
+// router.get('/', getAllProperties);
+// router.get('/:id', getPropertyById);
 
-export default router; 
+// export default router; 

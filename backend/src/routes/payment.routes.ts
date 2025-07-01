@@ -1,11 +1,11 @@
-import express from 'express';
-import { paymentController } from '../controllers/payment.controller';
+// import express from 'express';
+// import { paymentController } from '../controllers/payment.controller';
 
-const router = express.Router();
+// const router = express.Router();
 
-router.post('/escrow', paymentController.createEscrow);
-router.post('/release', paymentController.releaseEscrow);
-router.post('/refund', paymentController.refundEscrow);
-router.get('/status/:id', paymentController.getPaymentStatus);
+// router.post('/escrow', paymentController.createEscrow);
+// router.post('/release', paymentController.releaseEscrow);
+// router.post('/refund', paymentController.refundEscrow);
+// router.get('/status/:id', paymentController.getPaymentStatus);
 
-export const paymentRoutes = router; 
+// export const paymentRoutes = router; 
