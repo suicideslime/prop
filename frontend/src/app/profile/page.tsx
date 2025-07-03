@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import ChangePasswordForm from '../../components/ChangePasswordForm';
+import ChangePasswordForm from '../../components/ui/ChangePasswordForm';
 
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();

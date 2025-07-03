@@ -1,11 +1,10 @@
 "use client"
-import { Navigation } from "@/components/ui/navigation"
-import { useRouter } from "next/navigation"
-import { HeroSection } from "@/components/hero-section"
-import { CategoryCarousel } from "@/components/category-carousel"
-import { FeaturedProperties } from "@/components/featured-properties"
+import { HeroSection } from "@/components/ui/hero-section"
+import { CategoryCarousel } from "@/components/ui/category-carousel"
+import { FeaturedProperties } from "@/components/ui/featured-properties"
 import Link from "next/link"
 import { Search, Building2, Users, Star, Shield, MapPin } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 export default function HomePage() {
   const { user, loading } = {} as any

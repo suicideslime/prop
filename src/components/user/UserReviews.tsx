@@ -23,7 +23,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { getUserReviews, deleteReview, PropertyReview } from "@/utils/reviewUtils";
-import ReviewForm from "../property/ReviewForm";
+import ReviewForm from "../../../frontend/src/components/property/ReviewForm";
 
 interface UserReviewsProps {
   userId?: string;
