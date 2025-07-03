@@ -8,12 +8,17 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum Role {
+  HOST
+  USER
+}
+
 model User {
   id                       String                   @id @default(uuid())
   email                    String                   @unique
   password                 String
   full_name                String?
-  role                     String                   @default("host")
+  role                     Role?                   @default(USER)
   is_active                Boolean                  @default(true)
   avatar_url               String?
   phone_number             String?
@@ -53,7 +58,12 @@ model Property {
   wishlists       Wishlist[]
 
   @@map("properties")
+  @@index([location])
+@@index([price_per_night])
+
+  Availability Availability[]
 }
+
 
 model Booking {
   id          String   @id @default(uuid())
@@ -134,6 +144,17 @@ model Conversation {
 
   @@map("conversations")
 }
+
+model Availability {
+  id          String   @id @default(uuid())
+  property_id String
+  date        DateTime
+  is_available Boolean @default(true)
+
+  property    Property @relation(fields: [property_id], references: [id])
+  @@unique([property_id, date])
+}
+
 
 model Message {
   id              String       @id @default(uuid())

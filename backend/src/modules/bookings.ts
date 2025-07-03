@@ -8,21 +8,7 @@
 //     const { propertyId, startDate, endDate, totalPrice } = req.body;
 //     const userId = req.user!.id;
 
-//     // Check for overlapping bookings
-//     const overlapping = await prisma.booking.findFirst({
-//       where: {
-//         propertyId,
-//         OR: [
-//           {
-//             startDate: { lte: new Date(endDate) },
-//             endDate: { gte: new Date(startDate) }
-//           }
-//         ]
-//       }
-//     });
-//     if (overlapping && ['PENDING', 'CONFIRMED'].includes((overlapping as any).status)) {
-//       throw new AppError('Property is already booked for these dates', 400);
-//     }
+
 
 //     const booking = await prisma.booking.create({
 //       data: {

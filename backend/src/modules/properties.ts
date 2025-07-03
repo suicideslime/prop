@@ -31,26 +31,6 @@
 //     //   (req.files as Express.Multer.File[]).map(file => uploadToS3(file))
 //     // );
 
-//     // const property = await prisma.property.create({
-//     //   data: {
-//     //     title,
-//     //     description,
-//     //     // price: parseFloat(price),
-//     //     location,
-//     //     // latitude: parseFloat(latitude),
-//     //     // longitude: parseFloat(longitude),
-//     //     bedrooms: parseInt(bedrooms),
-//     //     bathrooms: parseInt(bathrooms),
-//     //     area: parseFloat(area),
-//     //     // propertyType,
-//     //     images: [],
-//     //     // features: JSON.parse(features),
-//     //     amenities: JSON.parse(amenities),
-//     //     houseRules: JSON.parse(houseRules),
-//     //     ownerId: req.user!.id
-//     //   }
-//     // });
-
 //   //   res.status(201).json({
 //   //     status: 'success',
 //   //     data: { property }
@@ -214,36 +194,7 @@
 // };
 
 // // Delete property
-// export const deleteProperty = async (
-//   req: Request,
-//   res: Response,
-//   next: NextFunction
-// ) => {
-//   try {
-//     const property = await prisma.property.findUnique({
-//       where: { id: req.params.id }
-//     });
 
-//     if (!property) {
-//       throw new AppError('Property not found', 404);
-//     }
-
-//     if (property.ownerId !== req.user!.id) {
-//       throw new AppError('Not authorized to delete this property', 403);
-//     }
-
-//     await prisma.property.delete({
-//       where: { id: req.params.id }
-//     });
-
-//     res.status(204).json({
-//       status: 'success',
-//       data: null
-//     });
-//   } catch (error) {
-//     next(error);
-//   }
-// };
 
 // // Search properties
 // export const searchProperties = async (

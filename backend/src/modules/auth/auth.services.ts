@@ -1,0 +1,48 @@
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcrypt";
+import { AppError } from "../../middleware/errorHandler";
+import { LoginSchema, RegisterSchema } from "../../schemas/auth.schema";
+
+export class AuthService {
+    constructor(private readonly prisma: PrismaClient) {}
+    async createUser(data: RegisterSchema) {
+        const existingUser = await this.prisma.user.findUnique({
+            where: { email: data.email },
+        });
+        if (existingUser) {
+            throw new AppError("User already exists with this email", 400);
+        }
+        const hashPassword = await bcrypt.hash(data.password, 10);
+
+        const user = await this.prisma.user.create({
+            data: {
+                ...data,
+                password: hashPassword,
+                role: data.role as any,
+            },
+        });
+        const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+    }
+
+    async login(data: LoginSchema) {
+        const user = await this.prisma.user.findUnique({
+            where: { email: data.email },
+        });
+
+        if (!user) {
+            throw new Error("Invalid Credentials");
+        }
+
+        const validatdPassword = await bcrypt.compare(
+            data.password,
+            user.password
+        );
+
+        if (!validatdPassword) {
+            throw new Error("Invalid Credentials");
+        }
+        const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+    }
+}
