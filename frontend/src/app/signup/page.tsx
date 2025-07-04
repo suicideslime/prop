@@ -21,16 +21,16 @@ function SignupPageContent() {
   const handleSubmit = async (e: React.FormEvent) => {
 
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       return;
     }
-    
+
     try {
-      
-      
+
+
       // Map tenant/host to backend roles
-      const backendRole = role === 'tenant' ? 'user' : 'host';
+      const backendRole = role === 'tenant' ? 'USER' : 'ADMIN';
       await signup(formData.name, formData.email, formData.password, backendRole);
     } catch (err) {
       // Error is handled by the auth context
@@ -72,11 +72,10 @@ function SignupPageContent() {
               <button
                 type="button"
                 onClick={() => handleRoleSelect('tenant')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
-                  role === 'tenant'
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${role === 'tenant'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 <div className="flex items-center mb-2">
                   <Search className="w-5 h-5 mr-2" />
@@ -86,15 +85,14 @@ function SignupPageContent() {
                   I'm looking to rent or buy a property
                 </p>
               </button>
-              
+
               <button
                 type="button"
                 onClick={() => handleRoleSelect('host')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${
-                  role === 'host'
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${role === 'host'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 <div className="flex items-center mb-2">
                   <Building2 className="w-5 h-5 mr-2" />
@@ -196,11 +194,10 @@ function SignupPageContent() {
                   required
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${
-                    formData.confirmPassword && formData.password !== formData.confirmPassword
+                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${formData.confirmPassword && formData.password !== formData.confirmPassword
                       ? 'border-red-300'
                       : 'border-gray-300'
-                  }`}
+                    }`}
                   placeholder="Confirm your password"
                 />
               </div>
