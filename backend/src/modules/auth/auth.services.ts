@@ -32,7 +32,7 @@ export class AuthService {
         });
 
         if (!user) {
-            throw new Error("Invalid Credentials");
+            throw new AppError("Invalid Credentials", 400);
         }
 
         const validatdPassword = await bcrypt.compare(
@@ -41,7 +41,7 @@ export class AuthService {
         );
 
         if (!validatdPassword) {
-            throw new Error("Invalid Credentials");
+            throw new AppError("Invalid Credentials", 400);
         }
         const { password, ...userWithoutPassword } = user;
         return userWithoutPassword;

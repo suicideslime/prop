@@ -2,9 +2,10 @@ import express from "express";
 import { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { protect } from "../middleware/auth";
+import { prisma } from "../config/prisma";
 
 const router = express.Router();
-const prisma = new PrismaClient();
+// const prisma = new PrismaClient();
 
 // Validation schemas
 const propertySchema = z.object({
