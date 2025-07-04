@@ -14,9 +14,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.50.0
         version: 2.50.0
-      '@types/morgan':
-        specifier: ^1.9.10
-        version: 1.9.10
       bcryptjs:
         specifier: ^2.4.3
         version: 2.4.3
@@ -69,6 +66,9 @@ importers:
       '@types/jsonwebtoken':
         specifier: ^9.0.5
         version: 9.0.10
+      '@types/morgan':
+        specifier: ^1.9.10
+        version: 1.9.10
       '@types/multer':
         specifier: ^1.4.11
         version: 1.4.13

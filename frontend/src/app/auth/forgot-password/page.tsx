@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Icons } from '@/components/ui/icons';
 import { authService } from '@/services/authService';
 
-export default function ForgotPasswordPage() {
+// export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -99,7 +99,7 @@ export default function ForgotPasswordPage() {
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Remember your password?{' '}
           <Link
-            href="/auth/login"
+            href="/login"
             className="text-primary hover:underline"
           >
             Sign in

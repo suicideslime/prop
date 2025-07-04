@@ -39,6 +39,7 @@ export const register = async (
         const userRole = validRoles.includes(role) ? role : "user";
 
         // Hash password
+        // Hash
         const hashedPassword = await bcrypt.hash(password, 12);
 
         // Create user

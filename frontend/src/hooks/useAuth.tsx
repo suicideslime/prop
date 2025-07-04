@@ -5,6 +5,7 @@ import { authService } from '@/services/authService';
 import { User } from '@/types/auth';
 
 interface AuthContextType {
+  isLoggedIn: boolean
   user: User | null;
   loading: boolean;
   error: string | null;
@@ -21,6 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isLoggedIn,setIsLoggedIn]= useState(true)
   const router = useRouter();
 
   useEffect(() => {
@@ -34,7 +36,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authService.setAuthToken(token);
         const user = await authService.getCurrentUser();
         setUser(user);
+
       }
+      !token?setIsLoggedIn(!isLoggedIn):setIsLoggedIn(isLoggedIn)
     } catch (error) {
       console.error('Auth check error:', error);
       localStorage.removeItem('token');
@@ -79,12 +83,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await authService.logout();
       setUser(null);
-      router.push('/auth/login');
+      router.push('/login');
     } catch (error) {
       console.error('Logout error:', error);
       // Still clear user state even if the API call fails
       setUser(null);
-      router.push('/auth/login');
+      router.push('/login');
     }
   };
 
@@ -122,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         updateProfile,
         changePassword,
+        isLoggedIn
       }}
     >
       {children}

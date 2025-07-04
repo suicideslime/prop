@@ -34,6 +34,7 @@ export default function NewPropertyPage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const token = localStorage.getItem("token")
   const [formData, setFormData] = useState<FormState>({
     title: '',
     description: '',
