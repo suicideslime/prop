@@ -9,6 +9,7 @@ import { Icons } from '@/components/ui/icons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
+import { useRouter } from 'next/navigation';
 
 
 interface Property {
@@ -42,6 +43,7 @@ const PropertyDetails = () => {
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState('');
       const [selectedImage, setSelectedImage] = useState(0);
+      const router = useRouter()
       useEffect(() => {
             const fetchProperty = async () => {
                   try {
@@ -183,7 +185,7 @@ const PropertyDetails = () => {
                               {/* Price Card */}
                               <Card className="p-6">
                                     <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
-                                    <Button className="w-full mt-4">
+                                    <Button className="w-full mt-4" onClick={()=>{router.push("/messages")}}>
                                           {user ? 'Contact Owner' : 'Sign in to Contact'}
                                     </Button>
                               </Card>

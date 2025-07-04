@@ -129,7 +129,7 @@ router.get('/me', async (req, res) => {
 
     const user = await prisma.user.findUnique({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        where: { id: (decoded as any).serId },
+        where: { id: (decoded as any).userId },
         select: {
             id: true,
             email: true,

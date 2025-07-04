@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '../../../../hooks/useAuth';
 import { propertyService } from '@/services/propertyService';
 import { Property } from '@/types/property';
 
@@ -29,11 +29,16 @@ interface FormState {
   maxGuests: string;
 }
 
-export default function NewPropertyPage() {
+export default function NewPropertyPlaceholder() {
+  return <div>New Property page under construction.</div>;
+}
+
+export function NewPropertyPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const token = localStorage.getItem("token")
   const [formData, setFormData] = useState<FormState>({
     title: '',
     description: '',

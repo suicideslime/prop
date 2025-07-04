@@ -18,6 +18,7 @@ export default function HostDashboardPage() {
     if (!user || user.role !== 'host') {
       router.push('/');
       return;
+      
     }
 
     const fetchBookings = async () => {

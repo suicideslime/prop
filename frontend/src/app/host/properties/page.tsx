@@ -14,8 +14,8 @@ export default function HostPropertiesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || user.role !== 'host') {
-      router.push('/');
+    if (!user || user?.role !== 'host') {
+      // router.push('/');
       return;
     }
 
@@ -32,9 +32,10 @@ export default function HostPropertiesPage() {
         setLoading(false);
       }
     };
-
+    console.log(user)
     fetchProperties();
-  }, [user, router]);
+
+  }, []);
 
   const handleDeleteProperty = async (propertyId: string) => {
     if (!confirm('Are you sure you want to delete this property?')) return;
