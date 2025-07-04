@@ -38,7 +38,7 @@ function ResetPasswordForm() {
 
     try {
       await authService.resetPassword(token, formData.password);
-      router.push('/auth/login?reset=success');
+      router.push('/login?reset=success');
     } catch (error) {
       console.error('Reset password error:', error);
       setError('Failed to reset password. Please try again.');

@@ -26,5 +26,29 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "frontend/src/components/auth", "src/components/subscription", "frontend/src/components/property", "src/components/payment", "src/components/notifications", "src/components/messaging", "frontend/src/components/analytics", "src/components/maps", "frontend/src/components/d, "frontend/src/components/admin"ashboard", "frontend/src/components/pages", "frontend/src/server"]
+  "include": [
+    "frontend/src/app",
+    "frontend/src/components/auth",
+    "frontend/src/components/subscription",
+    "frontend/src/components/property",
+    "frontend/src/components/payment",
+    "frontend/src/components/notifications",
+    "frontend/src/components/notification",
+    "frontend/src/components/messaging",
+    "frontend/src/components/analytics",
+    "frontend/src/components/maps",
+    "frontend/src/components/admin",
+    "frontend/src/components/dashboard",
+    "frontend/src/components/pages",
+    "frontend/src/components/trash",
+    "frontend/src/components/ui",
+    "frontend/src/server",
+    "frontend/src/lib",
+    "frontend/src/data",
+    "frontend/src/hooks",
+    "frontend/src/contexts",
+    "frontend/src/types",
+    "frontend/src/utils",
+    "frontend/src/services"
+  ]
 }

@@ -19,7 +19,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (!user) {
-      router.push('/auth/login');
+      router.push('/login');
       return;
     }
 
