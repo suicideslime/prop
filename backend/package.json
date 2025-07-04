@@ -4,7 +4,7 @@
   "description": "Backend for Propitious Home Finder",
   "main": "src/index.ts",
   "scripts": {
-    "start": "node ./dist/index.js",
+    "start": "node src/dist/index.js",
     "dev": "nodemon src/index.ts",
     "build": "tsc",
     "migrate": "prisma migrate dev",
