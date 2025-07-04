@@ -63,8 +63,23 @@ export class AuthController {
             }
         }
     );
-}
 
+    public me = catchAsync(async (req, res, n) => {
+        const id = req.user?.id;
+
+        if (!id) {
+            return res.status(401).json({
+                status: "fail",
+                message: "Unauthorized access",
+            });
+        }
+        const data = await this.authService.me(id);
+        res.status(201).json({
+            status: "success",
+            data,
+        });
+    });
+}
 
 // Verify email
 export const verifyEmail = async (

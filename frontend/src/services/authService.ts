@@ -87,13 +87,13 @@ export const authService = {
       
       // Transform backend response to match frontend User type
       const user: User = {
-        id: response.data.id,
-        name: response.data.full_name,
-        email: response.data.email,
-        role: response.data.role,
-        phone: response.data.phone_number,
-        createdAt: response.data.created_at || new Date().toISOString(),
-        updatedAt: response.data.updated_at || new Date().toISOString(),
+        id: response.data.data.id,
+        name: response.data.data.full_name,
+        email: response.data.data.email,
+        role: response.data.data.role,
+        phone: response.data.data.phone_number,
+        createdAt: response.data.data.created_at || new Date().toISOString(),
+        updatedAt: response.data.data.updated_at || new Date().toISOString(),
       };
       
       return user;

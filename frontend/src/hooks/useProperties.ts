@@ -47,7 +47,8 @@ export function useProperties(filters: Filters) {
 
         // ✅ Add filters to API request
         const response = await api.get(`/properties?${params.toString()}`);
-        setProperties(response.data);
+        console.log(response.data.data);
+        setProperties(response.data.data);
       } catch (err) {
         console.error('Error fetching properties:', err);
         setError('Failed to fetch properties. Please try again.');
