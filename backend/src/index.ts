@@ -10,6 +10,7 @@ import wishlistRoutes from "./routes/wishlists";
 import morgan from "morgan";
 import propertyRoutes from "./modules/properties/properties.route";
 import auth from "./modules/auth/auth.route";
+import bookingRoutes from "./modules/bookings/booking.routes";
 import { catchError } from "./middleware/error.middleware";
 
 // import conversationRoutes from './routes/conversations'; // Not found, comment out
@@ -29,7 +30,7 @@ app.use(morgan("dev"));
 // Routes
 app.use("/api/auth", auth);
 app.use("/api/properties", propertyRoutes);
-// app.use('/api/bookings', bookingRoutes);
+app.use('/api/bookings', bookingRoutes);
 // app.use("/api/payments", paymentRoutes);
 // app.use("/api/users", userRoutes);
 // app.use("/api/reviews", reviewRoutes);

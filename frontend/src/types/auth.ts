@@ -1,32 +1,34 @@
 export interface User {
-  id: string;
-  full_name: string;
-  email: string;
-  role: 'user' | 'host';
-  phone?: string;
-  bio?: string;
-  createdAt: string;
-  updatedAt: string;
+    id: string;
+    full_name?: string;
+    email: string;
+    role: "user" | "host";
+    phone?: string;
+    bio?: string;
+    createdAt: string;
+    updatedAt: string;
+    name: string;
 }
 
 export interface AuthState {
-  user: User | null;
-  token: string | null;
-  loading: boolean;
-  error: string | null;
+    user: User | null;
+    token: string | null;
+    loading: boolean;
+    error: string | null;
+    
 }
 
 export interface LoginCredentials {
-  email: string;
-  password: string;
+    email: string;
+    password: string;
 }
 
 export interface SignupCredentials extends LoginCredentials {
-  name: string;
-  role: 'user' | 'host';
+    name: string;
+    role: "user" | "host";
 }
 
 export interface AuthResponse {
-  user: User;
-  token: string;
-} 
+    user: User;
+    token: string;
+}
