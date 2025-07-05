@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isLoggedIn,setIsLoggedIn]= useState(true)
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -35,14 +35,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (token) {
         authService.setAuthToken(token);
         const user = await authService.getCurrentUser();
-        setUser(user);
-
+        if (user) {
+          setUser(user);
+          setIsLoggedIn(true);
+        } else {
+          // Invalid token, clear it
+          localStorage.removeItem('token');
+          authService.setAuthToken(null);
+          setIsLoggedIn(false);
+        }
+      } else {
+        setIsLoggedIn(false);
       }
-      !token?setIsLoggedIn(!isLoggedIn):setIsLoggedIn(isLoggedIn)
     } catch (error) {
       console.error('Auth check error:', error);
       localStorage.removeItem('token');
       authService.setAuthToken(null);
+      setIsLoggedIn(false);
     } finally {
       setLoading(false);
     }
@@ -52,42 +61,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       console.log('Login attempt started');
       setError(null);
+      setLoading(true);
       const response = await authService.login(email, password);
       console.log('Login successful:', response);
       setUser(response.user);
+      setIsLoggedIn(true);
       console.log('User set, attempting navigation to /');
       router.push('/');
       console.log('Navigation called');
     } catch (error: any) {
       console.error('Login error:', error);
-      const errorMessage = error.response?.data?.message || 'Login failed. Please try again.';
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed. Please try again.';
       setError(errorMessage);
       throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
   const signup = async (name: string, email: string, password: string, role: string) => {
     try {
       setError(null);
+      setLoading(true);
       const response = await authService.signup({ name, email, password, role });
       setUser(response.user);
+      setIsLoggedIn(true);
       router.push('/');
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Registration failed. Please try again.';
+      const errorMessage = error.response?.data?.message || error.message || 'Registration failed. Please try again.';
       setError(errorMessage);
       throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
   const logout = async () => {
     try {
       await authService.logout();
-      setUser(null);
-      router.push('/login');
     } catch (error) {
       console.error('Logout error:', error);
-      // Still clear user state even if the API call fails
+    } finally {
       setUser(null);
+      setIsLoggedIn(false);
       router.push('/login');
     }
   };
@@ -98,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const updatedUser = await authService.updateProfile(data);
       setUser(updatedUser);
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Failed to update profile.';
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to update profile.';
       setError(errorMessage);
       throw new Error(errorMessage);
     }
@@ -109,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setError(null);
       await authService.changePassword(currentPassword, newPassword);
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Failed to change password.';
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to change password.';
       setError(errorMessage);
       throw new Error(errorMessage);
     }

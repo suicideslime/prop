@@ -1,22 +1,16 @@
-
 import axios from 'axios';
-// process.env.NEXT_PUBLIC_API_URL
-const baseURL =    process.env.NEXT_PUBLIC_ENDPOINT
 
-
+const baseURL = process.env.NEXT_PUBLIC_ENDPOINT || 'http://localhost:3001';
 
 export const api = axios.create({
   baseURL,
-  // :process.env. NEXT_PUBLIC_API_URL,
   headers: {
     'Content-Type': 'application/json',
-    
   },
-
 });
-(()=>(
-  console.log(api)
-))()
+
+console.log('API Base URL:', baseURL);
+
 // Add a request interceptor
 api.interceptors.request.use(
   (config) => {
