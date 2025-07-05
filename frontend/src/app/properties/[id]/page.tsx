@@ -25,7 +25,7 @@ export default function PropertyPage() {
     const fetchProperty = async () => {
       try {
         const response = await api.get(`/properties/${params.id}`);
-        setProperty(response.data);
+        setProperty(response.data.data);
         console.log(response)
       } catch (err) {
         console.error('Error fetching property:', err);
