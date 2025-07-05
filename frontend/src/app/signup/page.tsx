@@ -31,7 +31,7 @@ function SignupPageContent() {
       
       // Map tenant/host to backend roles
       const backendRole = role === 'tenant' ? 'user' : 'host';
-      await signup(formData.name, formData.email, formData.password, backendRole);
+      await signup(formData.name, formData.email, formData.password);
     } catch (err) {
       // Error is handled by the auth context
     }
