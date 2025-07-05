@@ -10,22 +10,21 @@ export const authService = {
         password,
       });
       
-      console.log('Login response:', response.data);
-      
-      if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
+      if (response.data.data.token) {
+        localStorage.setItem('token', response.data.data.token);
         api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
       }
       
       // Transform backend response to match frontend User type
       const user: User = {
-        id: response.data.user.id,
-        name: response.data.user.full_name || response.data.user.name,
-        email: response.data.user.email,
-        role: response.data.user.role,
-        createdAt: new Date().toISOString(),
+        id: response.data.data.user.id,
+        name: response.data.data.user.full_name,
+        email: response.data.data.user.email,
+        role: response.data.data.user.role,
+        createdAt: new Date().toISOString(), // Backend doesn't return these, using defaults
         updatedAt: new Date().toISOString(),
       };
+
       
       return {
         user,

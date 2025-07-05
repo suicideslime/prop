@@ -90,9 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Registration failed. Please try again.';
       setError(errorMessage);
-      throw new Error(errorMessage);
-    } finally {
-      setLoading(false);
+      // throw new Error(errorMessage);
     }
   };
 
