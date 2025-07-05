@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/dist/index.js",
     "dev": "nodemon src/index.ts",
-    "build": "tsc",
+    "build": "tsc --build .",
     "migrate": "prisma migrate dev",
     "generate": "prisma generate"
   },
