@@ -48,7 +48,7 @@ const PropertyDetails = () => {
             const fetchProperty = async () => {
                   try {
                         const response = await api.get(`/properties/${params.id}`);
-                        setProperty(response.data);
+                        setProperty(response.data?.data || {});
                   } catch (err) {
 
                         setError('Failed to load property details. Please try again.');
