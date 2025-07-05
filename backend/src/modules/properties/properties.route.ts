@@ -4,7 +4,7 @@ import { propertyController } from "./properties.module";
 
 const router = Router();
 router.post("/create", protect, propertyController.create);
-router.get("/all", propertyController.getAll);
+router.get("", propertyController.getAll);
 router.delete("/:id", protect, propertyController.delete);
 
 export default router;

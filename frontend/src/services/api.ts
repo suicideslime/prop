@@ -10,7 +10,9 @@ export const api = axios.create({
   // :process.env. NEXT_PUBLIC_API_URL,
   headers: {
     'Content-Type': 'application/json',
+    
   },
+
 });
 (()=>(
   console.log(api)

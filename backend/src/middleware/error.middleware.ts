@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
+import { AppError } from "./errorHandler";
 
 export const catchError = (
     error: any,
@@ -36,6 +37,15 @@ export const catchError = (
                 process.env.NODE_ENV === "development"
                     ? error.message
                     : undefined,
+        });
+    }
+
+    if (error instanceof AppError) {
+        return res.status(error.statusCode).json({
+            success: false,
+            message: error.message,
+            error:
+                process.env.NODE_ENV === "development" ? error.stack : undefined,
         });
     }
     return res.status(500).json({

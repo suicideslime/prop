@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { AppError } from "../../middleware/errorHandler";
 import { LoginSchema, RegisterSchema } from "../../schemas/auth.schema";
+import { date } from "zod";
 
 export class AuthService {
     constructor(private readonly prisma: PrismaClient) {}
@@ -31,7 +32,7 @@ export class AuthService {
         });
 
         if (!user) {
-            throw new Error("Invalid Credentials");
+            throw new AppError("Invalid Credentials", 400);
         }
 
         const validatdPassword = await bcrypt.compare(
@@ -40,9 +41,18 @@ export class AuthService {
         );
 
         if (!validatdPassword) {
-            throw new Error("Invalid Credentials");
+            throw new AppError("Invalid Credentials", 400);
         }
         const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+    }
+
+    async me(id: string) {
+        const data = await this.prisma.user.findUnique({ where: { id } });
+        if (!data) {
+            throw new AppError("User not found", 404);
+        }
+        const { password, ...userWithoutPassword } = data;
         return userWithoutPassword;
     }
 }
