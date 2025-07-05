@@ -86,7 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchUser = async (token: string) => {
     try {
       const response = await api.get('/auth/me');
-      setUser(response.user);
+      setUser(response.data);
     } catch (err) {
       console.error('Error fetching user:', err);
       throw err;
@@ -156,7 +156,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         phoneNumber,
       });
       console.log('Register response:', response);
-      const { status,user,token,message} =response.data
+      const { status,user,token,message} = response.data
       
       if (status !== 'success') {
         throw new Error(message || 'Registration failed');
