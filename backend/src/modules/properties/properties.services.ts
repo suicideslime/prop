@@ -12,12 +12,17 @@ export class PropertyService {
 
     public async getById(_id: string) {
         return await prisma.property.findFirst({
-          where: {
-            id: _id,
-          },
+            where: {
+                id: _id,
+            },
+            include: {
+                host: true,
+                bookings: true,
+                reviews: true,
+            },
         });
-      }
-      
+    }
+
     public async create(data: PropertyDTO) {
         const property = await prisma.property.create({
             data,
