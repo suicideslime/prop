@@ -10,10 +10,14 @@ export class PropertyService {
         return property;
     }
 
-    public async getById(id: string) {
-        return await prisma.property.findFirst({ where: { id } });
-    }
-
+    public async getById(_id: string) {
+        return await prisma.property.findFirst({
+          where: {
+            id: _id,
+          },
+        });
+      }
+      
     public async create(data: PropertyDTO) {
         const property = await prisma.property.create({
             data,

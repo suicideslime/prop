@@ -42,7 +42,7 @@ export class PropertyController {
     });
 
     public getById = catchAsync(async (req, res, next) => {
-        const id = req.params;
+        const {id} = req.params;
         const prop = await this.propertyService.getById(
             id as unknown as string
         );
