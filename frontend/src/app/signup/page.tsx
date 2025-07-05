@@ -30,7 +30,7 @@ function SignupPageContent() {
 
 
       // Map tenant/host to backend roles
-      const backendRole = role === 'tenant' ? 'USER' : 'ADMIN';
+      const backendRole = formData.role === 'tenant' ? 'USER' : 'ADMIN';
       await signup(formData.name, formData.email, formData.password, backendRole);
     } catch (err) {
       // Error is handled by the auth context
@@ -45,7 +45,7 @@ function SignupPageContent() {
   };
 
   const handleRoleSelect = (role: 'tenant' | 'host') => {
-    // setFormData(prev => ({ ...prev, role }));
+    setFormData(prev => ({ ...prev, role }));
   };
 
   return (
@@ -72,7 +72,7 @@ function SignupPageContent() {
               <button
                 type="button"
                 onClick={() => handleRoleSelect('tenant')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${role === 'tenant'
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'tenant'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
                   }`}
@@ -89,7 +89,7 @@ function SignupPageContent() {
               <button
                 type="button"
                 onClick={() => handleRoleSelect('host')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${role === 'host'
+                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'host'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 hover:border-gray-300'
                   }`}

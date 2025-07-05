@@ -10,6 +10,8 @@ export const authService = {
         password,
       });
       
+      console.log('Login response:', response.data);
+      
       if (response.data.token) {
         localStorage.setItem('token', response.data.token);
         api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
@@ -18,10 +20,10 @@ export const authService = {
       // Transform backend response to match frontend User type
       const user: User = {
         id: response.data.user.id,
-        name: response.data.user.full_name,
+        name: response.data.user.full_name || response.data.user.name,
         email: response.data.user.email,
         role: response.data.user.role,
-        createdAt: new Date().toISOString(), // Backend doesn't return these, using defaults
+        createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
       
@@ -44,6 +46,8 @@ export const authService = {
         role: credentials.role
       });
       
+      console.log('Signup response:', response.data);
+      
       if (response.data.token) {
         localStorage.setItem('token', response.data.token);
         api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
@@ -52,7 +56,7 @@ export const authService = {
       // Transform backend response to match frontend User type
       const user: User = {
         id: response.data.user.id,
-        name: response.data.user.full_name,
+        name: response.data.user.full_name || response.data.user.name,
         email: response.data.user.email,
         role: response.data.user.role,
         createdAt: new Date().toISOString(),
@@ -87,13 +91,13 @@ export const authService = {
       
       // Transform backend response to match frontend User type
       const user: User = {
-        id: response.data.data.id,
-        name: response.data.data.full_name,
-        email: response.data.data.email,
-        role: response.data.data.role,
-        phone: response.data.data.phone_number,
-        createdAt: response.data.data.created_at || new Date().toISOString(),
-        updatedAt: response.data.data.updated_at || new Date().toISOString(),
+        id: response.data.data?.id || response.data.id,
+        name: response.data.data?.full_name || response.data.full_name || response.data.name,
+        email: response.data.data?.email || response.data.email,
+        role: response.data.data?.role || response.data.role,
+        phone: response.data.data?.phone_number || response.data.phone_number,
+        createdAt: response.data.data?.created_at || response.data.created_at || new Date().toISOString(),
+        updatedAt: response.data.data?.updated_at || response.data.updated_at || new Date().toISOString(),
       };
       
       return user;
@@ -109,7 +113,7 @@ export const authService = {
     // Transform backend response to match frontend User type
     const user: User = {
       id: response.data.id,
-      name: response.data.full_name,
+      name: response.data.full_name || response.data.name,
       email: response.data.email,
       role: response.data.role,
       phone: response.data.phone_number,
@@ -148,7 +152,7 @@ export const authService = {
     // Transform backend response to match frontend User type
     const user: User = {
       id: response.data.user.id,
-      name: response.data.user.full_name,
+      name: response.data.user.full_name || response.data.user.name,
       email: response.data.user.email,
       role: response.data.user.role,
       createdAt: new Date().toISOString(),
