@@ -15,7 +15,7 @@ export default function HostDashboardPage() {
   const [activeTab, setActiveTab] = useState<'pending' | 'upcoming' | 'past'>('pending');
 
   useEffect(() => {
-    if (!user || user.role !== 'host') {
+    if (!user) {
       router.push('/');
       return;
       
@@ -74,7 +74,9 @@ export default function HostDashboardPage() {
     }
   });
 
-  if (!user || user.role !== 'host') return null;
+  if (!user
+    
+  ) return null;
 
   return (
     <div className="min-h-screen bg-gray-50">

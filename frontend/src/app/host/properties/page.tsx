@@ -3,8 +3,24 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { Property } from '@/types/property';
-import { propertyService } from '@/services/propertyService';
+import { api } from '@/services/api';
+
+interface Property {
+  id: string;
+  title: string;
+  description: string;
+  price_per_night: number;
+  location: string;
+  host_id: string;
+  max_guests: number;
+  bedrooms: number;
+  bathrooms: number;
+  area: number;
+  amenities: string[];
+  images: string[];
+  created_at: string;
+  updated_at: string;
+}
 
 export default function HostPropertiesPage() {
   const router = useRouter();
@@ -14,41 +30,55 @@ export default function HostPropertiesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || user?.role !== 'host') {
-      // router.push('/');
+    if (!user) {
+      router.push('/');
       return;
     }
 
     const fetchProperties = async () => {
       try {
         setLoading(true);
-        const data = []
-        //  await propertyService.getHostProperties();
-        setProperties(data);
-        setError(null);
-      } catch (err) {
-        setError('Failed to load properties');
+        const response = await api.get('/properties');
+        
+        if (response.data.success) {
+          // Filter properties by current user's host_id
+          const userProperties = response.data.data.filter(
+            (property: Property) => property.host_id === user.id
+          );
+          setProperties(userProperties);
+        } else {
+          setError('Failed to load properties');
+        }
+      } catch (err: any) {
+        console.error('Error fetching properties:', err);
+        setError(err.response?.data?.message || 'Failed to load properties');
       } finally {
         setLoading(false);
       }
     };
-    console.log(user)
-    fetchProperties();
 
-  }, []);
+    console.log('Current user:', user);
+    fetchProperties();
+  }, [user, router]);
 
   const handleDeleteProperty = async (propertyId: string) => {
     if (!confirm('Are you sure you want to delete this property?')) return;
 
     try {
-      await propertyService.deleteProperty(propertyId);
-      setProperties(properties.filter(property => property.id !== propertyId));
-    } catch (err) {
-      setError('Failed to delete property');
+      const response = await api.delete(`/properties/${propertyId}`);
+      
+      if (response.data.success) {
+        setProperties(properties.filter(property => property.id !== propertyId));
+      } else {
+        setError('Failed to delete property');
+      }
+    } catch (err: any) {
+      console.error('Error deleting property:', err);
+      setError(err.response?.data?.message || 'Failed to delete property');
     }
   };
 
-  if (!user || user.role !== 'host') return null;
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -102,7 +132,7 @@ export default function HostPropertiesPage() {
               >
                 <div className="relative h-48">
                   <Image
-                    src={property.images[0] || '/placeholder-property.jpg'}
+                    src={property.images && property.images.length > 0 ? property.images[0] : '/placeholder-property.jpg'}
                     alt={property.title}
                     fill
                     className="object-cover"
@@ -113,45 +143,36 @@ export default function HostPropertiesPage() {
                     <h3 className="text-lg font-medium text-gray-900">
                       {property.title}
                     </h3>
-                    <span
-                      className={`px-2 py-1 text-xs font-medium rounded-full ${
-                        property.status === 'active'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {property.status.charAt(0).toUpperCase() +
-                        property.status.slice(1)}
+                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                      Active
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-gray-500">
-                    {property.location.city}, {property.location.country}
+                    {property.location}
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-gray-500">Price per night</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        ${property.pricePerNight}
+                        ₦{property.price_per_night?.toLocaleString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Rating</p>
+                      <p className="text-sm text-gray-500">Guests</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {property.rating ? (
-                          <span className="flex items-center">
-                            <svg
-                              className="h-4 w-4 text-yellow-400 mr-1"
-                              fill="currentColor"
-                              viewBox="0 0 20 20"
-                            >
-                              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                            </svg>
-                            {property.rating.toFixed(1)}
-                          </span>
-                        ) : (
-                          'No ratings yet'
-                        )}
+                        {property.max_guests} max
                       </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-4 text-sm text-gray-500">
+                    <div>
+                      <span className="font-medium">{property.bedrooms}</span> beds
+                    </div>
+                    <div>
+                      <span className="font-medium">{property.bathrooms}</span> baths
+                    </div>
+                    <div>
+                      <span className="font-medium">{property.area}</span> sq ft
                     </div>
                   </div>
                   <div className="mt-6 flex justify-end space-x-4">
