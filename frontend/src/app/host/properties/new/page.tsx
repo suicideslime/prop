@@ -3,68 +3,49 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../../hooks/useAuth';
-import { propertyService } from '@/services/propertyService';
-import { Property } from '@/types/property';
-
-type PropertyFormData = Omit<Property, 'id' | 'host' | 'reviews' | 'rating' | 'createdAt' | 'updatedAt'>;
+import { api } from '@/services/api';
 
 interface FormState {
   title: string;
   description: string;
-  type: Property['type'];
-  price: string;
-  location: {
-    address: string;
-    city: string;
-    state: string;
-    country: string;
-    coordinates: {
-      lat: number;
-      lng: number;
-    };
-  };
-  amenities: string[];
+  price_per_night: string;
+  location: string;
+  max_guests: string;
   bedrooms: string;
   bathrooms: string;
-  maxGuests: string;
+  area: string;
+  amenities: string[];
 }
 
-export default function NewPropertyPlaceholder() {
-  return <div>New Property page under construction.</div>;
-}
+const AMENITIES = [
+  'WiFi', 'Air Conditioning', 'Heating', 'Kitchen', 'Washing Machine',
+  'Dryer', 'Parking', 'Gym', 'Pool', 'Garden', 'Balcony', 'Terrace',
+  'Elevator', 'Security', 'Pet Friendly', 'Smoking Allowed'
+];
 
-export function NewPropertyPage() {
+export default function NewPropertyPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const token = localStorage.getItem("token")
+  
   const [formData, setFormData] = useState<FormState>({
     title: '',
     description: '',
-    type: 'apartment',
-    price: '',
-    location: {
-      address: '',
-      city: '',
-      state: '',
-      country: '',
-      coordinates: {
-        lat: 0,
-        lng: 0,
-      },
-    },
-    amenities: [],
+    price_per_night: '',
+    location: '',
+    max_guests: '',
     bedrooms: '',
     bathrooms: '',
-    maxGuests: '',
+    area: '',
+    amenities: [],
   });
   const [images, setImages] = useState<File[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || user.role !== 'host') {
-      setError('Only hosts can create properties');
+    if (!user) {
+      setError('Only users can create properties');
       return;
     }
 
@@ -72,34 +53,52 @@ export function NewPropertyPage() {
       setLoading(true);
       setError(null);
 
-      // Create property
-      const property = await propertyService.createProperty({
+      // Prepare the data according to backend schema
+      const propertyData = {
         title: formData.title,
         description: formData.description,
-        type: formData.type,
-        price: Number(formData.price),
+        price_per_night: Number(formData.price_per_night),
         location: formData.location,
-        amenities: formData.amenities,
+        host_id: user.id,
+        max_guests: Number(formData.max_guests),
         bedrooms: Number(formData.bedrooms),
         bathrooms: Number(formData.bathrooms),
-        maxGuests: Number(formData.maxGuests),
-        hostId: user.id,
-        images: [],
-        availability: [],
-      });
+        area: Number(formData.area),
+        amenities: formData.amenities,
+        images: [], // Will be updated after image upload
+      };
 
-      // Upload images if any
-      if (images.length > 0) {
-        const uploadedImages = await propertyService.uploadPropertyImages(property.id, images);
-        // Update property with image URLs
-        await propertyService.updateProperty(property.id, {
-          images: uploadedImages,
-        });
+              // Create property
+        const response = await api.post('/properties/create', propertyData);
+      
+      if (response.data.success) {
+        const property = response.data.data;
+        
+        // Upload images if any
+        if (images.length > 0) {
+          const formDataImages = new FormData();
+          images.forEach((image) => {
+            formDataImages.append('images', image);
+          });
+          
+          // Upload images to the property
+          const imageResponse = await api.post(`/properties/${property.id}/images`, formDataImages, {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          });
+          
+          // Update property with image URLs if needed
+          if (imageResponse.data.success) {
+            console.log('Images uploaded successfully');
+          }
+        }
+
+        router.push('/host/properties');
       }
-
-      router.push('/host/dashboard');
-    } catch (err) {
-      setError('Failed to create property');
+    } catch (err: any) {
+      console.error('Property creation error:', err);
+      setError(err.response?.data?.message || 'Failed to create property');
     } finally {
       setLoading(false);
     }
@@ -109,21 +108,7 @@ export function NewPropertyPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-    if (name.includes('.')) {
-      const [parent, child] = name.split('.');
-      setFormData(prev => {
-        const newState = { ...prev };
-        if (parent === 'location') {
-          newState.location = {
-            ...prev.location,
-            [child]: value,
-          };
-        }
-        return newState;
-      });
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    }
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,12 +126,12 @@ export function NewPropertyPage() {
     }));
   };
 
-  if (!user || user.role !== 'host') {
+  if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-semibold text-gray-900">
-            Access denied. Host account required.
+            Access denied. User account required.
           </h2>
         </div>
       </div>
@@ -207,48 +192,47 @@ export function NewPropertyPage() {
                     />
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="type"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Property Type
-                    </label>
-                    <select
-                      name="type"
-                      id="type"
-                      required
-                      value={formData.type}
-                      onChange={handleChange}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                    >
-                      <option value="apartment">Apartment</option>
-                      <option value="house">House</option>
-                      <option value="villa">Villa</option>
-                      <option value="condo">Condo</option>
-                    </select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label
+                        htmlFor="price_per_night"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Price per Night (₦)
+                      </label>
+                      <input
+                        type="number"
+                        name="price_per_night"
+                        id="price_per_night"
+                        required
+                        min="0"
+                        value={formData.price_per_night}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="location"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        id="location"
+                        required
+                        value={formData.location}
+                        onChange={handleChange}
+                        placeholder="e.g., Lagos, Nigeria"
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="price"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Price per Night
-                    </label>
-                    <input
-                      type="number"
-                      name="price"
-                      id="price"
-                      required
-                      min="0"
-                      value={formData.price}
-                      onChange={handleChange}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div>
                       <label
                         htmlFor="bedrooms"
@@ -261,7 +245,7 @@ export function NewPropertyPage() {
                         name="bedrooms"
                         id="bedrooms"
                         required
-                        min="1"
+                        min="0"
                         value={formData.bedrooms}
                         onChange={handleChange}
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -280,8 +264,46 @@ export function NewPropertyPage() {
                         name="bathrooms"
                         id="bathrooms"
                         required
-                        min="1"
+                        min="0"
                         value={formData.bathrooms}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="max_guests"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Max Guests
+                      </label>
+                      <input
+                        type="number"
+                        name="max_guests"
+                        id="max_guests"
+                        required
+                        min="1"
+                        value={formData.max_guests}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="area"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Area (sq ft)
+                      </label>
+                      <input
+                        type="number"
+                        name="area"
+                        id="area"
+                        required
+                        min="0"
+                        value={formData.area}
                         onChange={handleChange}
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       />
@@ -289,102 +311,20 @@ export function NewPropertyPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="maxGuests"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Maximum Guests
-                    </label>
-                    <input
-                      type="number"
-                      name="maxGuests"
-                      id="maxGuests"
-                      required
-                      min="1"
-                      value={formData.maxGuests}
-                      onChange={handleChange}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Location
-                    </label>
-                    <div className="mt-1 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      <input
-                        type="text"
-                        name="location.address"
-                        placeholder="Street Address"
-                        required
-                        value={formData.location.address}
-                        onChange={handleChange}
-                        className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                      />
-                      <input
-                        type="text"
-                        name="location.city"
-                        placeholder="City"
-                        required
-                        value={formData.location.city}
-                        onChange={handleChange}
-                        className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                      />
-                      <input
-                        type="text"
-                        name="location.state"
-                        placeholder="State/Province"
-                        required
-                        value={formData.location.state}
-                        onChange={handleChange}
-                        className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                      />
-                      <input
-                        type="text"
-                        name="location.country"
-                        placeholder="Country"
-                        required
-                        value={formData.location.country}
-                        onChange={handleChange}
-                        className="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-medium text-gray-700 mb-3">
                       Amenities
                     </label>
-                    <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                      {[
-                        'WiFi',
-                        'Kitchen',
-                        'Washer',
-                        'Dryer',
-                        'Air Conditioning',
-                        'Heating',
-                        'TV',
-                        'Pool',
-                        'Gym',
-                        'Parking',
-                        'Elevator',
-                        'Wheelchair Accessible',
-                      ].map(amenity => (
-                        <div key={amenity} className="flex items-center">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {AMENITIES.map((amenity) => (
+                        <label key={amenity} className="flex items-center">
                           <input
                             type="checkbox"
-                            id={amenity}
                             checked={formData.amenities.includes(amenity)}
                             onChange={() => handleAmenityChange(amenity)}
                             className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                           />
-                          <label
-                            htmlFor={amenity}
-                            className="ml-2 block text-sm text-gray-900"
-                          >
-                            {amenity}
-                          </label>
-                        </div>
+                          <span className="ml-2 text-sm text-gray-700">{amenity}</span>
+                        </label>
                       ))}
                     </div>
                   </div>
@@ -403,23 +343,30 @@ export function NewPropertyPage() {
                       multiple
                       accept="image/*"
                       onChange={handleImageChange}
-                      className="mt-1 block w-full"
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     />
                     <p className="mt-1 text-sm text-gray-500">
-                      Upload up to 10 images of your property
+                      You can select multiple images. First image will be the primary image.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end space-x-4">
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Cancel
+              </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating...' : 'Create Property'}
+                {loading ? 'Creating Property...' : 'Create Property'}
               </button>
             </div>
           </form>

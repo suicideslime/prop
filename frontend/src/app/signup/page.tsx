@@ -17,6 +17,7 @@ function SignupPageContent() {
     confirmPassword: '',
     role: 'tenant' as 'tenant' | 'host',
   });
+  console.log(formData)
 
   const handleSubmit = async (e: React.FormEvent) => {
 
@@ -30,8 +31,9 @@ function SignupPageContent() {
 
 
       // Map tenant/host to backend roles
-      const backendRole = formData.role === 'tenant' ? 'USER' : 'ADMIN';
-      await signup(formData.name, formData.email, formData.password, backendRole);
+      const backendRole = formData.role === 'tenant' ? 'USER' : formData.role ==="host"?"ADMIN":"";
+      console.log(backendRole)
+      await signup(formData.name,formData.email,formData.password,backendRole);
     } catch (err) {
       // Error is handled by the auth context
     }
