@@ -18,7 +18,7 @@ import {
   Calendar
 } from 'lucide-react';
 
-export  const Navigation = () => {
+export const Navigation = () => {
   const { user, logout, isLoggedIn } = useAuth() as any;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -260,6 +260,4 @@ export  const Navigation = () => {
       </div>
     </nav>
   );
-};
-
-; 
+}; 
