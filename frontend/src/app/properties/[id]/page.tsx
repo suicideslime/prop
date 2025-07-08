@@ -13,10 +13,9 @@ import { Property } from '@/types/property';
 import { api } from '@/services/api';
 import PropertyDetails from './PropertyDetails';
 
-export default function PropertyPage() {
-
+export default function PropertyPage({ params }) {
   return (
-    <PropertyDetails />
-  )
+    <PropertyDetails propertyId={params.id} />
+  );
 }
 
