@@ -1,6 +1,5 @@
 "use client"
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -10,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import { useRouter } from 'next/navigation';
+import ReactDatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 
 interface Property {
@@ -36,19 +37,28 @@ interface Property {
 
 import React from 'react'
 
-const PropertyDetails = () => {
-      const params = useParams();
+interface PropertyDetailsProps {
+  propertyId: string;
+}
+
+const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
+      const router = useRouter();
       const { user } = useAuth();
       const [property, setProperty] = useState<Property | null>(null);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState('');
       const [selectedImage, setSelectedImage] = useState(0);
-      const router = useRouter()
+      const [isPropertyOwner,setIsPropertyOwner]= useState(false)
+      const [ownerName,setOwnerName] = useState("")
+      const [checkIn, setCheckIn] = useState<Date | null>(null);
+      const [checkOut, setCheckOut] = useState<Date | null>(null);
+
       useEffect(() => {
             const fetchProperty = async () => {
                   try {
-                        const response = await api.get(`/properties/${params.id}`);
+                        const response = await api.get(`/properties/${propertyId}`);
                         setProperty(response.data?.data || {});
+                        setOwnerName(response.data?.data?.host?.full_name || "");
                   } catch (err) {
 
                         setError('Failed to load property details. Please try again.');
@@ -58,7 +68,13 @@ const PropertyDetails = () => {
             };
 
             fetchProperty();
-      }, [params.id]);
+      }, [propertyId]);
+
+      useEffect(() => {
+            if (user && property && property.host && property.host.full_name) {
+                  setIsPropertyOwner(user.name === property.host.full_name);
+            }
+      }, [user, property]);
 
       const formatPrice = (price: number) => {
             return new Intl.NumberFormat('en-NG', {
@@ -90,9 +106,9 @@ const PropertyDetails = () => {
 
       return (
             <div className="container py-8">
-                  <div className="grid gap-8 lg:grid-cols-3">
+                  <div className="grid gap-8 lg:grid-cols-3 items-stretch min-h-[600px]">
                         {/* Main Content */}
-                        <div className="lg:col-span-2 space-y-8">
+                        <div className="lg:col-span-2 space-y-8 flex flex-col h-full">
                               {/* Image Gallery */}
                               <div className="space-y-4">
                                     <div className="relative aspect-video">
@@ -123,7 +139,7 @@ const PropertyDetails = () => {
                               </div>
 
                               {/* Property Details */}
-                              <Card className="p-6">
+                              <Card className="p-6 flex-1 flex flex-col justify-between h-full">
                                     <div className="flex items-start justify-between">
                                           <div>
                                                 <h1 className="text-3xl font-bold">{property.title}</h1>
@@ -181,32 +197,81 @@ const PropertyDetails = () => {
                         </div>
 
                         {/* Sidebar */}
-                        <div className="space-y-6">
-                              {/* Price Card */}
-                              <Card className="p-6">
-                                    <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
-                                    <Button className="w-full mt-4" onClick={()=>{router.push("/messages")}}>
-                                          {user ? 'Contact Owner' : 'Sign in to Contact'}
-                                    </Button>
-                              </Card>
+                        <div className="space-y-6 lg:space-y-8 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8 flex flex-col h-full">
+                              <div className="flex-1 flex flex-col space-y-5 lg:space-y-8">
+                                {/* Price Card */}
+                                <Card className="p-6 shadow border h-36">
+                                  <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
+                                  <Button className="w-full mt-4" onClick={()=>{router.push("/messages")}}>
+                                    {!isPropertyOwner ? 'Contact Owner' : "Check Bookings"}
+                                  </Button>
+                                </Card>
 
-                              {/* Owner Card */}
-                              <Card className="p-6">
-                                    <h3 className="font-semibold mb-4">Property Owner</h3>
+                                {/* Minimal Booking Component for non-owners */}
+                                {!isPropertyOwner && (
+                                  <Card className="p-6 shadow border mt-8">
+                                    <h3 className="text-xl font-semibold mb-4 text-gray-800">Book this property</h3>
                                     <div className="space-y-4">
-                                          <div>
-                                                <p className="text-sm text-muted-foreground">Name</p>
-                                                <p className="font-medium">{property.host.full_name}</p>
-                                          </div>
-                                          <div>
-                                                <p className="text-sm text-muted-foreground">Email</p>
-                                                <p className="font-medium">{property.host.email}</p>
-                                          </div>
-                                          <div>
-                                                <p className="text-sm text-muted-foreground">Phone</p>
-                                                <p className="font-medium">{property.host.phone_number}</p>
-                                          </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
+                                        <ReactDatePicker
+                                          selected={checkIn}
+                                          onChange={(date: Date | null) => setCheckIn(date)}
+                                          selectsStart
+                                          startDate={checkIn}
+                                          endDate={checkOut}
+                                          minDate={new Date()}
+                                          placeholderText="Select check-in date"
+                                          className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
+                                        <ReactDatePicker
+                                          selected={checkOut}
+                                          onChange={(date: Date | null) => setCheckOut(date)}
+                                          selectsEnd
+                                          startDate={checkIn}
+                                          endDate={checkOut}
+                                          minDate={checkIn || new Date()}
+                                          placeholderText="Select check-out date"
+                                          className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                      </div>
+                                      <Button
+                                        className="w-full mt-2"
+                                        onClick={() => {
+                                          if (!checkIn || !checkOut) {
+                                            alert("Please select both check-in and check-out dates.");
+                                            return;
+                                          }
+                                          // TODO: Connect to booking API
+                                          alert(`Booking from ${checkIn.toLocaleDateString()} to ${checkOut.toLocaleDateString()}`);
+                                        }}
+                                      >
+                                        Book Now
+                                      </Button>
                                     </div>
+                                  </Card>
+                                )}
+                              </div>
+                              {/* Owner Card at the end */}
+                              <Card className="p-6 shadow border mt-6 h-[17.5rem]">
+                                <h3 className="text-xl font-semibold mb-4 text-gray-800">Property Owner</h3>
+                                <div className="space-y-4">
+                                  <div>
+                                    <p className="text-sm text-muted-foreground">Name</p>
+                                    <p className="font-medium text-gray-900">{property.host.full_name}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-sm text-muted-foreground">Email</p>
+                                    <p className="font-medium text-gray-900">{property.host.email}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-sm text-muted-foreground">Phone</p>
+                                    <p className="font-medium text-gray-900">{property.host.phone_number}</p>
+                                  </div>
+                                </div>
                               </Card>
                         </div>
                   </div>

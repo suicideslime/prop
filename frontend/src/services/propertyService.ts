@@ -14,7 +14,7 @@ export const propertyService = {
     const response = await axios.get(`${API_URL}/v1/Property/get-property?id=<string>`);
     return response.data;
   },
-
+ 
   async createProperty(data: any): Promise<Property> {
     const response = await axios.post(`${API_URL}/v1/Property/create-property`, data);
     console.log( "data" ,response)
