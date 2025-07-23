@@ -25,7 +25,7 @@ interface PropertyCardProps {
   onClick?: () => void;
 }
 
-export function PropertyCard({ property, view  ,onClick }: PropertyCardProps) {
+export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
@@ -42,16 +42,19 @@ export function PropertyCard({ property, view  ,onClick }: PropertyCardProps) {
     });
   };
 
+  const imageUrl = property.images && property.images.length > 0
+    ? `http://localhost:3002/${property.images[0]}`
+    : '/placeholder-property.jpg';
+
   if (view === 'list') {
     return (
       <Link href={`/properties/${property.id}`}>
         <Card className="flex overflow-hidden hover:shadow-lg transition-shadow">
-          <div className="relative w-64 h-48">
-            <Image
-              src={property.images[0]}
+          <div className="relative w-64 h-48 rounded-lg overflow-hidden">
+            <img
+              src={imageUrl}
               alt={property.title}
-              fill
-              className="object-cover"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
           </div>
           <div className="flex-1 p-6">
@@ -96,12 +99,11 @@ export function PropertyCard({ property, view  ,onClick }: PropertyCardProps) {
   return (
     <Link href={`/properties/${property.id}`}>
       <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-        <div className="relative h-48">
-          <Image
-            src={property.images[0]}
+        <div className="relative aspect-video rounded-lg overflow-hidden">
+          <img
+            src={imageUrl}
             alt={property.title}
-            fill
-            className="object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <Badge
             variant="secondary"
@@ -134,4 +136,4 @@ export function PropertyCard({ property, view  ,onClick }: PropertyCardProps) {
       </Card>
     </Link>
   );
-} 
+}

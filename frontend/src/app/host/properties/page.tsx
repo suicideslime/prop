@@ -39,12 +39,16 @@ export default function HostPropertiesPage() {
       try {
         setLoading(true);
         const response = await api.get('/properties');
+        console.log(response)
         
         if (response.data.success) {
           // Filter properties by current user's host_id
           const userProperties = response.data.data.filter(
             (property: Property) => property.host_id === user.id
+          
           );
+          console.log('Frontend - Property object received:', userProperties);
+          console.log('Frontend - Image URL received for next/image src:', userProperties.images && userProperties.images.length > 0 ? userProperties.images[0] : 'No image');
           setProperties(userProperties);
         } else {
           setError('Failed to load properties');
@@ -130,12 +134,12 @@ export default function HostPropertiesPage() {
                 key={property.id}
                 className="bg-white shadow rounded-lg overflow-hidden"
               >
-                <div className="relative h-48">
-                  <Image
-                    src={property.images && property.images.length > 0 ? property.images[0] : '/placeholder-property.jpg'}
+                <div className=" relative w-full h-48 overflow-hidden">
+                  <img
+                    src={property.images && property.images.length > 0 ?`http://localhost:3002/${property.images[0]}`  : '/placeholder-property.jpg'}
                     alt={property.title}
-                    fill
-                    className="object-cover"
+                    // fill
+                    className=" absolute object-cover object-center"
                   />
                 </div>
                 <div className="p-6">

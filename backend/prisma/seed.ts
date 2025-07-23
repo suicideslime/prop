@@ -42,6 +42,8 @@ async function main() {
     // Create Booking
     const booking = await prisma.booking.create({
         data: {
+            title: property.title,
+            amenities: property.amenities,
             property_id: property.id,
             user_id: user.id,
             check_in: new Date("2025-08-01"),

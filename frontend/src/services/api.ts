@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const baseURL = process.env.NEXT_PUBLIC_ENDPOINT || 'http://localhost:3001';
+const baseURL = process.env.NEXT_PUBLIC_ENDPOINT || 'http://localhost:3002';
 
 export const api = axios.create({
   baseURL,

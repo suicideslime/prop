@@ -3,14 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
-}
-
-enum Role {
-  HOST
-  USER
 }
 
 model User {
@@ -18,7 +13,7 @@ model User {
   email                    String                   @unique
   password                 String
   full_name                String?
-  role                     Role?                   @default(USER)
+  role                     Role?                    @default(USER)
   is_active                Boolean                  @default(true)
   avatar_url               String?
   phone_number             String?
@@ -51,24 +46,26 @@ model Property {
   created_at      DateTime       @default(now())
   updated_at      DateTime       @updatedAt
   max_guests      Int?
+  Availability    Availability[]
   bookings        Booking[]
   conversations   Conversation[]
   host            User           @relation(fields: [host_id], references: [id])
   reviews         Review[]
   wishlists       Wishlist[]
 
-  @@map("properties")
   @@index([location])
-@@index([price_per_night])
-
-  Availability Availability[]
+  @@index([price_per_night])
+  @@map("properties")
 }
 
-
 model Booking {
+  title       String
   id          String   @id @default(uuid())
+  amenities   String[]
   property_id String
   user_id     String
+  host_id     String?
+  location    String?
   check_in    DateTime
   check_out   DateTime
   total_price Float
@@ -79,6 +76,7 @@ model Booking {
   user        User     @relation(fields: [user_id], references: [id])
   payment     Payment?
   review      Review?
+  image       String?
 
   @@map("bookings")
 }
@@ -146,15 +144,14 @@ model Conversation {
 }
 
 model Availability {
-  id          String   @id @default(uuid())
-  property_id String
-  date        DateTime
-  is_available Boolean @default(true)
+  id           String   @id @default(uuid())
+  property_id  String
+  date         DateTime
+  is_available Boolean  @default(true)
+  property     Property @relation(fields: [property_id], references: [id])
 
-  property    Property @relation(fields: [property_id], references: [id])
   @@unique([property_id, date])
 }
-
 
 model Message {
   id              String       @id @default(uuid())
@@ -181,6 +178,11 @@ model NotificationPreferences {
   user                User     @relation(fields: [user_id], references: [id])
 
   @@map("notification_preferences")
+}
+
+enum Role {
+  HOST
+  USER
 }
 
 enum UserRole {

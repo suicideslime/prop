@@ -1,12 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dummyBookings } from "../bookings/defaultBooking/defaultBooking";
+import { useAuth } from '@/hooks/useAuth';
+import axios from 'axios';
 
 export default function BookingsPage() {
   // For demonstration, use an array of dummy bookings
-  const bookings = dummyBookings;
+  // const bookings = dummyBookings;
+  const [bookings,setBookings] = useState([])
   const [selectedBooking, setSelectedBooking] = useState(bookings[0]);
+  
+
+  const {user} =useAuth()
+  const user_id = user?.id
+  
+  console.log()
+  useEffect(() => {
+    if (!user?.id) return;
+  
+    axios
+      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/getBooking`, {
+        params: { user_id: user.id }, // ✅ send as query param
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
+      .then((res) => {
+        console.log(res.data);
+        setBookings(res.data.data);
+      })
+      .catch((err) => {
+        console.error("Error fetching bookings:", err);
+      });
+  }, [user]);
+  
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -41,17 +69,17 @@ export default function BookingsPage() {
               `}
             >
               <div className="relative h-48 w-full">
-                <img
+                {/* <img
                   src={booking.property.images[0] || '/placeholder-property.jpg'}
                   alt={booking.property.title}
                   className="object-cover w-full h-full"
-                />
+                /> */}
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">
-                      {booking.property.title}
+                      {booking.title}
                     </h3>
                     <span
                       className={`px-2 py-1 text-xs font-medium rounded-full transition-colors duration-200 ${
@@ -67,19 +95,19 @@ export default function BookingsPage() {
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 mb-2">
-                    {booking.property.location.city}, {booking.property.location.country}
+                    \{booking.location}
                   </p>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-xs text-gray-500">Check-in</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {new Date(booking.checkIn).toLocaleDateString()}
+                        {new Date(booking.check_in).toLocaleDateString()}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Check-out</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {new Date(booking.checkOut).toLocaleDateString()}
+                        {new Date(booking.check_out).toLocaleDateString()}
                       </p>
                     </div>
                     <div>
