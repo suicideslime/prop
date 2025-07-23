@@ -2,7 +2,7 @@ import axios from 'axios';
 import { Property, PropertyFilters, Booking, Availability } from '../types/property';
 import { api } from './api';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api';
+const API_URL = 'http:localhost:3002/api' ;
 
 export const propertyService = {
   async getAllProperties(filters?: PropertyFilters): Promise<Property[]> {
@@ -35,9 +35,10 @@ export const propertyService = {
     images.forEach(image => {
       formData.append('images', image);
     });
-    const response = await axios.post(`${API_URL}/properties/${id}/images`, formData, {
+    const response = await axios.post(`${API_URL}/api/properties/images`, formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        // Don't set Content-Type - let the browser set it automatically for FormData
       },
     });
     return response.data;

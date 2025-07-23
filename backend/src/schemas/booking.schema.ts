@@ -1,12 +1,21 @@
 import { z } from "zod";
-
-export const bookingCreateSchema = z.object({
-    property_id: z.string().uuid(),
+const isoDateString = z.string().refine(val => !isNaN(Date.parse(val)), {
+    message: "Invalid ISO date string",
+  });
+  
+  export const bookingCreateSchema = z.object({
+    title: z.string(),
+    amenities: z.array(z.string()).optional(),
+    property_id: z.string(),
     user_id: z.string().uuid(),
-    check_in: z.string().datetime(),
-    check_out: z.string().datetime(),
+    host_id: z.string(),
+    check_in: isoDateString,
+    check_out: isoDateString,
     total_price: z.number().positive(),
-});
+    location: z.string().optional(),
+    image: z.string().optional(),
+  });
+  
 
 export type BookingCreateDTO = z.infer<typeof bookingCreateSchema>;
 
@@ -14,12 +23,12 @@ export const bookingUpdateSchema = z.object({
     check_in: z.string().datetime().optional(),
     check_out: z.string().datetime().optional(),
     total_price: z.number().positive().optional(),
+  
 });
 export type BookingUpdateSchema = z.infer<typeof bookingUpdateSchema>;
 
 export const bookingQuerySchema = z.object({
-    guest_id: z.string().uuid().optional(),
-    property_id: z.string().uuid().optional(),
+    user_id: z.string().uuid().optional()
 });
 
 export type BookingQuerySchema = z.infer<typeof bookingQuerySchema>;

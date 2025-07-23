@@ -69,6 +69,7 @@ export interface PropertyAmenity {
 
 export interface Booking {
   id: string;
+  title: string;
   property_id: string;
   guest_id: string;
   check_in_date: Date;

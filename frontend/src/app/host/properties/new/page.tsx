@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../../hooks/useAuth';
-import { api } from '@/services/api';
+import { api } from '@/services/api'; // Ensure this 'api' instance is configured correctly for your backend base URL
+import axios from 'axios';
 
 interface FormState {
   title: string;
@@ -15,6 +16,7 @@ interface FormState {
   bathrooms: string;
   area: string;
   amenities: string[];
+  host_id:string;
 }
 
 const AMENITIES = [
@@ -25,10 +27,10 @@ const AMENITIES = [
 
 export default function NewPropertyPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useAuth(); // Assumes useAuth provides a 'user' object with an 'id'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const [formData, setFormData] = useState<FormState>({
     title: '',
     description: '',
@@ -39,66 +41,78 @@ export default function NewPropertyPage() {
     bathrooms: '',
     area: '',
     amenities: [],
+    host_id:''
   });
-  const [images, setImages] = useState<File[]>([]);
+  const [images, setImages] = useState<File[]>([]); // State to hold File objects
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!user) {
-      setError('Only users can create properties');
+      setError('Only authenticated users can create properties.');
       return;
     }
 
+    if (images.length === 0) {
+      setError('Please select at least one image for your property.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null); // Clear previous errors
+
     try {
-      setLoading(true);
-      setError(null);
+      const formDataToSend = new FormData();
 
-      // Prepare the data according to backend schema
-      const propertyData = {
-        title: formData.title,
-        description: formData.description,
-        price_per_night: Number(formData.price_per_night),
-        location: formData.location,
-        host_id: user.id,
-        max_guests: Number(formData.max_guests),
-        bedrooms: Number(formData.bedrooms),
-        bathrooms: Number(formData.bathrooms),
-        area: Number(formData.area),
-        amenities: formData.amenities,
-        images: [], // Will be updated after image upload
-      };
-
-              // Create property
-        const response = await api.post('/properties/create', propertyData);
+      // Append all text fields
+      formDataToSend.append("title", formData.title.toString());
+      formDataToSend.append("description", formData.description.toString());
+      formDataToSend.append("price_per_night", formData.price_per_night)
+      formDataToSend.append("location", formData.location);
+      formDataToSend.append("max_guests",formData.max_guests.toString());
+      formDataToSend.append("bedrooms", formData.bedrooms.toString());
+      formDataToSend.append("bathrooms", formData.bathrooms.toString());
+      formDataToSend.append("area", formData.area.toString());
+      formDataToSend.append('host_id', user.id) 
       
-      if (response.data.success) {
-        const property = response.data.data;
-        
-        // Upload images if any
-        if (images.length > 0) {
-          const formDataImages = new FormData();
-          images.forEach((image) => {
-            formDataImages.append('images', image);
-          });
-          
-          // Upload images to the property
-          const imageResponse = await api.post(`/properties/${property.id}/images`, formDataImages, {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
-          });
-          
-          // Update property with image URLs if needed
-          if (imageResponse.data.success) {
-            console.log('Images uploaded successfully');
-          }
-        }
 
-        router.push('/host/properties');
+      // Amenities as a comma-separated string
+      formDataToSend.append('amenities', formData.amenities.join(','));
+
+      // Append all images. The key 'images' must match the field name in your Multer middleware (e.g., upload.array('images')).
+      images.forEach((image) => {
+        formDataToSend.append('images', image);
+      });
+
+      // --- Important Debugging Step ---
+      // This will show you exactly what's inside your FormData object before sending.
+      // You should see 'images' with 'File { ... }' entries here.
+      console.log('FormData Contents before sending:');
+      for (const pair of formDataToSend.entries()) {
+        console.log(`${pair[0]}:`, pair[1]);
+      }
+      // --- End Debugging Step ---
+
+      // Send the request. For file uploads, we need to use axios directly without the Content-Type header
+      // The browser will automatically set the correct multipart/form-data Content-Type with boundary
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_ENDPOINT }/properties/images`, formDataToSend, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          // Don't set Content-Type - let the browser set it automatically for FormData
+        }
+      });
+
+      if (response.data.success) {
+        alert('Property created successfully!'); // User feedback
+        router.push('/host/properties'); // Redirect on success
+      } else {
+        // Handle cases where backend sends success: false but with a message
+        setError(response.data.message || 'Property creation failed.');
       }
     } catch (err: any) {
       console.error('Property creation error:', err);
-      setError(err.response?.data?.message || 'Failed to create property');
+      // More specific error messages from backend
+      setError(err.response?.data?.message || 'Failed to create property. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -113,7 +127,7 @@ export default function NewPropertyPage() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setImages(Array.from(e.target.files));
+      setImages(Array.from(e.target.files)); // Convert FileList to an array of File objects
     }
   };
 
@@ -126,6 +140,7 @@ export default function NewPropertyPage() {
     }));
   };
 
+  // Pre-rendering check for user (typical for protected routes)
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -340,13 +355,13 @@ export default function NewPropertyPage() {
                       type="file"
                       name="images"
                       id="images"
-                      multiple
-                      accept="image/*"
+                      multiple // Allows selection of multiple files
+                      accept="image/*" // Restricts file selection to image types
                       onChange={handleImageChange}
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     />
                     <p className="mt-1 text-sm text-gray-500">
-                      You can select multiple images. First image will be the primary image.
+                      You can select multiple images. The first image will often be used as the primary display image.
                     </p>
                   </div>
                 </div>
@@ -363,7 +378,7 @@ export default function NewPropertyPage() {
               </button>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading} // Disable button during submission
                 className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Creating Property...' : 'Create Property'}
@@ -374,4 +389,4 @@ export default function NewPropertyPage() {
       </div>
     </div>
   );
-} 
+}

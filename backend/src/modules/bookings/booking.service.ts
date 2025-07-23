@@ -9,6 +9,7 @@ export class BookingService {
     public async create(data: BookingCreateDTO) {
         const overlapping = await prisma.booking.findFirst({
             where: {
+                title: data.title,
                 property_id: data.property_id,
                 OR: [
                     {
@@ -34,6 +35,13 @@ export class BookingService {
     }
 
     public async getBooking(data: BookingQuerySchema) {
+        return await prisma.booking.findMany({
+            where: {
+                ...data,
+            },
+        });
+    }
+    public async getAllBookings(data: BookingQuerySchema) {
         return await prisma.booking.findMany({
             where: {
                 ...data,

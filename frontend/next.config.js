@@ -10,6 +10,12 @@ const nextConfig = {
         protocol: 'http',
         hostname: '**',
       },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3002',
+        pathname: '/uploads/properties/**',
+      }
     ],
   },
   eslint: {

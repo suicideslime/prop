@@ -27,6 +27,7 @@ export class PropertyService {
         const property = await prisma.property.create({
             data,
         });
+        
         return { success: true, data: property };
     }
 

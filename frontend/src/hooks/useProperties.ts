@@ -44,9 +44,11 @@ export function useProperties(filters: Filters) {
         if (filters.maxPrice !== undefined) params.append('maxPrice', filters.maxPrice.toString());
         if (filters.amenities.length) params.append('amenities', filters.amenities.join(','));
         if (filters.sort) params.append('sort', filters.sort);
-
+        const customParams = Object.entries(filters).every(([key, value]) => {  
+          return !value
+        });
         // ✅ Add filters to API request
-        const response = await api.get(`/properties?${params.toString()}`);
+        const response = await api.get(`/properties${customParams ? `?${params.toString()}` : ''}`);
         console.log(response.data.data);
         setProperties(response.data.data);
       } catch (err) {
