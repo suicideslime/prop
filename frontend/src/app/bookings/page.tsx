@@ -5,6 +5,7 @@ import { dummyBookings } from "../bookings/defaultBooking/defaultBooking";
 import { useAuth } from '@/hooks/useAuth';
 import axios from 'axios';
 
+
 export default function BookingsPage() {
   // For demonstration, use an array of dummy bookings
   // const bookings = dummyBookings;
@@ -27,7 +28,7 @@ export default function BookingsPage() {
         },
       })
       .then((res) => {
-        console.log(res.data);
+     
         setBookings(res.data.data);
       })
       .catch((err) => {

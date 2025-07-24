@@ -39,7 +39,7 @@ export default function HostPropertiesPage() {
       try {
         setLoading(true);
         const response = await api.get('/properties');
-        console.log(response)
+      
         
         if (response.data.success) {
           // Filter properties by current user's host_id
@@ -47,21 +47,20 @@ export default function HostPropertiesPage() {
             (property: Property) => property.host_id === user.id
           
           );
-          console.log('Frontend - Property object received:', userProperties);
-          console.log('Frontend - Image URL received for next/image src:', userProperties.images && userProperties.images.length > 0 ? userProperties.images[0] : 'No image');
+   
           setProperties(userProperties);
         } else {
           setError('Failed to load properties');
         }
       } catch (err: any) {
-        console.error('Error fetching properties:', err);
+    
         setError(err.response?.data?.message || 'Failed to load properties');
       } finally {
         setLoading(false);
       }
     };
 
-    console.log('Current user:', user);
+   
     fetchProperties();
   }, [user, router]);
 
@@ -77,7 +76,7 @@ export default function HostPropertiesPage() {
         setError('Failed to delete property');
       }
     } catch (err: any) {
-      console.error('Error deleting property:', err);
+    
       setError(err.response?.data?.message || 'Failed to delete property');
     }
   };

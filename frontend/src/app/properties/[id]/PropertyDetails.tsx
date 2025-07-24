@@ -12,6 +12,9 @@ import { api } from '@/services/api';
 import { useRouter } from 'next/navigation';
 import ReactDatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { DateRange } from 'react-date-range'
+import 'react-date-range/dist/styles.css' // main style file
+import 'react-date-range/dist/theme/default.css' 
 
 import React from 'react';
 import axios from 'axios';
@@ -54,14 +57,14 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [bookings,setBookings] = useState<string [] | null>(null)
-  console.log(user)
+  
 
   useEffect(() => {
     const fetchProperty = async () => {
       try {
         const response = await api.get(`/properties/${propertyId}`);
         setProperty(response.data?.data || null);
-        console.log(property)
+     
       } catch (err) {
         setError('Failed to load property details. Please try again.');
       } finally {
@@ -133,7 +136,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           image:property.images[0]  
           
       }
-      console.log(data)
       const token = localStorage.getItem("token")
       const response = await axios.post(
             `${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/${property.id}`,
@@ -153,7 +155,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
 
   }
 
-console.log(property)
   return (
     <div className="container py-8">
       <div className="grid gap-8 lg:grid-cols-3 items-stretch min-h-[600px]">
@@ -199,65 +200,51 @@ console.log(property)
           </div>
 
           {/* Property Details */}
-          <Card className="p-6 flex-1 flex flex-col justify-between h-full">
-            <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-3xl font-bold">{property.title || 'Untitled Property'}</h1>
-                <p className="text-muted-foreground mt-2">{property.location || 'Location unavailable'}</p>
-              </div>
-              <Badge variant="secondary">{property.property_type || 'Type unknown'}</Badge>
-            </div>
+        <Card className="p-6 shadow border mt-8">
+  <h3 className="text-xl font-semibold mb-4 text-gray-800">Book this property</h3>
+  <div className="space-y-4">
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
+      <ReactDatePicker
+        selected={checkIn}
+        onChange={(date: Date | null) => setCheckIn(date)}
 
-            <div className="grid grid-cols-3 gap-4 mt-6">
-              <div className="flex items-center gap-2">
-                <Icons.bed className="h-5 w-5 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Bedrooms</p>
-                  <p className="font-semibold">{property.bedrooms ?? 'N/A'}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Icons.bath className="h-5 w-5 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Bathrooms</p>
-                  <p className="font-semibold">{property.bathrooms ?? 'N/A'}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Icons.ruler className="h-5 w-5 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Area</p>
-                  <p className="font-semibold">{property.area ?? 'N/A'} sq ft</p>
-                </div>
-              </div>
-            </div>
+        selectsStart
+        startDate={checkIn}
+        endDate={checkOut}
+        minDate={new Date()}
+        placeholderText="Select check-in date"
+        className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      />
+    </div>
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
+      <ReactDatePicker
+        selected={checkOut}
+       onChange={(date: Date | null) => setCheckOut(date)}
 
-            <Tabs defaultValue="description" className="mt-8">
-              <TabsList>
-                <TabsTrigger value="description">Description</TabsTrigger>
-                <TabsTrigger value="amenities">Amenities</TabsTrigger>
-              </TabsList>
-              <TabsContent value="description" className="mt-4">
-                <p className="text-muted-foreground whitespace-pre-line">
-                  {property.description || 'No description available.'}
-                </p>
-              </TabsContent>
-              <TabsContent value="amenities" className="mt-4">
-                {property.amenities?.length ? (
-                  <div className="grid grid-cols-2 gap-4">
-                    {property.amenities.map((amenity) => (
-                      <div key={amenity} className="flex items-center gap-2">
-                        <Icons.check className="h-4 w-4 text-primary" />
-                        <span>{amenity}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No amenities listed.</p>
-                )}
-              </TabsContent>
-            </Tabs>
-          </Card>
+        selectsEnd
+        startDate={checkIn}
+        endDate={checkOut}
+        minDate={checkIn || new Date()}
+        placeholderText="Select check-out date"
+        className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      />
+    </div>
+    <Button
+      className="w-full mt-2"
+      onClick={() => {
+        if (!checkIn || !checkOut) {
+          alert("Please select both check-in and check-out dates.")
+          return
+        }
+        handleSubmit()
+      }}
+    >
+      Book Now
+    </Button>
+  </div>
+</Card>
         </div>
 
         {/* Sidebar */}
@@ -280,7 +267,8 @@ console.log(property)
                     <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
                     <ReactDatePicker
                       selected={checkIn}
-                      onChange={(date) => setCheckIn(date)}
+               onChange={(date: Date | null) => setCheckIn(date)}
+
                       selectsStart
                       startDate={checkIn}
                       endDate={checkOut}
@@ -293,7 +281,7 @@ console.log(property)
                     <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
                     <ReactDatePicker
                       selected={checkOut}
-                      onChange={(date) => setCheckOut(date)}
+                onChange={(date: Date | null) => setCheckOut(date)}
                       selectsEnd
                       startDate={checkIn}
                       endDate={checkOut}
