@@ -6,16 +6,24 @@ import Link from "next/link"
 import { Search, Building2, Users, Star, Shield, MapPin, Plus, Calendar, Home } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 export default function HomePage() {
-  const { user, loading, isLoggedIn } = useAuth()
+  const { user,  isLoggedIn } = useAuth()
   const { push } = useRouter()
+  const  [loading,setLoading] = useState(false)
   
   console.log('User:', user)
   console.log('Is Logged In:', isLoggedIn)
+  useEffect(()=>{
+   if(user){
+    setLoading(true)
+   } 
+
+  },[user])
+  console.log(loading)
   
-  if (loading) {
+  if (!loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="loader"></div>
@@ -149,7 +157,7 @@ export default function HomePage() {
             </div>
 
             {/* Quick Actions for Logged In Users */}
-            {isLoggedIn && (
+            {!loading && (
               <div className="mt-12 text-center">
                 <h3 className="text-xl font-semibold text-gray-900 mb-6">Quick Actions</h3>
                 <div className="flex flex-wrap justify-center gap-4">

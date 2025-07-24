@@ -59,7 +59,7 @@ export const authService = {
 
             console.log("Signup response:", response.data);
 
-            if (response.data.token) {
+            if (response.data.data.token) {
                 localStorage.setItem("token", response.data.data.token);
                 api.defaults.headers.common[
                     "Authorization"

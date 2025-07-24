@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await authService.signup({ name, email, password, role });
       setUser(response.user);
       setIsLoggedIn(true);
-      router.push('/');
+      router.push('');
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Registration failed. Please try again.';
       setError(errorMessage);
