@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Home, Building2, Search, Users } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import { toast } from 'react-toastify';
 
 function SignupPageContent() {
   const searchParams = useSearchParams();
-  const { signup, loading, error } = useAuth();
-  const role = new URLSearchParams(searchParams.toString())?.get("role") || "tenant"
+  const { signup, error } = useAuth();
+  const [loading,setLoading] = useState(true)
+  const role = new URLSearchParams(searchParams.toString())?.get("role") || "tenant";
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -17,25 +20,39 @@ function SignupPageContent() {
     confirmPassword: '',
     role: 'tenant' as 'tenant' | 'host',
   });
-  console.log(formData)
 
   const handleSubmit = async (e: React.FormEvent) => {
-
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
+      toast.error("Passwords do not match.");
       return;
     }
 
     try {
+     
+     setFormData({ name: '',
+           email: '',
+            password: '',
+             confirmPassword: '',
+             role: 'tenant' as 'tenant' | 'host',
+    })
+      const backendRole =
+        formData.role === 'tenant' ? 'USER' : formData.role === "host" ? "ADMIN" : "";
 
+      await signup(
+        formData.name,
+        formData.email,
+        formData.password,
+        backendRole
+      );
 
-      // Map tenant/host to backend roles
-      const backendRole = formData.role === 'tenant' ? 'USER' : formData.role ==="host"?"ADMIN":"";
-      console.log(backendRole)
-      await signup(formData.name,formData.email,formData.password,backendRole);
+      toast.success("Account created successfully!");
+      // Optional: router.push('/'); // Redirect if needed
     } catch (err) {
-      // Error is handled by the auth context
+      toast.error("Signup failed. Please try again.");
+    }finally{
+      setLoading(false)
     }
   };
 
@@ -115,10 +132,7 @@ function SignupPageContent() {
             )}
 
             <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
                 Full name
               </label>
               <div className="mt-1">
@@ -137,10 +151,7 @@ function SignupPageContent() {
             </div>
 
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                 Email address
               </label>
               <div className="mt-1">
@@ -159,10 +170,7 @@ function SignupPageContent() {
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Password
               </label>
               <div className="mt-1">
@@ -181,10 +189,7 @@ function SignupPageContent() {
             </div>
 
             <div>
-              <label
-                htmlFor="confirmPassword"
-                className="block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
                 Confirm Password
               </label>
               <div className="mt-1">
@@ -213,10 +218,10 @@ function SignupPageContent() {
             <div>
               <button
                 type="submit"
-                disabled={loading || formData.password !== formData.confirmPassword}
+                disabled={!loading||formData.password !== formData.confirmPassword}
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account...' : 'Create account'}
+                {loading?'Create account':'creating account'}
               </button>
             </div>
           </form>
@@ -254,4 +259,4 @@ export default function SignupPage() {
       <SignupPageContent />
     </Suspense>
   );
-} 
+}

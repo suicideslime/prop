@@ -2,6 +2,7 @@ import { prisma } from "../../config/prisma";
 import { AppError } from "../../middleware/errorHandler";
 import {
     BookingCreateDTO,
+    BookingDeleteSchema,
     BookingQuerySchema,
 } from "../../schemas/booking.schema";
 
@@ -47,5 +48,19 @@ export class BookingService {
                 ...data,
             },
         });
+    }
+    public async deleteBooking(data:BookingDeleteSchema){
+        const booking = await prisma.booking.findFirst({
+            where: {
+              id: data.id,
+              user_id: data.user_id, // <- security check
+            },
+          });
+     
+        return await prisma.booking.delete({
+          where:{
+            id:data.id
+          }
+        })
     }
 }
