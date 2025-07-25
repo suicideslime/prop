@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../../hooks/useAuth';
 import { api } from '@/services/api'; // Ensure this 'api' instance is configured correctly for your backend base URL
 import axios from 'axios';
+import { handleFileUploads } from '@/lib/actions';
+import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 
 interface FormState {
   title: string;
@@ -43,11 +45,20 @@ export default function NewPropertyPage() {
     amenities: [],
     host_id:''
   });
+
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
   const [images, setImages] = useState<File[]>([]); // State to hold File objects
 
   const handleSubmit = async (e: React.FormEvent) => {
+    setError("")
     e.preventDefault();
-
     if (!user) {
       setError('Only authenticated users can create properties.');
       return;
@@ -61,46 +72,22 @@ export default function NewPropertyPage() {
     setLoading(true);
     setError(null); // Clear previous errors
 
+    alert('Creating property...'); // User feedback
     try {
-      const formDataToSend = new FormData();
-
-      // Append all text fields
-      formDataToSend.append("title", formData.title.toString());
-      formDataToSend.append("description", formData.description.toString());
-      formDataToSend.append("price_per_night", formData.price_per_night)
-      formDataToSend.append("location", formData.location);
-      formDataToSend.append("max_guests",formData.max_guests.toString());
-      formDataToSend.append("bedrooms", formData.bedrooms.toString());
-      formDataToSend.append("bathrooms", formData.bathrooms.toString());
-      formDataToSend.append("area", formData.area.toString());
-      formDataToSend.append('host_id', user.id) 
       
+      const imageData = new FormData();
 
-      // Amenities as a comma-separated string
-      formDataToSend.append('amenities', formData.amenities.join(','));
-
-      // Append all images. The key 'images' must match the field name in your Multer middleware (e.g., upload.array('images')).
-      images.forEach((image) => {
-        formDataToSend.append('images', image);
-      });
-
-      // --- Important Debugging Step ---
-      // This will show you exactly what's inside your FormData object before sending.
-      // You should see 'images' with 'File { ... }' entries here.
-      console.log('FormData Contents before sending:');
-      for (const pair of formDataToSend.entries()) {
-        console.log(`${pair[0]}:`, pair[1]);
+      for (const image of images) {
+        imageData.append("image", await convertToBase64(image));
       }
-      // --- End Debugging Step ---
 
-      // Send the request. For file uploads, we need to use axios directly without the Content-Type header
-      // The browser will automatically set the correct multipart/form-data Content-Type with boundary
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_ENDPOINT }/properties/images`, formDataToSend, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          // Don't set Content-Type - let the browser set it automatically for FormData
-        }
-      });
+      const handle = await fetch('/api/images/upload', {
+        method: 'POST',
+        body: imageData,
+      }).then(res => res.json());
+
+
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, {...formData, images: handle});
 
       if (response.data.success) {
         alert('Property created successfully!'); // User feedback
@@ -139,6 +126,11 @@ export default function NewPropertyPage() {
         : [...prev.amenities, amenity],
     }));
   };
+
+
+  const handleImageUpload = () => {
+    
+  }
 
   // Pre-rendering check for user (typical for protected routes)
   if (!user) {

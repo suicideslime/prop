@@ -13,10 +13,8 @@ export class BookingController {
     constructor(private readonly bookingService: BookingService) {}
 
     public create = catchAsync(async (req, res, next) => {
-      const bookingId = "booking"+randomBytes(8).toString("hex")
         const booking = bookingCreateSchema.parse({
             ...req.body,
-            bookingId
         });
         const _data = await this.bookingService.create(booking);
         console.log(_data)
@@ -27,9 +25,12 @@ export class BookingController {
 
     public getBooking = catchAsync(async (req, res, next) => {
         const data =  bookingQuerySchema.parse({
-            user_id: req.body.user_id,
-           
+            user_id: req?.user?.id,
         });
+      
+        if (!data) {
+          throw new Error("Not authorized")
+        }
 
           const bookings = await this.bookingService.getBooking(data);
           
@@ -65,15 +66,12 @@ export class BookingController {
       })
 
     public deleteBookings = catchAsync(async(req,res,next)=>{
-      console.log(req.params.id)
           const _data = bookingDeleteSchema.parse({
                   id: req.params.id,
                   user_id:req.user?.id
-
               });
       
               await this.bookingService.deleteBooking(_data);
-      
               return res.json({
                   success: true,
                   message: "Delete successful",
