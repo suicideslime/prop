@@ -14,6 +14,7 @@ const isoDateString = z.string().refine(val => !isNaN(Date.parse(val)), {
     total_price: z.number().positive(),
     location: z.string().optional(),
     image: z.string().optional(),
+    bookingId:z.string()
   });
   
 
@@ -43,3 +44,10 @@ export const reviewCreateSchema = z.object({
 });
 
 export type ReviewCreateSchema = z.infer<typeof reviewCreateSchema>;
+
+export const bookingDeleteSchema =  z.object({
+  user_id:z.string(),
+  id:z.string()
+
+  })
+  export type BookingDeleteSchema = z.infer<typeof bookingDeleteSchema>

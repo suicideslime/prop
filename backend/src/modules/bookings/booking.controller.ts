@@ -2,15 +2,21 @@ import { catchAsync } from "../../lib/handlers";
 import {
     bookingCreateSchema,
     bookingQuerySchema,
+    bookingDeleteSchema
 } from "../../schemas/booking.schema";
 import { BookingService } from "./booking.service";
+import { randomBytes } from 'crypto';
+
+
 
 export class BookingController {
     constructor(private readonly bookingService: BookingService) {}
 
     public create = catchAsync(async (req, res, next) => {
+      const bookingId = "booking"+randomBytes(8).toString("hex")
         const booking = bookingCreateSchema.parse({
-            ...req.body
+            ...req.body,
+            bookingId
         });
         const _data = await this.bookingService.create(booking);
         console.log(_data)
@@ -57,6 +63,22 @@ export class BookingController {
           message: "Bookings retrieved Successfully"
         });
       })
+
+    public deleteBookings = catchAsync(async(req,res,next)=>{
+      console.log(req.params.id)
+          const _data = bookingDeleteSchema.parse({
+                  id: req.params.id,
+                  user_id:req.user?.id
+
+              });
+      
+              await this.bookingService.deleteBooking(_data);
+      
+              return res.json({
+                  success: true,
+                  message: "Delete successful",
+              });
+    })  
       
 }
    

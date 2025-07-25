@@ -4,13 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { dummyBookings } from "../bookings/defaultBooking/defaultBooking";
 import { useAuth } from '@/hooks/useAuth';
 import axios from 'axios';
-
+import { api } from '@/services/api';
 
 export default function BookingsPage() {
   // For demonstration, use an array of dummy bookings
   // const bookings = dummyBookings;
   const [bookings,setBookings] = useState([])
   const [selectedBooking, setSelectedBooking] = useState(bookings[0]);
+  const [error,setError] = useState("")
   
 
   const {user} =useAuth()
@@ -35,8 +36,22 @@ export default function BookingsPage() {
         console.error("Error fetching bookings:", err);
       });
   }, [user]);
-  
-
+  const handleDelete =  async(id)=>{
+    
+      try {
+          const response = await api.delete(`/bookings/${id}`);
+          
+          if (response.data.success) {
+            setBookings(bookings.filter(booking => booking.id !== id));
+          } else {
+            setError('Failed to delete property');
+          }
+        } catch (err: any) {
+        
+          setError(err.response?.data?.message || 'Failed to delete property');
+        }
+  }
+  console.log(bookings)
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -46,11 +61,11 @@ export default function BookingsPage() {
             <h2 className="text-lg font-semibold mb-2 text-center">Booking Summary</h2>
             <div className="flex flex-col gap-1 items-center">
               <span className="text-base font-medium text-gray-900">
-                Property: {selectedBooking.property.title}
+                Property: {selectedBooking.title}
               </span>
-              <span className="text-gray-700">
-                Owner: {selectedBooking.property.host.name}
-              </span>
+              {/* <span className="text-gray-700">
+                Owner: {selectedBooking.host.name}
+              </span> */}
               <span className="text-gray-500 text-sm">
                 Booked on: {new Date(selectedBooking.checkIn).toLocaleDateString()}
               </span>
@@ -62,7 +77,9 @@ export default function BookingsPage() {
           {bookings.map((booking) => (
             <div
               key={booking.id}
-              onClick={() => setSelectedBooking(booking)}
+              onClick={() => {setSelectedBooking(booking)
+                console.log(selectedBooking)
+              }}
               className={`bg-white shadow-lg rounded-2xl overflow-hidden transition-all duration-200 flex flex-col h-full cursor-pointer
                 ${selectedBooking && selectedBooking.id === booking.id
                   ? 'border-4 border-indigo-500 bg-indigo-50 scale-105 shadow-2xl'
@@ -96,7 +113,7 @@ export default function BookingsPage() {
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 mb-2">
-                    \{booking.location}
+                    {booking.location}
                   </p>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
@@ -128,8 +145,8 @@ export default function BookingsPage() {
                 <div className="mt-4 flex justify-end space-x-2">
                   <button
                     className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition"
-                  >
-                    Cancel
+                  onClick={()=>handleDelete(booking.bookingId)}>
+                    Delete
                   </button>
                   <button
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition"
