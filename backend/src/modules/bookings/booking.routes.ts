@@ -6,7 +6,7 @@ const router = Router();
 
 router
     .post("/:id", protect, bookingController.create)
-    .get("/:id", protect, bookingController.getBooking)
+    .get("/", protect, bookingController.getBooking)
     .get("",protect,bookingController.getAllBookings)
     .delete("/:id",protect,bookingController.deleteBookings);
 export default router;
