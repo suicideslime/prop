@@ -132,11 +132,12 @@ export class PropertyController {
         const parsed = propertyCreateSchema.parse({
             ...req.body,
             host_id: req.user?.id,
+            area: Number(req.body.area),
             price_per_night: Number(req.body.price_per_night),
-            max_guests: Number(req.body.max_guests),
             bedrooms: Number(req.body.bedrooms),
             bathrooms: Number(req.body.bathrooms),
-            area: Number(req.body.area),
+            max_guests: req.body.max_guests ? Number(req.body.max_guests) : undefined,
+            
         });
 
         const property = await this.propertyService.create(parsed);
