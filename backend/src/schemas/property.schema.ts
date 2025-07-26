@@ -1,25 +1,36 @@
 import { z } from "zod";
 
-export const propertyCreateSchema = z.object({
-    title: z.string().min(3, "Title must be at least 3 characters long."),
-    description: z.string().min(10, "Description must be at least 10 characters long."),
-    // Convert these to numbers in the backend
-    price_per_night: z.string().transform(val => parseFloat(val)).refine(val => val > 0, "Price must be a positive number."),
-    location: z.string().min(3, "Location must be at least 3 characters long."),
-    host_id: z.string().uuid("Invalid host ID format."),
-    // Max guests can be optional, but if present, should be a positive number
-    max_guests: z.string().optional().transform(val => val ? parseInt(val) : undefined).refine(val => val === undefined || val > 0, "Max guests must be a positive number if provided."),
-    bedrooms: z.string().transform(val => parseInt(val)).refine(val => val >= 0, "Bedrooms must be a non-negative number."),
-    bathrooms: z.string().transform(val => parseInt(val)).refine(val => val >= 0, "Bathrooms must be a non-negative number."),
-    area: z.string().transform(val => parseInt(val)).refine(val => val >= 0, "Area must be a non-negative number."),
-    // Amenities come as a comma-separated string from frontend; parse and validate as array of strings
-    amenities: z.string().transform(str => str.split(',').map(s => s.trim()).filter(s => s.length > 0)),
-    // IMPORTANT: 'images' field will NOT be directly in req.body for Zod validation of file uploads.
-    // Multer handles files, and you'll get their paths from req.files.
-    // So, remove 'images' from this schema for req.body validation.
-    // We will construct the 'images' array from req.files separately.
-});
 
+export const propertyCreateSchema = z.object({
+    id: z.string().uuid().optional(), // Optional for creation
+    title: z.string().min(3, "Title must be at least 3 characters"),
+    description: z
+        .string()
+        .min(10, "Description must be at least 10 characters"),
+    location: z.string().min(2, "Location is required"),
+    price_per_night: z.number().positive("Price must be a positive number"),
+    bedrooms: z
+        .number()
+        .int()
+        .min(0, "Bedrooms must be a non-negative integer"),
+    bathrooms: z
+        .number()
+        .int()
+        .min(0, "Bathrooms must be a non-negative integer"),
+    area: z.number().positive("Area must be a positive number"),
+    images: z
+        .array(z.string().url("Each image must be a valid URL"))
+        .min(1, "At least one image is required"),
+    amenities: z.array(z.string()).optional(), // Could add enum here if fixed set
+    host_id: z.string().uuid("host_id must be a valid UUID"),
+    created_at: z.date().optional(), // usually auto-set by Prisma
+    updated_at: z.date().optional(), // usually auto-set by Prisma
+    max_guests: z
+        .number()
+        .int()
+        .positive("Max guests must be a positive integer")
+        .optional(),
+});
 export type PropertyDTO = z.infer<typeof propertyCreateSchema>;
 
 export const propertyUpdateSchema = z.object({

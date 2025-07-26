@@ -46,6 +46,7 @@ export class BookingService {
         return await prisma.booking.findMany({
             where: {
                 ...data,
+               // <- security check
             },
         });
     }
@@ -59,7 +60,7 @@ export class BookingService {
      
         return await prisma.booking.delete({
           where:{
-            id:data.id
+                id: data.id,
           }
         })
     }

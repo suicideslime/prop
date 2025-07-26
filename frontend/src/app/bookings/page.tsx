@@ -15,7 +15,8 @@ export default function BookingsPage() {
   const [error,setError] = useState("")
   const[loading,setLoading]= useState(true)
   
-
+  console.log(bookings)
+  
   const {user} =useAuth()
   const user_id = user?.id
   
@@ -24,14 +25,13 @@ export default function BookingsPage() {
     if (!user?.id) return;
   
     axios
-      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/getBooking`, {
+      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings`, {
         params: { user_id: user.id }, // ✅ send as query param
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       })
       .then((res) => {
-     
         setBookings(res.data.data);
         setLoading(!loading)
       })
@@ -39,8 +39,7 @@ export default function BookingsPage() {
         console.error("Error fetching bookings:", err);
       });
   }, [user]);
-  const handleDelete =  async(id)=>{
-    
+  const handleDelete =  async(id:string)=>{
       try {
           const response = await api.delete(`/bookings/${id}`);
           
@@ -149,7 +148,7 @@ export default function BookingsPage() {
                 <div className="mt-4 flex justify-end space-x-2">
                   <button
                     className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition"
-                  onClick={()=>handleDelete(booking.bookingId)}>
+                  onClick={()=>handleDelete(booking?.id)}>
                     Delete
                   </button>
                   <button
