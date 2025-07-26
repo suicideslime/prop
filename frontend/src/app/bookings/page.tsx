@@ -148,7 +148,7 @@ export default function BookingsPage() {
                     <div>
                       <p className="text-xs text-gray-500">Total</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        ${booking.totalPrice}
+                        ${booking.total_price.toLocaleString()}
                       </p>
                     </div>
                   </div>

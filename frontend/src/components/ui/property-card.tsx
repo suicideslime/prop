@@ -49,7 +49,7 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
   };
 
   const imageUrl = property.images && property.images.length > 0
-    ? `http://localhost:3002/${property.images[0]}`
+    ? `${property.images[0]}`
     : '/placeholder-property.jpg';
 
   const handleClick = async (e: React.MouseEvent) => {
