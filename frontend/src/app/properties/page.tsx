@@ -235,7 +235,9 @@ function PropertiesPageContent() {
                 key={property.id}
                 property={property}
                 view='grid'
-                onClick={() => {router.push(`/properties/${property.id}`)}}
+                onClick={() => {
+                  router.push(`/properties/${property.id}`)}
+                  }
               />
             ))}
           </div>

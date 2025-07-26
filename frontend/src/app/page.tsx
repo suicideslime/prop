@@ -7,10 +7,11 @@ import { Search, Building2, Users, Star, Shield, MapPin, Plus, Calendar, Home } 
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
 import { useEffect, useState } from "react"
+import Loading from "@/components/loading/loadingBooking"
 
 export default function HomePage() {
   const { user,  isLoggedIn } = useAuth()
-  const { push } = useRouter()
+  const router = useRouter()
   const  [loading,setLoading] = useState(false)
   
   console.log('User:', user)
@@ -22,12 +23,11 @@ export default function HomePage() {
 
   },[user])
   console.log(loading)
+ 
   
   if (!loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="loader"></div>
-      </div>
+     <Loading/>
     )
   }
 

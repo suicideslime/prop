@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
+import Loading from '@/components/loading/loadingBooking';
 
 interface Property {
   id: string;
@@ -107,11 +108,8 @@ export default function HostPropertiesPage() {
           </div>
         )}
 
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-          </div>
-        ) : properties.length === 0 ? (
+        {loading ?<Loading/> 
+         : properties.length === 0 ? (
           <div className="text-center py-12">
             <h3 className="text-lg font-medium text-gray-900">
               No properties found
