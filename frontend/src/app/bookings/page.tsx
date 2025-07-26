@@ -55,7 +55,8 @@ export default function BookingsPage() {
   }
   console.log(bookings)
 
-  return (loading?<Loading/>:
+  return (loading ?
+    <Loading /> :
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Booking Summary Section */}
@@ -90,11 +91,11 @@ export default function BookingsPage() {
               `}
             >
               <div className="relative h-48 w-full">
-                {/* <img
-                  src={booking.property.images[0] || '/placeholder-property.jpg'}
-                  alt={booking.property.title}
+                <img
+                  src={booking?.image || '/placeholder-property.jpg'}
+                  alt={booking.title}
                   className="object-cover w-full h-full"
-                /> */}
+                />
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
@@ -140,7 +141,7 @@ export default function BookingsPage() {
                     <div>
                       <p className="text-xs text-gray-500">Total</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        ${booking.totalPrice}
+                        ${booking.total_price.toLocaleString()}
                       </p>
                     </div>
                   </div>

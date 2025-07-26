@@ -133,7 +133,7 @@ export default function HostPropertiesPage() {
               >
                 <div className=" relative w-full h-48 overflow-hidden">
                   <img
-                    src={property.images && property.images.length > 0 ?`http://localhost:3002/${property.images[0]}`  : '/placeholder-property.jpg'}
+                    src={property.images && property.images.length > 0 ?`${property.images[0]}`  : '/placeholder-property.jpg'}
                     alt={property.title}
                     // fill
                     className=" absolute object-cover object-center"
