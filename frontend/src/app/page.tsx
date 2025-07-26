@@ -25,11 +25,11 @@ export default function HomePage() {
   console.log(loading)
  
   
-  if (!loading) {
-    return (
-     <Loading/>
-    )
-  }
+  // if (!loading) {
+  //   return (
+  //    <Loading/>
+  //   )
+  // }
 
   return (
     <div className="min-h-screen">
@@ -165,7 +165,7 @@ export default function HomePage() {
                     href="/properties"
                     className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                   >
-                    <Search className="w-4 h-4 mr-2" />
+                    <Search className="w-4 h-4 mr-2" />   
                     Browse Properties
                   </Link>
                   <Link
