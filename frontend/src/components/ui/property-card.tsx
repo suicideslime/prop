@@ -1,8 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/ui/icons';
+import Loading from '../loading/loading';
 
 interface Property {
   id: string;
@@ -26,6 +29,9 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
@@ -46,10 +52,37 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
     ? `http://localhost:3002/${property.images[0]}`
     : '/placeholder-property.jpg';
 
+  const handleClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    // Prevent multiple clicks while loading
+    if (isLoading) return;
+    
+    setIsLoading(true);
+    
+    // Add a small delay to make the loading state visible
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    // Call the onClick prop if provided
+    if (onClick) {
+      onClick();
+    } else {
+      // Default navigation
+      router.push(`/properties/${property.id}`);
+    }
+  };
+
   if (view === 'list') {
     return (
-      <Link href={`/properties/${property.id}`}>
-        <Card className="flex overflow-hidden hover:shadow-lg transition-shadow">
+      <div className="relative">
+        <Card 
+          className={`flex overflow-hidden transition-all duration-300 cursor-pointer ${
+            isLoading 
+              ? 'opacity-75 pointer-events-none' 
+              : 'hover:shadow-lg hover:scale-[1.02]'
+          }`}
+          onClick={handleClick}
+        >
           <div className="relative w-64 h-48 rounded-lg overflow-hidden">
             <img
               src={imageUrl}
@@ -92,13 +125,29 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
             </p>
           </div>
         </Card>
-      </Link>
+        
+        {/* Loading Overlay */}
+        {isLoading && (
+          <Loading 
+            variant="overlay" 
+            size="md" 
+            text="Loading property details..."
+          />
+        )}
+      </div>
     );
   }
 
   return (
-    <Link href={`/properties/${property.id}`}>
-      <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+    <div className="relative">
+      <Card 
+        className={`overflow-hidden transition-all duration-300 cursor-pointer ${
+          isLoading 
+            ? 'opacity-75 pointer-events-none' 
+            : 'hover:shadow-lg hover:scale-[1.02]'
+        }`}
+        onClick={handleClick}
+      >
         <div className="relative aspect-video rounded-lg overflow-hidden">
           <img
             src={imageUrl}
@@ -134,6 +183,15 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
           </div>
         </div>
       </Card>
-    </Link>
+      
+      {/* Loading Overlay */}
+      {isLoading && (
+        <Loading 
+          variant="overlay" 
+          size="md" 
+          text="Loading property details..."
+        />
+      )}
+    </div>
   );
 }

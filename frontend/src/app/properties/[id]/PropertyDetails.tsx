@@ -19,6 +19,8 @@ import 'react-date-range/dist/theme/default.css'
 import React from 'react';
 import axios from 'axios';
 import { isNull } from 'util';
+import PropertyInfoCard from './propertyInfo';
+import Loading from '@/components/loading/loading';
 
 interface Property {
   id: string;
@@ -57,6 +59,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [bookings,setBookings] = useState<string [] | null>(null)
+  const[loadingBooking,setLoadingBookings] = useState(false)
   
 
   useEffect(() => {
@@ -92,11 +95,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
 
   if (loading) {
     return (
-      <div className="container py-8">
-        <div className="flex items-center justify-center py-12">
-          <Icons.spinner className="h-8 w-8 animate-spin" />
-        </div>
-      </div>
+     <Loading/>
     );
   }
 
@@ -154,6 +153,24 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
        }   
 
   }
+  const handleClickBookings = function(){
+    if (!checkIn || !checkOut) {
+      alert("Please select both check-in and check-out dates.");
+      return;
+      
+
+    }
+    setLoadingBookings(loadingBooking)
+    try{
+      // TODO: Connect to booking API
+      alert(`Booking from ${checkIn.toLocaleDateString()} to ${checkOut.toLocaleDateString()}`);
+      handleSubmit()
+
+    }
+    finally{
+      setLoadingBookings(!loadingBooking)
+    }
+  }
 
   return (
     <div className="container py-8">
@@ -200,52 +217,8 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           </div>
 
           {/* Property Details */}
-        <Card className="p-6 shadow border mt-8">
-  <h3 className="text-xl font-semibold mb-4 text-gray-800">Book this property</h3>
-  <div className="space-y-4">
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
-      <ReactDatePicker
-        selected={checkIn}
-        onChange={(date: Date | null) => setCheckIn(date)}
-
-        selectsStart
-        startDate={checkIn}
-        endDate={checkOut}
-        minDate={new Date()}
-        placeholderText="Select check-in date"
-        className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-      />
-    </div>
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
-      <ReactDatePicker
-        selected={checkOut}
-       onChange={(date: Date | null) => setCheckOut(date)}
-
-        selectsEnd
-        startDate={checkIn}
-        endDate={checkOut}
-        minDate={checkIn || new Date()}
-        placeholderText="Select check-out date"
-        className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-      />
-    </div>
-    <Button
-      className="w-full mt-2"
-      onClick={() => {
-        if (!checkIn || !checkOut) {
-          alert("Please select both check-in and check-out dates.")
-          return
-        }
-        handleSubmit()
-      }}
-    >
-      Book Now
-    </Button>
-  </div>
-</Card>
-        </div>
+       <PropertyInfoCard property={property}/>
+</div>
 
         {/* Sidebar */}
         <div className="space-y-6 lg:space-y-8 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8 flex flex-col h-full">
@@ -293,16 +266,13 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
                   <Button
                     className="w-full mt-2"
                     onClick={() => {
-                      if (!checkIn || !checkOut) {
-                        alert("Please select both check-in and check-out dates.");
-                        return;
-                      }
-                      // TODO: Connect to booking API
-                      alert(`Booking from ${checkIn.toLocaleDateString()} to ${checkOut.toLocaleDateString()}`);
-                      handleSubmit()
+                      handleClickBookings()
+                     
                     }}
                   >
-                    Book Now
+                   {!loadingBooking?"Book Now":
+                    (<Loading/>)
+                   }
                   </Button>
                 </div>
               </Card>

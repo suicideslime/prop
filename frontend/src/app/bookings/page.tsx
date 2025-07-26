@@ -5,6 +5,7 @@ import { dummyBookings } from "../bookings/defaultBooking/defaultBooking";
 import { useAuth } from '@/hooks/useAuth';
 import axios from 'axios';
 import { api } from '@/services/api';
+import Loading from '@/components/loading/loadingBooking';
 
 export default function BookingsPage() {
   // For demonstration, use an array of dummy bookings
@@ -12,6 +13,7 @@ export default function BookingsPage() {
   const [bookings,setBookings] = useState([])
   const [selectedBooking, setSelectedBooking] = useState(bookings[0]);
   const [error,setError] = useState("")
+  const[loading,setLoading]= useState(true)
   
 
   const {user} =useAuth()
@@ -31,6 +33,7 @@ export default function BookingsPage() {
       .then((res) => {
      
         setBookings(res.data.data);
+        setLoading(!loading)
       })
       .catch((err) => {
         console.error("Error fetching bookings:", err);
@@ -52,7 +55,8 @@ export default function BookingsPage() {
         }
   }
   console.log(bookings)
-  return (
+
+  return (loading?<Loading/>:
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Booking Summary Section */}
