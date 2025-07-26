@@ -1,64 +1,83 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { dummyBookings } from "../bookings/defaultBooking/defaultBooking";
 import { useAuth } from '@/hooks/useAuth';
 import axios from 'axios';
 import { api } from '@/services/api';
 import Loading from '@/components/loading/loadingBooking';
+import { useRouter } from 'next/navigation';
 
 export default function BookingsPage() {
-  // For demonstration, use an array of dummy bookings
-  // const bookings = dummyBookings;
-  const [bookings,setBookings] = useState([])
-  const [selectedBooking, setSelectedBooking] = useState(bookings[0]);
-  const [error,setError] = useState("")
-  const[loading,setLoading]= useState(true)
-  
-  console.log(bookings)
-  
-  const {user} =useAuth()
-  const user_id = user?.id
-  
-  console.log()
+  const [bookings, setBookings] = useState([]);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const { user } = useAuth();
+  const router = useRouter();
+
   useEffect(() => {
     if (!user?.id) return;
-  
+
     axios
-      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings`, {
-        params: { user_id: user.id }, // ✅ send as query param
+      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/getBooking`, {
+        params: { user_id: user.id },
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
       })
       .then((res) => {
         setBookings(res.data.data);
-        setLoading(!loading)
+        setSelectedBooking(res.data.data[0]);
+        setLoading(false);
       })
       .catch((err) => {
-        console.error("Error fetching bookings:", err);
+        console.error('Error fetching bookings:', err);
+        setLoading(false);
       });
   }, [user]);
-  const handleDelete =  async(id:string)=>{
-      try {
-          const response = await api.delete(`/bookings/${id}`);
-          
-          if (response.data.success) {
-            setBookings(bookings.filter(booking => booking.id !== id));
-          } else {
-            setError('Failed to delete property');
-          }
-        } catch (err: any) {
-        
-          setError(err.response?.data?.message || 'Failed to delete property');
-        }
-  }
-  console.log(bookings)
 
-  return (loading?<Loading/>:
+  const handleDelete = async (id) => {
+    try {
+      const response = await api.delete(`/bookings/${id}`);
+      if (response.data.success) {
+        setBookings(bookings.filter((booking) => booking.id !== id));
+      } else {
+        setError('Failed to delete property');
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to delete property');
+    }
+  };
+
+  if (loading) return <Loading />;
+
+  if (bookings.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">My Bookings</h1>
+              <p className="mt-2 text-gray-600">
+                You currently have no bookings. Explore properties and make your first booking.
+              </p>
+            </div>
+            <button
+              onClick={() => router.push('/properties')}
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Browse Properties
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Booking Summary Section */}
         {selectedBooking && (
           <div className="bg-white rounded-xl shadow p-6 mb-8 max-w-xl mx-auto">
             <h2 className="text-lg font-semibold mb-2 text-center">Booking Summary</h2>
@@ -66,35 +85,27 @@ export default function BookingsPage() {
               <span className="text-base font-medium text-gray-900">
                 Property: {selectedBooking.title}
               </span>
-              {/* <span className="text-gray-700">
-                Owner: {selectedBooking.host.name}
-              </span> */}
               <span className="text-gray-500 text-sm">
                 Booked on: {new Date(selectedBooking.checkIn).toLocaleDateString()}
               </span>
             </div>
           </div>
         )}
+
         <h1 className="text-2xl font-bold mb-6 text-center">My Bookings</h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
           {bookings.map((booking) => (
             <div
               key={booking.id}
-              onClick={() => {setSelectedBooking(booking)
-                console.log(selectedBooking)
-              }}
+              onClick={() => setSelectedBooking(booking)}
               className={`bg-white shadow-lg rounded-2xl overflow-hidden transition-all duration-200 flex flex-col h-full cursor-pointer
-                ${selectedBooking && selectedBooking.id === booking.id
+                ${selectedBooking?.id === booking.id
                   ? 'border-4 border-indigo-500 bg-indigo-50 scale-105 shadow-2xl'
                   : 'border border-transparent'}
               `}
             >
               <div className="relative h-48 w-full">
-                {/* <img
-                  src={booking.property.images[0] || '/placeholder-property.jpg'}
-                  alt={booking.property.title}
-                  className="object-cover w-full h-full"
-                /> */}
+                {/* Image placeholder if needed */}
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
@@ -111,13 +122,10 @@ export default function BookingsPage() {
                           : 'bg-yellow-100 text-yellow-800'
                       }`}
                     >
-                      {booking.status.charAt(0).toUpperCase() +
-                        booking.status.slice(1)}
+                      {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    {booking.location}
-                  </p>
+                  <p className="text-sm text-gray-500 mb-2">{booking.location}</p>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-xs text-gray-500">Check-in</p>
@@ -148,7 +156,8 @@ export default function BookingsPage() {
                 <div className="mt-4 flex justify-end space-x-2">
                   <button
                     className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition"
-                  onClick={()=>handleDelete(booking?.id)}>
+                    onClick={() => handleDelete(booking.bookingId)}
+                  >
                     Delete
                   </button>
                   <button
@@ -164,4 +173,4 @@ export default function BookingsPage() {
       </div>
     </div>
   );
-} 
+}
