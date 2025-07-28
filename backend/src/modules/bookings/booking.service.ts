@@ -50,18 +50,19 @@ export class BookingService {
             },
         });
     }
-    public async deleteBooking(data:BookingDeleteSchema){
-        const booking = await prisma.booking.findFirst({
-            where: {
-              id: data.id,
-              user_id: data.user_id, // <- security check
-            },
-          });
-     
-        return await prisma.booking.delete({
-          where:{
-                id: data.id,
-          }
-        })
+    public async deleteBooking(data: BookingDeleteSchema) {
+        const booking = await prisma.booking.findUnique({
+          where: { id: data.id },
+        });
+      
+        if (!booking) {
+          throw new AppError("Booking not found", 404);
+        }
+      
+        await prisma.booking.delete({
+          where: { id: data.id },
+        });
+      
+        return { success: true, message: "Booking deleted successfully" }
     }
 }

@@ -43,7 +43,6 @@ export const reviewCreateSchema = z.object({
 export type ReviewCreateSchema = z.infer<typeof reviewCreateSchema>;
 
 export const bookingDeleteSchema = z.object({
-    user_id: z.string(),
     id: z.string(),
 });
 export type BookingDeleteSchema = z.infer<typeof bookingDeleteSchema>;

@@ -80,7 +80,7 @@ function PropertiesPageContent() {
     });
     router.push(`/properties?${params.toString()}`);
   };
-
+ 
   return (
     <div className="container py-8">
       <div className="flex flex-col gap-8">
