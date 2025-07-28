@@ -21,6 +21,7 @@
     "@radix-ui/react-toast": "^1.2.1",
     "@stripe/react-stripe-js": "^2.4.0",
     "@stripe/stripe-js": "^2.4.0",
+    "@trustless-work/escrow": "^2.0.2",
     "axios": "^1.6.7",
     "class-variance-authority": "^0.7.0",
     "cloudinary": "^2.7.0",

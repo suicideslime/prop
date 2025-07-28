@@ -8,6 +8,8 @@ import fs from "fs";
 import propertyRoutes from "./modules/properties/properties.route";
 import authRoutes from "./modules/auth/auth.route";
 import bookingRoutes from "./modules/bookings/booking.routes";
+import escrowRoutes from "./modules/escrow/escrow.routes"
+
 
 import { catchError } from "./middleware/error.middleware";
 
@@ -35,6 +37,7 @@ app.use('/uploads', express.static(uploadsDir));
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/escrow', escrowRoutes)
 
 // app.get("/health", (_req, res) => {
 //     res.json({ status: "ok", timestamp: new Date().toISOString(), message: "Server is healthy." });

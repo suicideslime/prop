@@ -1,5 +1,3 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
@@ -11,7 +9,7 @@ interface Property {
   id: string;
   title: string;
   description: string;
-  price: number;
+  price_per_night: number;
   location: string;
   type: string;
   bedrooms: number;
@@ -48,38 +46,38 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
     });
   };
 
-  const imageUrl = property.images && property.images.length > 0
-    ? `http://localhost:3002/${property.images[0]}`
-    : '/placeholder-property.jpg';
+  const imageUrl =
+    property.images && property.images.length > 0
+      ? property.images[0]
+      : '/placeholder-property.jpg';
 
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
-    
-    // Prevent multiple clicks while loading
     if (isLoading) return;
-    
+
     setIsLoading(true);
-    
-    // Add a small delay to make the loading state visible
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    // Call the onClick prop if provided
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
     if (onClick) {
       onClick();
     } else {
-      // Default navigation
       router.push(`/properties/${property.id}`);
     }
   };
 
+  const PriceTag = (
+    <p className="text-xl font-bold mt-2">
+      {formatPrice(property.price_per_night)}
+      <span className="ml-1 text-sm font-medium text-muted-foreground">/ night</span>
+    </p>
+  );
+
   if (view === 'list') {
     return (
       <div className="relative">
-        <Card 
+        <Card
           className={`flex overflow-hidden transition-all duration-300 cursor-pointer ${
-            isLoading 
-              ? 'opacity-75 pointer-events-none' 
-              : 'hover:shadow-lg hover:scale-[1.02]'
+            isLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
           }`}
           onClick={handleClick}
         >
@@ -98,7 +96,9 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
               </div>
               <Badge variant="secondary">{property.type}</Badge>
             </div>
-            <p className="text-2xl font-bold mt-2">{formatPrice(property.price)}</p>
+
+            {PriceTag}
+
             <div className="flex items-center gap-6 mt-4">
               <div className="flex items-center gap-1">
                 <Icons.bed className="h-4 w-4 text-muted-foreground" />
@@ -113,6 +113,7 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
                 <span>{property.area} sq ft</span>
               </div>
             </div>
+
             <div className="flex flex-wrap gap-2 mt-4">
               {property.amenities.slice(0, 3).map((amenity) => (
                 <Badge key={amenity} variant="outline">
@@ -120,31 +121,26 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
                 </Badge>
               ))}
             </div>
+
             <p className="text-sm text-muted-foreground mt-4">
               Listed {formatDate(property.createdAt)}
             </p>
           </div>
         </Card>
-        
-        {/* Loading Overlay */}
+
         {isLoading && (
-          <Loading 
-            variant="overlay" 
-            size="md" 
-            text="Loading property details..."
-          />
+          <Loading variant="overlay" size="md" text="Loading property details..." />
         )}
       </div>
     );
   }
 
+  // Grid view
   return (
     <div className="relative">
-      <Card 
+      <Card
         className={`overflow-hidden transition-all duration-300 cursor-pointer ${
-          isLoading 
-            ? 'opacity-75 pointer-events-none' 
-            : 'hover:shadow-lg hover:scale-[1.02]'
+          isLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
         }`}
         onClick={handleClick}
       >
@@ -154,19 +150,14 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
             alt={property.title}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <Badge
-            variant="secondary"
-            className="absolute top-4 right-4"
-          >
+          <Badge variant="secondary" className="absolute top-4 right-4">
             {property.type}
           </Badge>
         </div>
         <div className="p-4">
           <h3 className="text-lg font-semibold line-clamp-1">{property.title}</h3>
-          <p className="text-muted-foreground text-sm mt-1 line-clamp-1">
-            {property.location}
-          </p>
-          <p className="text-xl font-bold mt-2">{formatPrice(property.price)}</p>
+          <p className="text-muted-foreground text-sm mt-1 line-clamp-1">{property.location}</p>
+          {PriceTag}
           <div className="flex items-center gap-4 mt-4">
             <div className="flex items-center gap-1">
               <Icons.bed className="h-4 w-4 text-muted-foreground" />
@@ -183,14 +174,9 @@ export function PropertyCard({ property, view, onClick }: PropertyCardProps) {
           </div>
         </div>
       </Card>
-      
-      {/* Loading Overlay */}
+
       {isLoading && (
-        <Loading 
-          variant="overlay" 
-          size="md" 
-          text="Loading property details..."
-        />
+        <Loading variant="overlay" size="md" text="Loading property details..." />
       )}
     </div>
   );

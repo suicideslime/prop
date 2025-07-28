@@ -25,7 +25,7 @@ export class BookingController {
 
     public getBooking = catchAsync(async (req, res, next) => {
         const data =  bookingQuerySchema.parse({
-            user_id: req?.user?.id,
+            user_id: req.params.user_id,
         });
       
         if (!data) {
@@ -68,7 +68,6 @@ export class BookingController {
     public deleteBookings = catchAsync(async(req,res,next)=>{
           const _data = bookingDeleteSchema.parse({
                   id: req.params.id,
-                  user_id:req.user?.id
               });
       
               await this.bookingService.deleteBooking(_data);

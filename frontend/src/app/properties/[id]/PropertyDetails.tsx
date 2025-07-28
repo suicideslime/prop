@@ -183,7 +183,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
               <img
                 src={
                   property.images && property.images[selectedImage]
-                    ? `http://localhost:3002/${property.images[selectedImage]}`
+                    ? `${property.images[selectedImage]}`
                     : '/placeholder-property.jpg'
                 }
                 alt={property.title || 'Property image'}
@@ -203,7 +203,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
                   <img
                     src={
                       image && image.length > 0
-                        ? `http://localhost:3002/${image}`
+                        ? `${image}`
                         : '/placeholder-property.jpg'
                     }
                     alt={property.title || 'Property thumbnail'}
