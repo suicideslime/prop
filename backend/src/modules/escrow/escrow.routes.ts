@@ -1,12 +1,18 @@
 import { Router } from "express";
 import { EscrowController } from "./escrow.controller";
-import { protect } from "../../middleware/auth";
 
 const router = Router();
 
-router.post("/create", protect, EscrowController.createTransaction);
-router.post("/loginLink", EscrowController.generateLoginLink);
-router.get("/status/:id", EscrowController.getTransactionStatus);
-router.post("/release/:id", protect, EscrowController.releaseFunds);
+router.post("/set-user", EscrowController.setUser);
+router.post("/login", EscrowController.login);
+router.get("/extend-session", EscrowController.extendSession);
+
+router.post("/create-transaction", EscrowController.createTransaction);
+router.post("/get-all-transactions", EscrowController.getAllUserTransactions);
+router.post("/get-transaction", EscrowController.getTransaction);
+
+router.post("/create-invoice", EscrowController.createInvoice);
+router.post("/confirm-payment", EscrowController.confirmPayment);
+router.post("/goods-received", EscrowController.confirmGoodsReceived);
 
 export default router;
