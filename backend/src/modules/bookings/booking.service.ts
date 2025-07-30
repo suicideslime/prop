@@ -46,8 +46,12 @@ export class BookingService {
         return await prisma.booking.findMany({
             where: {
                 ...data,
+                
                // <- security check
             },
+            include:{
+                property:true
+            }
         });
     }
     public async deleteBooking(data: BookingDeleteSchema) {

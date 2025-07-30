@@ -170,6 +170,9 @@ console.log(bookings)
                   </button>
                   <button
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition"
+                    onClick={()=>{
+                      router.push(`/bookings/${booking.id}`)
+                    }}
                   >
                     View Details
                   </button>

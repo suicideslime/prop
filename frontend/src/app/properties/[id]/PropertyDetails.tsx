@@ -25,7 +25,7 @@ interface Property {
   bedrooms: number;
   bathrooms: number;
   area: number;
-  images: string[];
+  images: string;
   amenities: string[];
   created_at: string;
   host?: {
@@ -95,7 +95,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     if (!checkIn || !checkOut || !user || !property || !token) {
       return alert('Missing booking info or user not authenticated');
     }
-
+    
     setLoadingBooking(true);
 
     try {
@@ -109,59 +109,12 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           check_in: checkIn,
           check_out: checkOut,
           total_price: calculateTotalPrice(checkIn, checkOut, property.price_per_night),
-          image:property.images[0]
+          image:property.images[0],
+          location:property.location
+          
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      // if (bookingRes.status === 201) {
-      //   const escrowPayload = {
-      //     parties: [
-      //       {
-      //         role: 'buyer',
-      //         customer: user.email,
-              
-      //       },
-      //       {
-      //         role: 'seller',
-      //         customer: 
-      //     process.env.ESCROW_ADMIN
-      //         },
-      //       ,
-      //     ],
-      //     currency: 'usd',
-      //     description: `Booking for ${property.title}`,
-      //     items: [
-      //       {
-      //         title:property.title,
-      //         description: `Rental of ${property.description}`,
-      //         type: 'general_merchandise',
-      //         quantity: 1,
-      //         schedule: [
-      //           {
-      //             amount: property.price_per_night,
-      //             payer_customer: user.email,
-      //             beneficiary_customer:process.env.ESCROW_ADMIN,
-      //           },
-      //         ],
-      //       },
-      //     ],
-      //   };
-      //   console.log(escrowPayload)
-
-      //   const escrowRes = await axios.post(`${ESCROW_API_BASE}/transaction`, escrowPayload, {
-      //     headers: { Authorization: `Bearer ${process.env.ESCROW_API_KEY}` },
-      //   });
-      //   console.log('✅ Full Escrow Response:', escrowRes);
-      //   const txId =escrowRes.data?.id || escrowRes.data?.transaction?.id || escrowRes.data?.data?.id;
-
-      //   const linkRes = await axios.get(`${ESCROW_API_BASE}/transaction/${txId}/web-link/pay`, {
-      //     headers: { Authorization: `Bearer ${token}` },
-      //   });
-
-      //   if (linkRes.data?.web_link) {
-      //     window.open(linkRes.data.web_link, '_blank');
-      //   }
 
         router.push('/bookings');
       }
