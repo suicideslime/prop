@@ -1,18 +1,19 @@
-import { Router } from "express";
-import { EscrowController } from "./escrow.controller";
+// src/routes/escrowRoutes.ts
+import { Router } from 'express';
+import {
+  createTransaction,
+  getTransaction,
+  performAction,
+  getWebLink,
+  submitBuyerPayment,
+} from './escrow.controller';
 
 const router = Router();
 
-router.post("/set-user", EscrowController.setUser);
-router.post("/login", EscrowController.login);
-router.get("/extend-session", EscrowController.extendSession);
-
-router.post("/create-transaction", EscrowController.createTransaction);
-router.post("/get-all-transactions", EscrowController.getAllUserTransactions);
-router.post("/get-transaction", EscrowController.getTransaction);
-
-router.post("/create-invoice", EscrowController.createInvoice);
-router.post("/confirm-payment", EscrowController.confirmPayment);
-router.post("/goods-received", EscrowController.confirmGoodsReceived);
+router.post('/transaction', createTransaction);
+router.get('/transaction/:id', getTransaction);
+router.patch('/transaction/:id', performAction);
+router.get('/transaction/:id/web-link/:action', getWebLink);
+router.post('/transaction/:id/buyer-payment', submitBuyerPayment);
 
 export default router;

@@ -65,4 +65,27 @@ export class BookingService {
       
         return { success: true, message: "Booking deleted successfully" }
     }
+
+    public async getBookingById(data: BookingQuerySchema) {
+        const { id } = data;
+    
+        try {
+          const booking = await prisma.booking.findUnique({
+            where: { id },
+            include: {
+              property: true,
+              user: true,
+            },
+          });
+    
+          if (!booking) {
+            throw new Error('Booking not found');
+          }
+    
+          return booking;
+        } catch (error) {
+          console.error('Error fetching booking by ID:', error);
+          throw new Error('Failed to fetch booking');
+        }
+      }
 }

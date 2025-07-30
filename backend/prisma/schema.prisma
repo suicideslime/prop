@@ -27,6 +27,7 @@ model User {
   properties               Property[]
   reviews                  Review[]
   wishlists                Wishlist[]
+  profile_picture          String?
 
   @@map("users")
 }
@@ -180,6 +181,7 @@ model NotificationPreferences {
 
   @@map("notification_preferences")
 }
+
 
 enum Role {
   HOST

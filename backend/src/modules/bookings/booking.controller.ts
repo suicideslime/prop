@@ -40,7 +40,7 @@ export class BookingController {
     });
 
     public getAllBookings = catchAsync(async (req, res, next) => {
-        const {  user_id } = req.query;
+        const { user_id } = req.query;
       
         // Validate that host_id is required
         if (!user_id || typeof user_id !== 'string') {
@@ -62,8 +62,30 @@ export class BookingController {
           success: true,
           data: bookings,
           message: "Bookings retrieved Successfully"
-        });
-      })
+        })
+      });
+      public getBookingById = catchAsync(
+        async (req, res,next) => {
+          const {id}= req.params;
+      
+          if (!id) {
+            return res.status(400).json({
+              success: false,
+              message: "Booking ID is required",
+            });
+          }
+            const data = bookingQuerySchema.parse({
+            id
+          });
+      
+          const booking = await this.bookingService.getBookingById(data);
+      
+          return res.json({
+            success: true,
+            data: booking,
+          });
+        }
+      )
 
     public deleteBookings = catchAsync(async(req,res,next)=>{
           const _data = bookingDeleteSchema.parse({
@@ -74,8 +96,10 @@ export class BookingController {
               return res.json({
                   success: true,
                   message: "Delete successful",
-              });
-    })  
+              })
+    })
+
+ 
       
 }
    
