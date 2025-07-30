@@ -1,26 +1,19 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import axios from 'axios';
+import ReactDatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Icons } from '@/components/ui/icons';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Loading from '@/components/loading/loading';
+import PropertyInfoCard from './propertyInfo';
+
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
-import { useRouter } from 'next/navigation';
-import ReactDatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import { DateRange } from 'react-date-range'
-import 'react-date-range/dist/styles.css' // main style file
-import 'react-date-range/dist/theme/default.css' 
-
-import React from 'react';
-import axios from 'axios';
-import { isNull } from 'util';
-import PropertyInfoCard from './propertyInfo';
-import Loading from '@/components/loading/loading';
 
 interface Property {
   id: string;
@@ -32,7 +25,7 @@ interface Property {
   bedrooms: number;
   bathrooms: number;
   area: number;
-  images: string[];
+  images: string;
   amenities: string[];
   created_at: string;
   host?: {
@@ -47,6 +40,8 @@ interface PropertyDetailsProps {
   propertyId: string;
 }
 
+const ESCROW_API_BASE = 'http://localhost:3002/api/escrow'; // proxy to backend if set up
+
 const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const router = useRouter();
   const { user } = useAuth();
@@ -55,250 +50,182 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
-  const [isPropertyOwner, setIsPropertyOwner] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
-  const [bookings,setBookings] = useState<string [] | null>(null)
-  const[loadingBooking,setLoadingBookings] = useState(false)
-  
+  const [loadingBooking, setLoadingBooking] = useState(false);
 
   useEffect(() => {
     const fetchProperty = async () => {
       try {
-        const response = await api.get(`/properties/${propertyId}`);
-        setProperty(response.data?.data || null);
-     
-      } catch (err) {
-        setError('Failed to load property details. Please try again.');
+        const res = await api.get(`/properties/${propertyId}`);
+        setProperty(res.data?.data || null);
+      } catch {
+        setError('Failed to load property.');
       } finally {
         setLoading(false);
       }
     };
-
     fetchProperty();
   }, [propertyId]);
 
   useEffect(() => {
     if (user && property?.host?.full_name) {
-      setIsPropertyOwner(user.name === property.host.full_name);
+      setIsOwner(user.name === property.host.full_name);
     }
   }, [user, property]);
- 
+
   const formatPrice = (price?: number) => {
-    if (typeof price !== 'number') return 'N/A';
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      maximumFractionDigits: 0,
-    }).format(price);
+    return typeof price === 'number'
+      ? new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          maximumFractionDigits: 0,
+        }).format(price)
+      : 'N/A';
+  };
+  const calculateTotalPrice = (start: Date | null, end: Date | null, nightlyRate: number) => {
+    if (!start || !end) return 0;
+    const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return nights * nightlyRate;
+  };
+  
+  const handleBooking = async () => {
+    const token = localStorage.getItem('token')
+    if (!checkIn || !checkOut || !user || !property || !token) {
+      return alert('Missing booking info or user not authenticated');
+    }
+    
+    setLoadingBooking(true);
+
+    try {
+      const bookingRes = await api.post(
+        `/bookings/${property.id}`,
+        {
+          title: property.title,
+          property_id: property.id,
+          user_id: user?.id,
+          host_id: property.host.id,
+          check_in: checkIn,
+          check_out: checkOut,
+          total_price: calculateTotalPrice(checkIn, checkOut, property.price_per_night),
+          image:property.images[0],
+          location:property.location
+          
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+        router.push('/bookings');
+      }
+     catch (err) {
+      console.error('Booking error:', err);
+      alert('An error occurred while booking.');
+    } finally {
+      setLoadingBooking(false);
+    }
   };
 
-  if (loading) {
-    return (
-     <Loading/>
-    );
-  }
+  if (loading) return <Loading />;
 
-  if (error || !property) {
+  if (error || !property)
     return (
-      <div className="container py-8">
-        <div className="text-center py-12">
-          <p className="text-red-500">{error || 'Property not found'}</p>
-        </div>
+      <div className="container py-8 text-center text-red-500">
+        {error || 'Property not found'}
       </div>
     );
-    
-  }
-  const handleSubmit = async function(){
-      
-      if (!property || !property.id || !user?.id || !property.host?.id) {
-            console.error("Missing required IDs");
-            return;
-          }
-      const data = {
-            // property_id: z.string().uuid(),
-            // user_id: z.string().uuid(),
-            // check_in: z.string().datetime(),
-            // check_out: z.string().datetime(),
-            // total_price: z.number().positive(),    
-            // location:z.string().optional(),
-            // image:z.string().optional()
-          title:property.title,  
-          amenities:property.amenities,
-          property_id: property.id,
-          user_id:user.id,
-          host_id:property.host.id, 
-          check_in:checkIn,   
-          check_out:checkOut,
-          total_price:property.price_per_night,
-          location:property.location , 
-          image:property.images[0]  
-          
-      }
-      const token = localStorage.getItem("token")
-      const response = await axios.post(
-            `${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/${property.id}`,
-            data,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`
-              }
-            }
-          );
-       if (response){
-            alert("bookings created successfully")
-            router.push("/bookings")
-       }else{
-            alert("Bookings creation failed")
-       }   
-
-  }
-  const handleClickBookings = function(){
-    if (!checkIn || !checkOut) {
-      alert("Please select both check-in and check-out dates.");
-      return;
-      
-
-    }
-    setLoadingBookings(loadingBooking)
-    try{
-      // TODO: Connect to booking API
-      alert(`Booking from ${checkIn.toLocaleDateString()} to ${checkOut.toLocaleDateString()}`);
-      handleSubmit()
-
-    }
-    finally{
-      setLoadingBookings(!loadingBooking)
-    }
-  }
 
   return (
     <div className="container py-8">
-      <div className="grid gap-8 lg:grid-cols-3 items-stretch min-h-[600px]">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-8 flex flex-col h-full">
-          {/* Image Gallery */}
-          <div className="space-y-4">
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Left content */}
+        <div className="lg:col-span-2 space-y-8">
+          <div>
             <div className="relative aspect-video rounded-lg overflow-hidden">
               <img
-                src={
-                  property.images && property.images[selectedImage]
-                    ? `${property.images[selectedImage]}`
-                    : '/placeholder-property.jpg'
-                }
-                alt={property.title || 'Property image'}
-                className="w-full h-full object-cover object-center"
+                src={property.images?.[selectedImage] || '/placeholder-property.jpg'}
+                alt={property.title}
+                className="w-full h-full object-cover"
               />
             </div>
-
-            <div className="grid grid-cols-4 gap-4">
-              {property.images?.length ? property.images.map((image, index) => (
+            <div className="grid grid-cols-4 gap-4 mt-4">
+              {property.images?.map((img, idx) => (
                 <button
-                  key={index}
-                  onClick={() => setSelectedImage(index)}
+                  key={idx}
+                  onClick={() => setSelectedImage(idx)}
                   className={`relative aspect-video overflow-hidden rounded ${
-                    selectedImage === index ? 'ring-2 ring-primary' : ''
+                    selectedImage === idx ? 'ring-2 ring-primary' : ''
                   }`}
                 >
                   <img
-                    src={
-                      image && image.length > 0
-                        ? `${image}`
-                        : '/placeholder-property.jpg'
-                    }
-                    alt={property.title || 'Property thumbnail'}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    src={img}
+                    alt="Property thumbnail"
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
                 </button>
-              )) : (
-                <p className="text-sm text-muted-foreground">No images available</p>
-              )}
+              ))}
             </div>
           </div>
 
-          {/* Property Details */}
-       <PropertyInfoCard property={property}/>
-</div>
+          <PropertyInfoCard property={property} />
+        </div>
 
         {/* Sidebar */}
-        <div className="space-y-6 lg:space-y-8 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8 flex flex-col h-full">
-          <div className="flex-1 flex flex-col space-y-5 lg:space-y-8">
-            {/* Price Card */}
-            <Card className="p-6 shadow border h-36">
-              <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
-              <Button className="w-full mt-4" onClick={() => router.push("/messages")}>
-                {!isPropertyOwner ? 'Contact Owner' : "Check Bookings"}
-              </Button>
-            </Card>
+        <div className="space-y-6 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8">
+          <Card className="p-6 shadow border">
+            <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
+            <Button className="w-full mt-4" onClick={() => router.push('/messages')}>
+              {!isOwner ? 'Contact Owner' : 'Check Bookings'}
+            </Button>
+          </Card>
 
-            {/* Booking Form */}
-            {!isPropertyOwner && (
-              <Card className="p-6 shadow border mt-8">
-                <h3 className="text-xl font-semibold mb-4 text-gray-800">Book this property</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
-                    <ReactDatePicker
-                      selected={checkIn}
-               onChange={(date: Date | null) => setCheckIn(date)}
-
-                      selectsStart
-                      startDate={checkIn}
-                      endDate={checkOut}
-                      minDate={new Date()}
-                      placeholderText="Select check-in date"
-                      className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
-                    <ReactDatePicker
-                      selected={checkOut}
-                onChange={(date: Date | null) => setCheckOut(date)}
-                      selectsEnd
-                      startDate={checkIn}
-                      endDate={checkOut}
-                      minDate={checkIn || new Date()}
-                      placeholderText="Select check-out date"
-                      className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <Button
-                    className="w-full mt-2"
-                    onClick={() => {
-                      handleClickBookings()
-                     
-                    }}
-                  >
-                   {!loadingBooking?"Book Now":
-                    (<Loading/>)
-                   }
-                  </Button>
-                </div>
-              </Card>
-            )}
-          </div>
-
-          {/* Owner Info */}
-          <Card className="p-6 shadow border mt-6 h-[17.5rem]">
-            <h3 className="text-xl font-semibold mb-4 text-gray-800">Property Owner</h3>
-            {property.host ? (
+          {!isOwner && (
+            <Card className="p-6 shadow border">
+              <h3 className="text-xl font-semibold mb-4">Book this property</h3>
               <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">Name</p>
-                  <p className="font-medium text-gray-900">{property.host.full_name}</p>
+                  <label>Check-in</label>
+                  <ReactDatePicker
+                    selected={checkIn}
+                    onChange={setCheckIn}
+                    selectsStart
+                    startDate={checkIn}
+                    endDate={checkOut}
+                    minDate={new Date()}
+                    placeholderText="Select check-in"
+                    className="w-full border px-3 py-2 rounded"
+                  />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium text-gray-900">{property.host.email}</p>
+                  <label>Check-out</label>
+                  <ReactDatePicker
+                    selected={checkOut}
+                    onChange={setCheckOut}
+                    selectsEnd
+                    startDate={checkIn}
+                    endDate={checkOut}
+                    minDate={checkIn || new Date()}
+                    placeholderText="Select check-out"
+                    className="w-full border px-3 py-2 rounded"
+                  />
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="font-medium text-gray-900">{property.host.phone_number}</p>
-                </div>
+                <Button className="w-full mt-2" onClick={handleBooking} disabled={loadingBooking}>
+                  {loadingBooking ? <Loading /> : 'Book Now'}
+                </Button>
+              </div>
+            </Card>
+          )}
+
+          <Card className="p-6 shadow border">
+            <h3 className="text-xl font-semibold mb-4">Property Owner</h3>
+            {property.host ? (
+              <div className="space-y-2">
+                <p>Name: {property.host.full_name}</p>
+                <p>Email: {property.host.email}</p>
+                <p>Phone: {property.host.phone_number}</p>
               </div>
             ) : (
-              <p className="text-muted-foreground">Owner information unavailable.</p>
+              <p>Owner info not available</p>
             )}
           </Card>
         </div>

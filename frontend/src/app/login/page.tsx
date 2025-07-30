@@ -1,17 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Home, Building2, Search, Users } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const { login, loading, error } = useAuth();
+  const { login, loading, error,user } = useAuth();
+  const router = useRouter()
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-
+  useEffect(()=>{
+    user?router.push("/"):""
+  },[user])
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {

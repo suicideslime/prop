@@ -8,5 +8,6 @@ router
     .post("/:id", protect, bookingController.create)
     .get("/", protect, bookingController.getBooking)
     .get("",protect,bookingController.getAllBookings)
-    .delete("/:id",protect,bookingController.deleteBookings);
+    .delete("/:id",protect,bookingController.deleteBookings)
+    .get("/:id",protect,bookingController.getBookingById)
 export default router;

@@ -2,10 +2,25 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import ChangePasswordForm from '../../components/ui/ChangePasswordForm';
+import ChangePasswordForm from '@/components/ui/ChangePasswordForm';
+import { useRouter } from 'next/navigation';
+import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
+
 
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
+  const router = useRouter();
+  const [formError, setFormError] = useState('');
+  const [loadingSubmit, setLoadingSubmit] = useState(false);
+
+  const {
+    imageUrl:profilePicture,
+    uploading,
+    uploadError,
+    handleImageUpload,
+    resetImage,
+  } = useProfileImageUpload();
+  console.log(profilePicture)
   const [formData, setFormData] = useState({
     name: user?.full_name || '',
     email: user?.email || '',
@@ -13,164 +28,121 @@ export default function ProfilePage() {
     bio: user?.bio || '',
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await updateProfile(formData);
-    } catch (err) {
-      // Error is handled by the auth context
-    }
+  const handleLogin = () => {
+    router.push('/login');
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      await handleImageUpload(file);
+    
+    }
+  };
+  
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+    setLoadingSubmit(true);
+
+   
   };
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+        <div className="bg-white p-6 rounded-xl shadow-md text-center">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">
             Please log in to view your profile
           </h2>
+          <button 
+            className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+            onClick={handleLogin}
+          >
+            Log In
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Profile</h1>
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-4xl mx-auto space-y-10">
+        {/* Profile Header */}
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Your Profile</h1>
+          <p className="text-sm text-gray-500">View and manage your account details</p>
+        </div>
 
-          <div className="bg-white shadow sm:rounded-lg">
-            <div className="px-4 py-5 sm:p-6">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
-                    {error}
-                  </div>
-                )}
-
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Full name
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="text"
-                      name="name"
-                      id="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Email address
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="email"
-                      name="email"
-                      id="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Phone number
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="tel"
-                      name="phone"
-                      id="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="bio"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Bio
-                  </label>
-                  <div className="mt-1">
-                    <textarea
-                      name="bio"
-                      id="bio"
-                      rows={4}
-                      value={formData.bio}
-                      onChange={handleChange}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-                  >
-                    {loading ? 'Saving...' : 'Save changes'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          {user.role === 'host' && (
-            <div className="mt-8 bg-white shadow sm:rounded-lg">
-              <div className="px-4 py-5 sm:p-6">
-                <h3 className="text-lg leading-6 font-medium text-gray-900">
-                  Host Dashboard
-                </h3>
-                <div className="mt-2 max-w-xl text-sm text-gray-500">
-                  <p>Manage your listings and bookings here.</p>
-                </div>
-                <div className="mt-5">
-                  <a
-                    href="/host/dashboard"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    Go to Host Dashboard
-                  </a>
-                </div>
-              </div>
+        {/* Profile Info */}
+        <div className="bg-white shadow rounded-lg p-6 space-y-6">
+          {formError && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
+              {formError}
             </div>
           )}
 
-          <div className="mt-8">
-            <ChangePasswordForm />
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Full Name</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.name || 'Not provided'}</div>
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Email Address</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.email || 'Not provided'}</div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.phone || 'Not provided'}</div>
+          </div>
+        </div>
+
+        {/* Profile Picture Upload */}
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Profile Picture</h3>
+
+          {profilePicture && (
+            <img
+              src={profilePicture}
+              alt="Profile"
+              className="h-32 w-32 object-cover rounded-full mb-4 border"
+            />
+          )}
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="mb-2"
+          />
+
+          {uploading && <p className="text-sm text-gray-500">Uploading...</p>}
+          {uploadError && <p className="text-sm text-red-500">Error: {uploadError}</p>}
+        </div>
+
+        {/* Host Dashboard */}
+        {user.role === 'host' && (
+          <div className="bg-white shadow rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Host Dashboard</h3>
+            <p className="text-sm text-gray-600 mb-4">Manage your listings and bookings.</p>
+            <a
+              href="/host/dashboard"
+              className="inline-block bg-indigo-100 text-indigo-700 px-4 py-2 rounded-md hover:bg-indigo-200 transition"
+            >
+              Go to Host Dashboard
+            </a>
+          </div>
+        )}
+
+        {/* Change Password */}
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
+          <ChangePasswordForm />
         </div>
       </div>
     </div>
   );
-} 
+}

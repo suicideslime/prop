@@ -3,20 +3,27 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import { Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/hooks/useAuth"
 
 export function HeroSection() {
+  const { user } = useAuth()
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = React.useState("")
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!user) {
+      router.push("/login")
+      return
+    }
+
     if (searchQuery.trim()) {
-      window.location.href = `/properties?search=${encodeURIComponent(
-        searchQuery.trim()
-      )}`
+      router.push(`/properties?search=${encodeURIComponent(searchQuery.trim())}`)
     }
   }
 
@@ -31,7 +38,6 @@ export function HeroSection() {
           priority
           className="object-cover"
         />
-        {/* Overlay for better text readability */}
         <div className="absolute inset-0 bg-black/40" />
       </div>
 
@@ -42,11 +48,10 @@ export function HeroSection() {
             Find Your Dream Home
           </h1>
           <p className="mt-6 text-lg leading-8 text-gray-300">
-            Discover the perfect property that matches your lifestyle. From
-            cozy apartments to luxurious villas, we have it all.
+            Discover the perfect property that matches your lifestyle. From cozy apartments to luxurious villas, we have it all.
           </p>
 
-          {/* Search Form */}
+          {/* Conditional Search Form */}
           <form
             onSubmit={handleSearch}
             className="mt-10 flex max-w-md gap-x-4 mx-auto"
@@ -61,28 +66,32 @@ export function HeroSection() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button type="submit">Search</Button>
+            <Button type="submit">
+              {user ? "Search" : "Login to Search"}
+            </Button>
           </form>
 
-          {/* Popular Searches */}
-          <div className="mt-8">
-            <p className="text-sm text-gray-300">Popular:</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-2">
-              {["Lagos", "Abuja", "Port Harcourt", "Apartments", "Houses"].map(
-                (term) => (
-                  <Link
-                    key={term}
-                    href={`/properties?search=${encodeURIComponent(term)}`}
-                    className="rounded-full bg-white/10 px-3 py-1 text-sm text-white hover:bg-white/20"
-                  >
-                    {term}
-                  </Link>
-                )
-              )}
+          {/* Popular Searches (Only for logged-in users) */}
+          {user && (
+            <div className="mt-8">
+              <p className="text-sm text-gray-300">Popular:</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                {["Lagos", "Abuja", "Port Harcourt", "Apartments", "Houses"].map(
+                  (term) => (
+                    <Link
+                      key={term}
+                      href={`/properties?search=${encodeURIComponent(term)}`}
+                      className="rounded-full bg-white/10 px-3 py-1 text-sm text-white hover:bg-white/20"
+                    >
+                      {term}
+                    </Link>
+                  )
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
   )
-} 
+}
