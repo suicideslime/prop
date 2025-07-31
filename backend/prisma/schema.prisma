@@ -49,7 +49,6 @@ model Property {
   max_guests      Int?
   Availability    Availability[]
   bookings        Booking[]
-  conversations   Conversation[]
   host            User           @relation(fields: [host_id], references: [id])
   reviews         Review[]
   wishlists       Wishlist[]
@@ -140,21 +139,18 @@ model Wishlist {
 
 model Conversation {
   id              String    @id @default(uuid())
-  property_id     String
   user_id         String
   agent_id        String
   last_message_at DateTime  @default(now())
   created_at      DateTime  @default(now())
   updated_at      DateTime  @updatedAt
   agent           User      @relation("AgentConversations", fields: [agent_id], references: [id])
-  property        Property  @relation(fields: [property_id], references: [id])
   user            User      @relation(fields: [user_id], references: [id])
   messages        Message[]
 
   @@map("conversations")
-  @@unique([user_id, property_id])
-  @@unique([agent_id, property_id])
   @@index([last_message_at])
+  @@unique([user_id, agent_id])
 }
 
 model Availability {

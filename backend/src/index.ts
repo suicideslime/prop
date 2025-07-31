@@ -8,8 +8,8 @@ import fs from "fs";
 import propertyRoutes from "./modules/properties/properties.route";
 import authRoutes from "./modules/auth/auth.route";
 import bookingRoutes from "./modules/bookings/booking.routes";
-import escrowRoutes from "./modules/escrow/escrow.routes"
-
+import escrowRoutes from "./modules/escrow/escrow.routes";
+import messageRoute from "./modules/messages/messages.route";
 
 import { catchError } from "./middleware/error.middleware";
 
@@ -18,30 +18,36 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3001;
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
-  credentials: true,
-}));
+app.use(
+    cors({
+        origin: process.env.FRONTEND_URL || "*",
+        credentials: true,
+    })
+);
 
 app.use(morgan("dev"));
 
 app.use(express.json());
 
-const uploadsDir = path.resolve(__dirname, '../uploads');
+const uploadsDir = path.resolve(__dirname, "../uploads");
 
 if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+    fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsDir));
-
+app.use("/uploads", express.static(uploadsDir));
+app.use("/api/messages", messageRoute);
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
-app.use('/api/bookings', bookingRoutes);
-app.use('/api/escrow', escrowRoutes)
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/escrow", escrowRoutes);
 
-// app.get("/health", (_req, res) => {
-//     res.json({ status: "ok", timestamp: new Date().toISOString(), message: "Server is healthy." });
-// });
+app.get("/health", (_req, res) => {
+    res.json({
+        status: "ok",
+        timestamp: new Date().toISOString(),
+        message: "Server is healthy.",
+    });
+});
 
 app.use(catchError);
 

@@ -20,48 +20,39 @@ export default class MessageService {
 
         const conversation = await prisma.conversation.upsert({
             where: {
-                user_id_property_id: {
+                user_id_agent_id: {
                     user_id,
-                    property_id,
-                },
-            },
-            update: {
-                last_message_at: new Date(),
+                    agent_id,
+                }, 
             },
             create: {
                 user_id,
                 agent_id,
-                property_id,
+                last_message_at: new Date(),
+            },
+            update: {
                 last_message_at: new Date(),
             },
         });
 
         const message = await prisma.message.create({
             data: {
+                conversation_id: conversation.id,
                 sender_id,
                 content,
-                attachments,
-                status: "sent",
-                conversation_id: conversation.id,
+                attachments: attachments.length > 0 ? attachments : undefined,
             },
         });
 
         return message;
     }
 
-    /**
-     * Get all messages for a conversation
-     */
     async getMessages(conversationId: string) {
         return await prisma.message.findMany({
             where: { conversation_id: conversationId },
             orderBy: { created_at: "asc" },
         });
     }
-
-    /**
-     * Edit a message by ID
-     */
     async editMessage(messageId: string, newContent: string) {
         return await prisma.message.update({
             where: { id: messageId },
@@ -71,6 +62,7 @@ export default class MessageService {
             },
         });
     }
+
     async deleteMessage(messageId: string) {
         return await prisma.message.delete({
             where: { id: messageId },
@@ -89,7 +81,6 @@ export default class MessageService {
                     },
                     take: 1,
                 },
-                property: true,
             },
             orderBy: {
                 last_message_at: "desc",
