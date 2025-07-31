@@ -6,7 +6,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { Navigation } from '@/components/ui/Navigation';
+import { Navigation } from "../components/ui/navigation";
 import { ToastProvider } from '@/components/ui/toast';
 
 const inter = Inter({ subsets: ['latin'] });
