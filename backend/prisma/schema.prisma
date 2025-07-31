@@ -27,7 +27,7 @@ model User {
   properties               Property[]
   reviews                  Review[]
   wishlists                Wishlist[]
-  profile_picture          String?
+   profile                 Profile[]
 
   @@map("users")
 }
@@ -57,6 +57,14 @@ model Property {
   @@index([location])
   @@index([price_per_night])
   @@map("properties")
+}
+model Profile{ 
+  id           String    @id @default(uuid())
+  user_id      String     
+  full_name    String?      
+  email        String?
+  user         User        @relation(fields: [user_id],references: [id])
+
 }
 
 model Booking {

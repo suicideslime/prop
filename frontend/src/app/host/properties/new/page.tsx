@@ -99,7 +99,7 @@ export default function NewPropertyPage() {
     } catch (err: any) {
       console.error('Property creation error:', err);
       // More specific error messages from backend
-      setError(err.response?.data?.message || 'Failed to create property. Please try again.');
+      setError(err.response?.data?.message || 'Failed to create property. Please try again.'); 
     } finally {
       setLoading(false);
     }
