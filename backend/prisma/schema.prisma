@@ -64,6 +64,7 @@ model Profile{
   full_name    String?      
   email        String?
   user         User        @relation(fields: [user_id],references: [id])
+  image        String?
 
 }
 
