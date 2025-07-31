@@ -151,6 +151,9 @@ model Conversation {
   messages        Message[]
 
   @@map("conversations")
+  @@unique([user_id, property_id])
+  @@unique([agent_id, property_id])
+  @@index([last_message_at])
 }
 
 model Availability {
@@ -169,6 +172,7 @@ model Message {
   sender_id       String
   content         String
   status          String       @default("sent")
+  attachments     String[]
   created_at      DateTime     @default(now())
   updated_at      DateTime     @updatedAt
   conversation    Conversation @relation(fields: [conversation_id], references: [id])
