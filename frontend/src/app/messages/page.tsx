@@ -78,8 +78,9 @@ export default function MessagesPage() {
     }
   };
 
-  const getOtherParticipant = (conversation: Conversation) => {
-    return conversation.participants.find(p => p.id !== user?.id);
+  const getOtherParticipant = (conversation: any) => {
+    return ([conversation.agent, conversation.user].filter((a) => a.id !== user.id))[0]
+
   };
 
   if (!user) return null;
@@ -116,39 +117,47 @@ export default function MessagesPage() {
                 <div className="divide-y divide-gray-200">
                   {conversations.map(conversation => {
                     const otherParticipant = getOtherParticipant(conversation);
+                    console.log(otherParticipant)
                     return (
                       <button
                         key={conversation.id}
                         onClick={() => setSelectedConversation(conversation)}
-                        className={`w-full p-4 hover:bg-gray-50 focus:outline-none ${
-                          selectedConversation?.id === conversation.id
-                            ? 'bg-gray-50'
-                            : ''
-                        }`}
+                        className={`w-full p-4 hover:bg-gray-50 focus:outline-none ${selectedConversation?.id === conversation.id
+                          ? 'bg-gray-50'
+                          : ''
+                          }`}
                       >
                         <div className="flex items-center space-x-3">
-                          <div className="relative h-12 w-12 rounded-full overflow-hidden flex-shrink-0">
-                            <Image
-                              src={otherParticipant?.avatar || '/placeholder-avatar.jpg'}
-                              alt={otherParticipant?.name || ''}
-                              fill
-                              className="object-cover"
-                            />
+                          <div className="relative border h-12 w-12 rounded-full overflow-hidden flex-shrink-0">
+                            {
+                              otherParticipant?.avatar ?
+                                <Image
+                                  src={otherParticipant?.avatar || '/placeholder-avatar.jpg'}
+                                  alt={otherParticipant?.full_name || ''}
+                                  fill
+                                  className="object-cover"
+                                /> :
+                                <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
+                                  <p className="text-lg">
+                                    {otherParticipant.full_name.substring(0, 1)}
+                                  </p>
+                                </div>
+                            }
                           </div>
-                          <div className="flex-1 min-w-0">
+                          <div className="flex-1 mn-w-0">
                             <div className="flex items-center justify-between">
                               <p className="text-sm font-medium text-gray-900 truncate">
-                                {otherParticipant?.name}
+                                {otherParticipant?.full_name}
                               </p>
-                              {conversation.unreadCount > 0 && (
+                              {conversation.count > 0 && (
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                                  {conversation.unreadCount}
+                                  {conversation.count}
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-gray-500 truncate">
-                              {conversation.lastMessage?.content ||
-                                'No messages yet'}
+                            <p className="text-xs text-left text-gray-500 truncate">
+                              {conversation.messages?.[0]?.content ||
+                                ''}
                             </p>
                           </div>
                         </div>
@@ -166,25 +175,25 @@ export default function MessagesPage() {
                   <div className="p-4 border-b border-gray-200">
                     <div className="flex items-center space-x-3">
                       <div className="relative h-10 w-10 rounded-full overflow-hidden">
-                        <Image
-                          src={
-                            getOtherParticipant(selectedConversation)?.avatar ||
-                            '/placeholder-avatar.jpg'
-                          }
-                          alt={
-                            getOtherParticipant(selectedConversation)?.name || ''
-                          }
-                          fill
-                          className="object-cover"
-                        />
+                        {
+                              getOtherParticipant(selectedConversation)?.avatar ?
+                                <Image
+                                  src={getOtherParticipant(selectedConversation)?.avatar || '/placeholder-avatar.jpg'}
+                                  alt={getOtherParticipant(selectedConversation)?.full_name || ''}
+                                  fill
+                                  className="object-cover"
+                                /> :
+                                <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
+                                  <p className="text-lg">
+                                    {getOtherParticipant(selectedConversation)?.full_name.substring(0, 1)}
+                                  </p>
+                                </div>
+                            }
                       </div>
                       <div>
                         <h3 className="text-sm font-medium text-gray-900">
-                          {getOtherParticipant(selectedConversation)?.name}
+                          {getOtherParticipant(selectedConversation)?.full_name}
                         </h3>
-                        <p className="text-sm text-gray-500">
-                          {selectedConversation.property.title}
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -193,28 +202,25 @@ export default function MessagesPage() {
                     {messages.map(message => (
                       <div
                         key={message.id}
-                        className={`flex ${
-                          message.sender.id === user.id
-                            ? 'justify-end'
-                            : 'justify-start'
-                        }`}
+                        className={`flex ${message.sender_id === user.id
+                          ? 'justify-end'
+                          : 'justify-start'
+                          }`}
                       >
                         <div
-                          className={`max-w-xs px-4 py-2 rounded-lg ${
-                            message.sender.id === user.id
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-gray-100 text-gray-900'
-                          }`}
+                          className={`max-w-xs px-4 py-2 rounded-lg ${message.sender_id === user.id
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-gray-100 text-gray-900'
+                            }`}
                         >
                           <p className="text-sm">{message.content}</p>
                           <p
-                            className={`text-xs mt-1 ${
-                              message.sender.id === user.id
-                                ? 'text-indigo-200'
-                                : 'text-gray-500'
-                            }`}
+                            className={`text-xs mt-1 ${message.sender_id === user.id
+                              ? 'text-indigo-200'
+                              : 'text-gray-500'
+                              }`}
                           >
-                            {new Date(message.createdAt).toLocaleTimeString()}
+                            {new Date(message.created_at).toLocaleTimeString()}
                           </p>
                         </div>
                       </div>

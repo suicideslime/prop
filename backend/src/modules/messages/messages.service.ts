@@ -23,7 +23,7 @@ export default class MessageService {
                 user_id_agent_id: {
                     user_id,
                     agent_id,
-                }, 
+                },
             },
             create: {
                 user_id,
@@ -80,6 +80,22 @@ export default class MessageService {
                         created_at: "desc",
                     },
                     take: 1,
+                },
+                user: {
+                    select: {
+                        id: true,
+                        full_name: true,
+                        email: true,
+                       
+                    },
+                },
+                agent: {
+                    select: {
+                        id: true,
+                        full_name: true,
+                        email: true,
+                        
+                    },
                 },
             },
             orderBy: {

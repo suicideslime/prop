@@ -12,7 +12,9 @@ export default class MessageController {
         res.status(200).json(conversations);
     });
     getMessages = catchAsync(async (req, res) => {
-        const { conversationId } = req.query;
+        const { conversationId } = req.params;
+        console.log(req.params)
+        console.log("convera",conversationId)
         if (!conversationId || typeof conversationId !== "string") {
             return res.status(400).json({ error: "Invalid conversation ID" });
         }
