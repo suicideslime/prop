@@ -182,19 +182,19 @@ export default function MessagesPage() {
                     <div className="flex items-center space-x-3">
                       <div className="relative h-10 w-10 rounded-full overflow-hidden">
                         {
-                              getOtherParticipant(selectedConversation)?.avatar ?
-                                <Image
-                                  src={getOtherParticipant(selectedConversation)?.avatar || '/placeholder-avatar.jpg'}
-                                  alt={getOtherParticipant(selectedConversation)?.full_name || ''}
-                                  fill
-                                  className="object-cover"
-                                /> :
-                                <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
-                                  <p className="text-lg">
-                                    {getOtherParticipant(selectedConversation)?.full_name.substring(0, 1)}
-                                  </p>
-                                </div>
-                            }
+                          getOtherParticipant(selectedConversation)?.avatar ?
+                            <Image
+                              src={getOtherParticipant(selectedConversation)?.avatar || '/placeholder-avatar.jpg'}
+                              alt={getOtherParticipant(selectedConversation)?.full_name || ''}
+                              fill
+                              className="object-cover"
+                            /> :
+                            <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
+                              <p className="text-lg">
+                                {getOtherParticipant(selectedConversation)?.full_name.substring(0, 1)}
+                              </p>
+                            </div>
+                        }
                       </div>
                       <div>
                         <h3 className="text-sm font-medium text-gray-900">
@@ -204,14 +204,11 @@ export default function MessagesPage() {
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  <div className="flex-1  overflow-y-auto p-4 space-y-4">
                     {messages.map(message => (
                       <div
                         key={message.id}
-                        className={`flex ${message.sender_id === user.id
-                           && 'justify-end'
-                          
-                          }`}
+                        className={`flex  w-full ${message.sender_id !== user.id && 'justify-end'}`}
                       >
                         <div
                           className={`max-w-xs px-4 py-2 rounded-lg ${message.sender_id === user.id
