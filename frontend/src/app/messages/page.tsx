@@ -208,7 +208,7 @@ export default function MessagesPage() {
                     {messages.map(message => (
                       <div
                         key={message.id}
-                        className={`flex  w-full ${message.sender_id !== user.id && 'justify-end'}`}
+                        className={`flex  w-full ${message.sender_id === user.id && 'justify-end'}`}
                       >
                         <div
                           className={`max-w-xs px-4 py-2 rounded-lg ${message.sender_id === user.id
