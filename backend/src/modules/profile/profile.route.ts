@@ -1,0 +1,7 @@
+import Router from "express"
+
+import { protect } from "../../middleware/auth"
+import { profileController } from "./profile.module"
+const router = Router()
+
+router.post("/create",protect,profileController.create)
