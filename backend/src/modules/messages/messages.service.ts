@@ -6,17 +6,17 @@ export default class MessageService {
     async sendMessage({
         sender_id,
         recipient_id,
-        property_id,
         content,
         attachments = [],
     }: {
         sender_id: string;
         recipient_id: string;
-        property_id: string;
         content: string;
         attachments?: string[];
     }) {
-        const [user_id, agent_id] = [sender_id, recipient_id].sort();
+        const [user_id, agent_id] = [sender_id, recipient_id].sort((a, b) =>
+            a.localeCompare(b)
+        );
 
         const conversation = await prisma.conversation.upsert({
             where: {
@@ -86,7 +86,6 @@ export default class MessageService {
                         id: true,
                         full_name: true,
                         email: true,
-                       
                     },
                 },
                 agent: {
@@ -94,7 +93,6 @@ export default class MessageService {
                         id: true,
                         full_name: true,
                         email: true,
-                        
                     },
                 },
             },
