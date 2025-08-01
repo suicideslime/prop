@@ -9,9 +9,9 @@ import { MessageSquare, Search, Bell, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Tabs, 
-  TabsContent, 
-  TabsList, 
+  Tabs,
+  TabsContent,
+  TabsList,
   TabsTrigger
 } from "@/components/ui/tabs";
 import {
@@ -27,7 +27,7 @@ interface ConversationListProps {
   selectedConversationId?: string;
 }
 
-const ConversationList = ({ 
+const ConversationList = ({
   onSelectConversation,
   selectedConversationId
 }: ConversationListProps) => {
@@ -52,7 +52,7 @@ const ConversationList = ({
         const data = await getConversations();
         // In a real implementation, we would fetch archived conversations separately
         setConversations(data);
-        
+
         // Fetch message statistics
         const messageStats = await getMessageStatistics();
         setStats(messageStats);
@@ -75,64 +75,51 @@ const ConversationList = ({
     };
   }, [user]);
 
-  const handleSearch = async () => {
-    if (!searchTerm.trim()) {
-      // Reset to full conversation list
-      const data = await getConversations();
-      setConversations(data);
-      return;
-    }
-    
-    try {
-      const results = await searchConversations(searchTerm);
-      setConversations(results);
-    } catch (error) {
-      console.error("Error searching conversations:", error);
-    }
-  };
+  // const handleSearch = async () => {
+  //   if (!searchTerm.trim()) {
+  //     // Reset to full conversation list
+  //     const data = await getConversations();
+  //     setConversations(data);
+  //     return;
+  //   }
 
-  const handleArchiveConversation = async (conversationId: string) => {
-    try {
-      await archiveConversation(conversationId);
-      
-      // In a real app, you'd move the conversation to archived list
-      // This is a simplified version
-      setConversations(prev => prev.filter(c => c.id !== conversationId));
-      
-      toast({
-        title: "Conversation archived",
-        description: "The conversation has been archived.",
-      });
-    } catch (error) {
-      console.error("Error archiving conversation:", error);
-      toast({
-        title: "Error",
-        description: "Failed to archive conversation.",
-        variant: "destructive",
-      });
-    }
-  };
+  //   try {
+  //     const results = await searchConversations(searchTerm);
+  //     setConversations(results);
+  //   } catch (error) {
+  //     console.error("Error searching conversations:", error);
+  //   }
+  // };
 
-  const handleClearSearch = async () => {
-    setSearchTerm("");
-    const data = await getConversations();
-    setConversations(data);
-  };
+  // const handleArchiveConversation = async (conversationId: string) => {
+  //   try {
+  //     await archiveConversation(conversationId);
 
-  const sortConversations = (convs: Conversation[]) => {
-    return [...convs].sort((a, b) => {
-      switch (sortOrder) {
-        case "recent":
-          return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-        case "oldest":
-          return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime();
-        case "unread":
-          return (b.unreadCount || 0) - (a.unreadCount || 0);
-        default:
-          return 0;
-      }
-    });
-  };
+  //     // In a real app, you'd move the conversation to archived list
+  //     // This is a simplified version
+  //     setConversations(prev => prev.filter(c => c.id !== conversationId));
+
+  //     toast({
+  //       title: "Conversation archived",
+  //       description: "The conversation has been archived.",
+  //     });
+  //   } catch (error) {
+  //     console.error("Error archiving conversation:", error);
+  //     toast({
+  //       title: "Error",
+  //       description: "Failed to archive conversation.",
+  //       variant: "destructive",
+  //     });
+  //   }
+  // };
+
+  // const handleClearSearch = async () => {
+  //   setSearchTerm("");
+  //   const data = await getConversations();
+  //   setConversations(data);
+  // };
+
+
 
   const renderConversationList = () => {
     if (loading) {
@@ -151,7 +138,7 @@ const ConversationList = ({
       );
     }
 
-    const sortedConversations = sortConversations(conversations);
+    const sortedConversations = conversations;
 
     if (sortedConversations.length === 0) {
       return (
@@ -159,7 +146,7 @@ const ConversationList = ({
           <MessageSquare className="h-12 w-12 mb-2" />
           <p className="text-center">No conversations found</p>
           {searchTerm && (
-            <Button variant="outline" size="sm" className="mt-2" onClick={handleClearSearch}>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => { }}>
               Clear search
             </Button>
           )}
@@ -170,54 +157,49 @@ const ConversationList = ({
     return (
       <div className="space-y-1">
         {sortedConversations.map((conversation) => {
-          // Find the other participant's profile
-          const otherParticipantProfile = conversation.participantProfiles?.find(
-            profile => profile.id !== user?.id
-          );
-          
+
           return (
             <Button
               key={conversation.id}
               variant="ghost"
-              className={`w-full justify-start px-2 py-3 h-auto ${
-                selectedConversationId === conversation.id ? "bg-gray-100" : ""
-              } relative`}
+              className={`w-full justify-start px-2 py-3 h-auto ${selectedConversationId === conversation.id ? "bg-gray-100" : ""
+                } relative`}
               onClick={() => onSelectConversation(conversation)}
             >
               <div className="flex items-start gap-3 w-full">
                 <Avatar className="h-10 w-10">
-                  {otherParticipantProfile?.avatar_url && (
+                  {/* {otherParticipantProfile?.avatar_url && (
                     <AvatarImage src={otherParticipantProfile.avatar_url} />
-                  )}
+                  )} */}
                   <AvatarFallback>
-                    {otherParticipantProfile?.full_name?.[0] || 'U'}
+                    U
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col items-start text-left overflow-hidden">
                   <div className="flex justify-between w-full">
                     <span className="font-medium truncate">
-                      {otherParticipantProfile?.full_name || 'User'}
+                      Emmanuel
                     </span>
                     <span className="text-xs text-gray-500">
-                      {format(new Date(conversation.updated_at), 'MMM d')}
+                      {format(new Date(conversation?.updated_at), 'MMM d')}
                     </span>
                   </div>
-                  {conversation.lastMessage && (
+                  {conversation?.lastMessage && (
                     <p className="text-sm text-gray-500 truncate w-full">
                       {conversation.lastMessage}
                     </p>
                   )}
-                  {conversation.property_id && (
+                  {conversation?.property_id && (
                     <span className="text-xs bg-blue-100 text-blue-700 px-1 rounded mt-1">
                       Property
                     </span>
                   )}
                 </div>
-                
+
                 {/* Unread indicator */}
-                {(conversation.unreadCount || 0) > 0 && (
+                {(conversation?.unreadCount || 0) > 0 && (
                   <div className="absolute right-2 top-2 bg-red-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">
-                    {conversation.unreadCount}
+                    {conversation?.unreadCount}
                   </div>
                 )}
               </div>
@@ -235,38 +217,38 @@ const ConversationList = ({
         <div className="grid grid-cols-3 gap-2 mb-2">
           <div className="bg-gray-50 p-2 rounded text-center">
             <p className="text-sm text-gray-500">Messages</p>
-            <p className="font-semibold">{stats.totalMessages}</p>
+            <p className="font-semibold">{12}</p>
           </div>
           <div className="bg-gray-50 p-2 rounded text-center">
             <p className="text-sm text-gray-500">Response</p>
-            <p className="font-semibold">{stats.responseTime}s</p>
+            <p className="font-semibold">{12}s</p>
           </div>
           <div className="bg-gray-50 p-2 rounded text-center">
             <p className="text-sm text-gray-500">Unread</p>
-            <p className="font-semibold">{stats.unreadMessages}</p>
+            <p className="font-semibold">{12}</p>
           </div>
         </div>
-        
+
         {/* Search bar */}
         <div className="relative mt-2">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input 
-            placeholder="Search messages..." 
+          <Input
+            placeholder="Search messages..."
             className="pl-9 pr-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          // onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           />
           {searchTerm && (
-            <button 
+            <button
               className="absolute right-3 top-1/2 transform -translate-y-1/2"
-              onClick={handleClearSearch}
+            // onClick={handleClearSearch}
             >
               <X className="h-4 w-4 text-gray-400" />
             </button>
           )}
         </div>
-        
+
         {/* Filtering options */}
         <div className="flex justify-between items-center mt-3">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-auto">
@@ -275,7 +257,7 @@ const ConversationList = ({
               <TabsTrigger value="archived">Archived</TabsTrigger>
             </TabsList>
           </Tabs>
-          
+
           <Select value={sortOrder} onValueChange={setSortOrder}>
             <SelectTrigger className="w-[140px]">
               <div className="flex items-center">
@@ -291,7 +273,7 @@ const ConversationList = ({
           </Select>
         </div>
       </div>
-      
+
       {/* Conversation tabs */}
       <div className="flex-1 overflow-y-auto">
         <TabsContent value="active" className="m-0">
