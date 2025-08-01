@@ -1,21 +1,20 @@
-import { User } from './user';
-import { Property } from './property';
+import { User } from "./user";
+import { Property } from "./property";
 
 export interface Message {
-  id: string;
-  sender: User;
-  receiver: User;
-  property: Property;
-  content: string;
-  read: boolean;
-  createdAt: string;
+    id: string;
+    sender_id: String;
+    agent_id: String;
+    property: Property;
+    content: string;
+    read: boolean;
+    created_at: string;
 }
 
 export interface Conversation {
-  id: string;
-  property: Property;
-  participants: User[];
-  lastMessage?: Message;
-  unreadCount: number;
-  updatedAt: string;
-} 
+    id: string;
+    participants: User[];
+    messages?: Message;
+    count: number;
+    updatedAt: string;
+}

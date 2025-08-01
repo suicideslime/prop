@@ -5,3 +5,4 @@ const propertyService = new PropertyService();
 const propertyController = new PropertyController(propertyService);
 
 export { propertyController, propertyService };
+    
