@@ -46,9 +46,9 @@ export default function MessagesPage() {
           const data = await messageService.getMessages(selectedConversation.id);
           setMessages(data);
           // Mark unread messages as read
-          data
-            .filter(message => !message.read && message.receiver.id === user?.id)
-            .forEach(message => messageService.markAsRead(message.id));
+          // data
+          //   .filter(message => !message.read && message.receiver.id === user?.id)
+          //   .forEach(message => messageService.markAsRead(message.id));
         } catch (err) {
           setError('Failed to load messages');
         }
@@ -64,14 +64,20 @@ export default function MessagesPage() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedConversation || !newMessage.trim()) return;
+    // if (!selectedConversation.id || !newMessage.trim()) return;
 
+    console.log("This is working")
     try {
-      const message = await messageService.sendMessage(
-        selectedConversation.id,
-        newMessage.trim()
-      );
-      setMessages([...messages, message]);
+      const a = getOtherParticipant(selectedConversation)
+      
+      // console.log("Pussy Magnet")
+      const message = await messageService.sendMessage({
+        sender_id: user.id,
+        recipient_id: a.id,
+        content: newMessage.trim(),
+
+      });
+      // setMessages([...messages, message]);
       setNewMessage('');
     } catch (err) {
       setError('Failed to send message');
@@ -203,8 +209,8 @@ export default function MessagesPage() {
                       <div
                         key={message.id}
                         className={`flex ${message.sender_id === user.id
-                          ? 'justify-end'
-                          : 'justify-start'
+                           && 'justify-end'
+                          
                           }`}
                       >
                         <div
@@ -241,7 +247,6 @@ export default function MessagesPage() {
                         className="flex-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       />
                       <button
-                        type="submit"
                         disabled={!newMessage.trim()}
                         className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
                       >

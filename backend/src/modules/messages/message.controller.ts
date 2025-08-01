@@ -25,7 +25,7 @@ sendMessage = catchAsync(async (req, res) => {
         const { sender_id, recipient_id, property_id, content, attachments } =
             req.body;
 
-        if (!sender_id || !recipient_id || !property_id || !content) {
+        if (!sender_id || !recipient_id || !content) {
             return res.status(400).json({ error: "Missing required fields" });
         }
 
