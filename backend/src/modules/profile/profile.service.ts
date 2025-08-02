@@ -1,15 +1,47 @@
 import {prisma } from "../../config/prisma"
 import { AppError } from "../../middleware/errorHandler"
 import { ProfileCreate} from "../../schemas/profile.schema"
+import { GetProfile } from "../../schemas/profile.schema"
 
 
 export class ProfileService{
     public async create (data:ProfileCreate){
-        const {user_id,full_name,email} = data
+
+        const {user_id,full_name,email,image} = data
+        const existing = await prisma.profile.findFirst({
+            where:{
+                user_id,
+                email
+            }
+        })
+        if (existing){
+            return await prisma.profile.update({
+                where: { id: existing.id },
+                data: {
+                  full_name,
+                  email,
+                  image,
+            }
+        })
+        }else{
             return await prisma.profile.create({
-                data:{
-                    user_id,full_name,email
-                }
-            })
+                data: {
+                  user_id,
+                  full_name,
+                  email,
+                  image,
+                },
+              });
+        }
+         
     }
-}
+    public async retrieve(data:GetProfile){
+        const{user_id,email} = data
+        return await prisma.profile.findFirst({
+            where:{
+                user_id,
+                email
+            }
+        })
+    }
+} 

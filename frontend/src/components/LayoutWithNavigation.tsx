@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Navigation } from "./ui/navigation";
+import { Navigation } from "./ui/Navigation"
 import { useAuth } from "@/hooks/useAuth";
 
 function FooterSection({
