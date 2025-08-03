@@ -15,7 +15,6 @@ const useSocket = () => {
         if (!socketRef.current) {
             socketRef.current = socket;
         }
-
         return () => {
             if (socketRef.current) {
                 socketRef.current.disconnect();

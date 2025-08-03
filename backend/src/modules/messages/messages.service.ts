@@ -1,4 +1,5 @@
 import { prisma } from "../../config/prisma";
+import { SocketService } from "../socket/socket";
 
 export default class MessageService {
     constructor() {}
@@ -44,6 +45,16 @@ export default class MessageService {
             },
         });
 
+        const instance = SocketService.getInstance();
+        const io = instance.getIO();
+        const onlineUsers = instance.getOnlineUsers();
+        const socketId = onlineUsers.get(recipient_id);
+        console.log(socketId);
+        if (socketId) {
+            io.to(socketId).emit("message", {
+                message,
+            });
+        }
         return message;
     }
 

@@ -17,17 +17,16 @@ export class SocketService {
 
     public init(server: HTTPServer) {
         if (this.io) return;
-        this.io = new IOServer(server, {
-            cors: {
-                origin: "*",
-                methods: ["GET", "POST"],
-            },
-        });
+        this.io = new IOServer(server);
 
         this.io.on("connection", (socket: Socket) => {
-            this.onlineUsers.set(socket.id, "");
+            // this.onlineUsers.set(socket.id, "");
             console.log("Socket connected:", socket.id);
-
+            socket.on("me", (userId) => {
+                this.onlineUsers.set(userId, socket.id);
+                console.log("List of online users");
+                console.log([...this.onlineUsers]);
+            });
             socket.on("disconnect", () => {
                 this.onlineUsers.delete(socket.id);
                 console.log("Socket disconnected:", socket.id);

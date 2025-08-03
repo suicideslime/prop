@@ -1,9 +1,12 @@
 "use client"
 import useSocket from '@/hooks/use-socket'
-import React, { createContext, PropsWithChildren } from 'react'
+import { useAuth } from '@/hooks/useAuth'
+import React, { createContext, PropsWithChildren, useEffect } from 'react'
 const Socket = createContext({})
 const SocketContext = ({ children }: PropsWithChildren<{}>) => {
       const socket = useSocket();
+      const { user } = useAuth()
+      
       return (
             <Socket.Provider value={{ socket }}>
                   {children}

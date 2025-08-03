@@ -6,9 +6,10 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-
+import { Navigation } from "../components/ui/navigation";
 import { ToastProvider } from '@/components/ui/toast';
-import { Navigation } from '@/components/ui/navigation';
+import { Socket } from 'socket.io-client';
+import SocketContext from '@/contexts/SocketContext';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -18,7 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className}>
         <AuthProvider>
           <ToastProvider>
-            <LayoutWithNavigation>{children}</LayoutWithNavigation>
+            <SocketContext>
+              <LayoutWithNavigation>
+                {children}
+              </LayoutWithNavigation>
+            </SocketContext>
           </ToastProvider>
         </AuthProvider>
       </body>

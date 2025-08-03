@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { useAuth } from '../../hooks/useAuth';
 import { Conversation, Message } from '../../types/message';
 import { messageService } from '../../services/messageService';
+import useSocket from '@/hooks/use-socket';
+import { useSocketContext } from '@/contexts/SocketContext';
 
 export default function MessagesPage() {
   const router = useRouter();
@@ -16,6 +18,7 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { socket } = useSocketContext()
 
   useEffect(() => {
     if (!user) {
@@ -45,10 +48,6 @@ export default function MessagesPage() {
         try {
           const data = await messageService.getMessages(selectedConversation.id);
           setMessages(data);
-          // Mark unread messages as read
-          // data
-          //   .filter(message => !message.read && message.receiver.id === user?.id)
-          //   .forEach(message => messageService.markAsRead(message.id));
         } catch (err) {
           setError('Failed to load messages');
         }
@@ -61,6 +60,20 @@ export default function MessagesPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  useEffect(() => {
+    socket?.on("message", ({ message }) => {
+      if (selectedConversation.id !== message.conversationId) return;
+        setMessages(prev => [
+          ...prev,
+          message
+        ]);
+      })
+    
+    return () => {
+
+    }
+  }, [socket, user?.id])
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,9 +131,9 @@ export default function MessagesPage() {
         )}
 
         <div className="bg-white shadow rounded-lg overflow-hidden">
-          <div className="grid grid-cols-12 h-[600px]">
+          <div className="flex h-[600px]">
             {/* Conversations List */}
-            <div className="col-span-4 border-r border-gray-200 overflow-y-auto">
+            <div className="flex-[2] border-r border-gray-200 overflow-y-auto">
               {loading ? (
                 <div className="flex justify-center items-center h-full">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
@@ -133,7 +146,7 @@ export default function MessagesPage() {
                 <div className="divide-y divide-gray-200">
                   {conversations.map(conversation => {
                     const otherParticipant = getOtherParticipant(conversation);
-                    console.log(otherParticipant)
+
                     return (
                       <button
                         key={conversation.id}
@@ -185,7 +198,7 @@ export default function MessagesPage() {
             </div>
 
             {/* Messages */}
-            <div className="col-span-8 flex flex-col">
+            <div className="flex-[4] h-full  flex flex-col">
               {selectedConversation ? (
                 <>
                   <div className="p-4 border-b border-gray-200">
@@ -214,7 +227,7 @@ export default function MessagesPage() {
                     </div>
                   </div>
 
-                  <div className="flex-1  overflow-y-auto p-4 space-y-4">
+                  <div className="h-full overflow-y-auto p-4 space-y-4">
                     {messages.map(message => (
                       <div
                         key={message.id}
