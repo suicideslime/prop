@@ -8,10 +8,10 @@ import React, {
 } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 
-import { 
-  getUserNotifications, 
+import {
+  getUserNotifications,
   getUnreadNotificationCount,
-  markNotificationAsRead, 
+  markNotificationAsRead,
   markAllNotificationsAsRead,
   deleteNotification,
   subscribeToNotifications,
@@ -65,14 +65,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     if (user) {
       fetchNotifications();
       fetchUnreadCount();
-      
+
       const { subscription } = subscribeToNotifications((notification) => {
         setNotifications(prev => [notification, ...prev]);
         setUnreadCount(prev => prev + 1);
       });
-      
+
       setNotifSubscription(subscription);
-      
+
       return () => {
         // Clean up subscription
         if (notifSubscription) {
@@ -85,13 +85,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       setUnreadCount(0);
     }
   }, [user]);
-  
+
   // Fetch notifications from the server
   const fetchNotifications = async () => {
     setLoading(true);
     try {
       if (!user?.id) return;
-      
+
       const fetchedNotifications = await getUserNotifications(user.id);
       setNotifications(fetchedNotifications);
     } catch (error) {
@@ -100,12 +100,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       setLoading(false);
     }
   };
-  
+
   // Fetch unread notification count
   const fetchUnreadCount = async () => {
     try {
       if (!user?.id) return;
-      
+
       const count = await getUnreadNotificationCount(user.id);
       setUnreadCount(count);
     } catch (error) {
@@ -117,17 +117,17 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const handleMarkAsRead = async (notificationId: string) => {
     try {
       const success = await markNotificationAsRead(notificationId);
-      
+
       if (success) {
         // Update local state
-        setNotifications(prev => 
-          prev.map(notification => 
-            notification.id === notificationId 
-              ? { ...notification, is_read: true } 
+        setNotifications(prev =>
+          prev.map(notification =>
+            notification.id === notificationId
+              ? { ...notification, is_read: true }
               : notification
           )
         );
-        
+
         // Update unread count
         setUnreadCount(prev => Math.max(0, prev - 1));
       }
@@ -135,20 +135,20 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       console.error("Error marking notification as read:", error);
     }
   };
-  
+
   // Mark all notifications as read
   const handleMarkAllAsRead = async () => {
     try {
       if (!user?.id) return;
-      
+
       const success = await markAllNotificationsAsRead(user.id);
-      
+
       if (success) {
         // Update local state
-        setNotifications(prev => 
+        setNotifications(prev =>
           prev.map(notification => ({ ...notification, is_read: true }))
         );
-        
+
         // Set unread count to 0
         setUnreadCount(0);
       }
@@ -161,10 +161,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const handleDeleteNotification = async (notificationId: string) => {
     try {
       const success = await deleteNotification(notificationId);
-      
+
       if (success) {
         // Update local state
-        setNotifications(prev => 
+        setNotifications(prev =>
           prev.filter(notification => notification.id !== notificationId)
         );
       }
