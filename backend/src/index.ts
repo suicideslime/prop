@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import path from "path";
 import fs from "fs";
+import { createServer } from "http";
 
 import propertyRoutes from "./modules/properties/properties.route";
 import authRoutes from "./modules/auth/auth.route";
@@ -12,10 +13,16 @@ import escrowRoutes from "./modules/escrow/escrow.routes";
 import messageRoute from "./modules/messages/messages.route";
 
 import { catchError } from "./middleware/error.middleware";
+import socketService from "./modules/socket/socket";
 
 dotenv.config();
 
 const app = express();
+export const server = createServer(app);
+
+socketService.init(server);
+
+// const socket =
 const port = process.env.PORT || 3001;
 
 app.use(
@@ -51,7 +58,7 @@ app.get("/health", (_req, res) => {
 
 app.use(catchError);
 
-app.listen(port, () => {
+server.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`);
     console.log(`Open http://localhost:${port}/health for a health check.`);
 });
