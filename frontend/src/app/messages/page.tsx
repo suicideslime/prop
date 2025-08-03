@@ -46,9 +46,9 @@ export default function MessagesPage() {
           const data = await messageService.getMessages(selectedConversation.id);
           setMessages(data);
           // Mark unread messages as read
-          data
-            .filter(message => !message.read && message.receiver.id === user?.id)
-            .forEach(message => messageService.markAsRead(message.id));
+          // data
+          //   .filter(message => !message.read && message.receiver.id === user?.id)
+          //   .forEach(message => messageService.markAsRead(message.id));
         } catch (err) {
           setError('Failed to load messages');
         }
@@ -64,14 +64,20 @@ export default function MessagesPage() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedConversation || !newMessage.trim()) return;
+    // if (!selectedConversation.id || !newMessage.trim()) return;
 
+    console.log("This is working")
     try {
-      const message = await messageService.sendMessage(
-        selectedConversation.id,
-        newMessage.trim()
-      );
-      setMessages([...messages, message]);
+      const a = getOtherParticipant(selectedConversation)
+      
+      // console.log("Pussy Magnet")
+      const message = await messageService.sendMessage({
+        sender_id: user.id,
+        recipient_id: a.id,
+        content: newMessage.trim(),
+
+      });
+      // setMessages([...messages, message]);
       setNewMessage('');
     } catch (err) {
       setError('Failed to send message');
@@ -176,19 +182,19 @@ export default function MessagesPage() {
                     <div className="flex items-center space-x-3">
                       <div className="relative h-10 w-10 rounded-full overflow-hidden">
                         {
-                              getOtherParticipant(selectedConversation)?.avatar ?
-                                <Image
-                                  src={getOtherParticipant(selectedConversation)?.avatar || '/placeholder-avatar.jpg'}
-                                  alt={getOtherParticipant(selectedConversation)?.full_name || ''}
-                                  fill
-                                  className="object-cover"
-                                /> :
-                                <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
-                                  <p className="text-lg">
-                                    {getOtherParticipant(selectedConversation)?.full_name.substring(0, 1)}
-                                  </p>
-                                </div>
-                            }
+                          getOtherParticipant(selectedConversation)?.avatar ?
+                            <Image
+                              src={getOtherParticipant(selectedConversation)?.avatar || '/placeholder-avatar.jpg'}
+                              alt={getOtherParticipant(selectedConversation)?.full_name || ''}
+                              fill
+                              className="object-cover"
+                            /> :
+                            <div className="w-full t h-full flex items-center justify-center text-white bg-gray-900">
+                              <p className="text-lg">
+                                {getOtherParticipant(selectedConversation)?.full_name.substring(0, 1)}
+                              </p>
+                            </div>
+                        }
                       </div>
                       <div>
                         <h3 className="text-sm font-medium text-gray-900">
@@ -198,14 +204,11 @@ export default function MessagesPage() {
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  <div className="flex-1  overflow-y-auto p-4 space-y-4">
                     {messages.map(message => (
                       <div
                         key={message.id}
-                        className={`flex ${message.sender_id === user.id
-                          ? 'justify-end'
-                          : 'justify-start'
-                          }`}
+                        className={`flex  w-full ${message.sender_id === user.id && 'justify-end'}`}
                       >
                         <div
                           className={`max-w-xs px-4 py-2 rounded-lg ${message.sender_id === user.id
@@ -241,7 +244,6 @@ export default function MessagesPage() {
                         className="flex-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       />
                       <button
-                        type="submit"
                         disabled={!newMessage.trim()}
                         className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
                       >

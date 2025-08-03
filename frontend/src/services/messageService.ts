@@ -12,9 +12,11 @@ export const messageService = {
     return response.data;
   },
 
-  async sendMessage(conversationId: string, content: string): Promise<Message> {
-    const response = await api.post(`/messages/conversations/${conversationId}`, {
+  async sendMessage({sender_id, recipient_id, content}: {sender_id: string, recipient_id: string, content: string}): Promise<Message> {
+    const response = await api.post(`/messages/send`, {
       content,
+      sender_id,
+      recipient_id,
     });
     return response.data;
   },

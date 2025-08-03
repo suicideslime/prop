@@ -13,26 +13,25 @@ export default class MessageController {
     });
     getMessages = catchAsync(async (req, res) => {
         const { conversationId } = req.params;
-        console.log(req.params)
-        console.log("convera",conversationId)
+        console.log(req.params);
+        console.log("convera", conversationId);
         if (!conversationId || typeof conversationId !== "string") {
             return res.status(400).json({ error: "Invalid conversation ID" });
         }
         const messages = await this.messageService.getMessages(conversationId);
         res.status(200).json(messages);
     });
-sendMessage = catchAsync(async (req, res) => {
+    sendMessage = catchAsync(async (req, res) => {
         const { sender_id, recipient_id, property_id, content, attachments } =
             req.body;
 
-        if (!sender_id || !recipient_id || !property_id || !content) {
+        if (!sender_id || !recipient_id || !content) {
             return res.status(400).json({ error: "Missing required fields" });
         }
 
         const message = await this.messageService.sendMessage({
             sender_id,
             recipient_id,
-            property_id,
             content,
             attachments,
         });
