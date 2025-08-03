@@ -19,3 +19,5 @@ export const handleFileUploads = async (req: NextRequest) => {
 };
 
 export { handleFileUploads as POST };
+
+

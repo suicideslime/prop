@@ -1,52 +1,86 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import ChangePasswordForm from '@/components/ui/ChangePasswordForm';
 import { useRouter } from 'next/navigation';
 import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
-
-
+import { api } from '@/services/api';
+import { convertToBase64 } from '@/utils/convertToBase64';
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
   const router = useRouter();
   const [formError, setFormError] = useState('');
+  const [picture, setPicture] = useState<File | null>(null);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
 
   const {
-    imageUrl:profilePicture,
+    imageUrl: profilePicture,
     uploading,
     uploadError,
     handleImageUpload,
     resetImage,
   } = useProfileImageUpload();
-  console.log(profilePicture)
+
   const [formData, setFormData] = useState({
     name: user?.full_name || '',
     email: user?.email || '',
     phone: user?.phone || '',
     bio: user?.bio || '',
   });
-
+     
   const handleLogin = () => {
     router.push('/login');
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      await handleImageUpload(file);
-    
+      setPicture(file);
     }
   };
-  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!picture) return;
+
     setFormError('');
     setLoadingSubmit(true);
 
-   
+    try {
+      const imageData = new FormData();
+      imageData.append("image",  await convertToBase64(picture as any));
+
+      const res = await fetch('/api/images/single-upload', {
+        method: 'POST',
+        body: imageData,
+      });
+
+      const result = await res.json();
+      console.log(result)
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/create`,{
+        full_name:user.name,
+        email:user.email,
+        image:result,
+        user_id:user.id
+      })
+      if (response.data.success){
+        alert('profile picture updated successfully')
+        router.push("/")
+      }
+
+      
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Upload failed');
+      }
+
+      console.log('Upload success:', result);
+    } catch (e: any) {
+      setFormError(e.message || 'Something went wrong');
+    } finally {
+      setLoadingSubmit(false);
+    }
   };
 
   if (!user) {
@@ -56,7 +90,7 @@ export default function ProfilePage() {
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">
             Please log in to view your profile
           </h2>
-          <button 
+          <button
             className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
             onClick={handleLogin}
           >
@@ -112,19 +146,29 @@ export default function ProfilePage() {
             />
           )}
 
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="mb-2"
-          />
+          <div className="flex justify-start gap-[400px] items-center">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="mb-2"
+            />
+            <button
+              type="button"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+              onClick={handleSubmit}
+              disabled={loadingSubmit}
+            >
+              {loadingSubmit ? 'Uploading...' : 'Upload'}
+            </button>
+          </div>
 
           {uploading && <p className="text-sm text-gray-500">Uploading...</p>}
           {uploadError && <p className="text-sm text-red-500">Error: {uploadError}</p>}
         </div>
 
         {/* Host Dashboard */}
-        {user.role === 'host' && (
+        {user?.role === 'host' && (
           <div className="bg-white shadow rounded-lg p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Host Dashboard</h3>
             <p className="text-sm text-gray-600 mb-4">Manage your listings and bookings.</p>

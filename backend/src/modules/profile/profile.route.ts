@@ -5,3 +5,5 @@ import { profileController } from "./profile.module"
 const router = Router()
 
 router.post("/create",protect,profileController.create)
+router.get("/getProfilePic",profileController.getProfilePic)
+export default router
