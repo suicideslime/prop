@@ -64,20 +64,30 @@ export default function MessagesPage() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    // if (!selectedConversation.id || !newMessage.trim()) return;
-
-    console.log("This is working")
+    if (!selectedConversation.id || !newMessage.trim()) return;
+    setError(null);
     try {
+      setMessages(prev => [
+        ...prev,
+        {
+          sender_id: user.id,
+          content: "Sending",
+          created_at: new Date().toISOString(),
+          id: "random-id",
+          agent_id: undefined,
+          property: null,
+          read: false,
+        } as Message
+      ]);
       const a = getOtherParticipant(selectedConversation)
-      
-      // console.log("Pussy Magnet")
       const message = await messageService.sendMessage({
         sender_id: user.id,
         recipient_id: a.id,
         content: newMessage.trim(),
-
       });
-      // setMessages([...messages, message]);
+      const oldState = messages.filter(d => d.id == "random-id")
+      setMessages(prev => [...oldState, message])
+      setMessages([...messages, message]);
       setNewMessage('');
     } catch (err) {
       setError('Failed to send message');
