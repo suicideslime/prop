@@ -30,13 +30,10 @@ export class PaymentController {
 
       const { authorization_url, reference } = response.data.data;
 
+
       // 3. Save initial payment record in DB
       await this.paymentServices.create({
-        booking_id,
-        amount,
-        status: "pending",
-        payment_method: "paystack",
-        reference, // add this to your model if not already
+        booking_id,amount,email,status:"pending" as const ,payment_method:"paystack",reference
       });
 
       // 4. Return link to frontend
@@ -49,4 +46,22 @@ export class PaymentController {
       });
     }
   );
+    public handleWebHook = catchAsync(async(req,res,next)=>{
+     const event = req.body
+     if (event.event === "charge.success"){
+      const reference = event.data.reference
+      const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`,{
+        headers:{
+          Authorization:`Bearer ${process.env.PAYSTACK_SECRET_KEY}`
+        }
+      })
+      const paymentData = verifyResponse.data.paymentData
+      if (paymentData.status === "success"){
+        await this.paymentServices.updateStatus({reference,
+          status:'completed'})
+        console.log("payment was verified and marked as completed")
+      }
+     } 
+     res.status(200).send('webhook recieved')
+  })
 }

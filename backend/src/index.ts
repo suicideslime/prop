@@ -11,8 +11,10 @@ import bookingRoutes from "./modules/bookings/booking.routes";
 import escrowRoutes from "./modules/escrow/escrow.routes";
 import messageRoute from "./modules/messages/messages.route";
 import profileRoutes from "./modules/profile/profile.route"
+import paymentRoutes from "./modules/payment/payment.route"
 
 import { catchError } from "./middleware/error.middleware";
+import { paymentController } from "./modules/payment/payment.module";
 
 dotenv.config();
 
@@ -42,6 +44,7 @@ app.use("/api/properties", propertyRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/escrow", escrowRoutes);
 app.use("/api/profile",profileRoutes)
+app.use("/api/payment",paymentRoutes)
 
 app.get("/health", (_req, res) => {
     res.json({
