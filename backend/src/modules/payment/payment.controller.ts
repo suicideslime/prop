@@ -15,7 +15,7 @@ export class PaymentController {
 
       // 2. Call Paystack to initialize payment
       const response = await axios.post(
-        "https://api.paystack.co/transaction/initialize",
+       `${process.env.PAYSTACK_URL_LINK}`,
         {
           email,
           amount: amount * 100, // Paystack expects amount in kobo
@@ -29,11 +29,19 @@ export class PaymentController {
       );
 
       const { authorization_url, reference } = response.data.data;
-
-
+      // 3. Create a reference for the payment        
+        if (!reference) {
+        return res.status(404).json({
+          message: "Failed to obtain payment reference",
+        });
+      }
       // 3. Save initial payment record in DB
       await this.paymentServices.create({
-        booking_id,amount,email,status:"pending" as const ,payment_method:"paystack",reference
+        email,
+        amount,reference,
+        booking_id,
+        status:"pending",
+        payment_method: "paystack",
       });
 
       // 4. Return link to frontend
@@ -46,22 +54,40 @@ export class PaymentController {
       });
     }
   );
-    public handleWebHook = catchAsync(async(req,res,next)=>{
-     const event = req.body
-     if (event.event === "charge.success"){
-      const reference = event.data.reference
-      const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`,{
-        headers:{
-          Authorization:`Bearer ${process.env.PAYSTACK_SECRET_KEY}`
-        }
-      })
-      const paymentData = verifyResponse.data.paymentData
-      if (paymentData.status === "success"){
-        await this.paymentServices.updateStatus({reference,
-          status:'completed'})
-        console.log("payment was verified and marked as completed")
+  public handleWebHook = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const event = req.body;
+
+    // Basic logging for debugging
+    console.log('Received webhook event:', event.event);
+
+    if (event.event === 'charge.success') {
+      
+      const reference = event.data.reference;
+      console.log(reference)
+
+      // Verify the transaction with Paystack
+      const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`, {
+        headers: {
+          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        },
+      });
+
+      const paymentData = verifyResponse.data?.data;
+
+      if (paymentData.status === 'success') {
+        await this.paymentServices.updateStatus({
+          reference,
+          status: 'completed',
+        });
+
+        console.log('✅ Payment verified and marked as completed');
+      } else {
+        console.warn('⚠️ Payment not successful on verification:', paymentData);
       }
-     } 
-     res.status(200).send('webhook recieved')
+    }
+
+    // Always respond with 200 to prevent Paystack from retrying
+    res.status(200).send('Webhook received');
   })
+  
 }

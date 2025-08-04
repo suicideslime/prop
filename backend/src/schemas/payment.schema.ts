@@ -15,7 +15,7 @@ export const PaymentCreateSchema = z.object({
   status: z.enum(['pending', 'completed', 'refunded']),
   payment_method:z.enum(["paystack"]),
   email:z.string(),
-  reference:z.string().optional()
+  reference: z.string().optional(),
 });
 
 export const paymentUpdateSchema = z.object({
