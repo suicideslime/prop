@@ -162,7 +162,7 @@ const ConversationList = ({
             <Button
               key={conversation.id}
               variant="ghost"
-              className={`w-full justify-start px-2 py-3 h-auto ${selectedConversationId === conversation.id ? "bg-gray-100" : ""
+              className={`w-full justify-start px-2 py-3 h-auto ${selectedConversationId === conversation?.id ? "bg-gray-100" : ""
                 } relative`}
               onClick={() => onSelectConversation(conversation)}
             >

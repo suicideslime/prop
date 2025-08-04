@@ -20,7 +20,6 @@ export class SocketService {
         this.io = new IOServer(server);
 
         this.io.on("connection", (socket: Socket) => {
-            // this.onlineUsers.set(socket.id, "");
             console.log("Socket connected:", socket.id);
             socket.on("me", (userId) => {
                 this.onlineUsers.set(userId, socket.id);
