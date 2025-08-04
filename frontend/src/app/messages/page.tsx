@@ -63,13 +63,15 @@ export default function MessagesPage() {
 
   useEffect(() => {
     socket?.on("message", ({ message }) => {
-      if (selectedConversation.id !== message.conversationId) return;
-        setMessages(prev => [
-          ...prev,
-          message
-        ]);
-      })
-    
+      if (selectedConversation?.id !== message?.conversationId) return;
+      const is = messages.map((a) => a.conversationId).includes(message.conversationId)
+      if (is) return
+      setMessages(prev => [
+        ...prev,
+        message
+      ]);
+    })
+
     return () => {
 
     }

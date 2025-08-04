@@ -2,6 +2,7 @@ import { User } from "./user";
 import { Property } from "./property";
 
 export interface Message {
+    conversationId: any;
     id: string;
     sender_id: String;
     agent_id: String;
