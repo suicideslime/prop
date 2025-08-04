@@ -3,7 +3,7 @@ import axios from "axios";
 import { prisma } from "../../config/prisma";
 import { paymentCreate } from "../../schemas/payment.schema";
 import {paymentUpdate} from "../../schemas/payment.schema"
-// import { type } from './../../../../frontend/src/types/user';
+import { disburseFundsInput } from './../../schemas/payment.schema';
 
 export class PaymentService {
   public async create(data: paymentCreate) {
@@ -46,5 +46,32 @@ export class PaymentService {
 
 
   }
+  public async disburseFunds(data:disburseFundsInput) {
+    const { reference } = data;
+    if(!reference) {
+      throw new Error("Reference is required for disbursement");
+    }
+    const payment = await prisma.payment.findUnique({ 
+      where: { reference },
+      include:{
+        booking:{
+          include:{user:true}
+        }
+      }
+  })
+  if(!payment) {
+    throw new Error("Payment not found");
+  }
+  if(payment.status !== "completed") {
+    throw new Error("Payment has not been marked as complete before disbursement");
+  }
+  if(payment.disbursed){
+    throw new Error("Funds have already been disbursed for this reference id");
   }
 
+  
+}
+
+
+
+}

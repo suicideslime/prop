@@ -11,7 +11,7 @@ export class PaymentController {
     async (req: Request, res: Response, next: NextFunction) => {
       // 1. Validate request
       const parsed = PaymentCreateSchema.parse(req.body);
-      const { email, amount, booking_id } = parsed;
+      const { email, amount, booking_id,disbursed} = parsed;
 
       // 2. Call Paystack to initialize payment
       const response = await axios.post(
@@ -42,6 +42,7 @@ export class PaymentController {
         booking_id,
         status:"pending",
         payment_method: "paystack",
+        disbursed
       });
 
       // 4. Return link to frontend

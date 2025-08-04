@@ -16,12 +16,22 @@ export const PaymentCreateSchema = z.object({
   payment_method:z.enum(["paystack"]),
   email:z.string(),
   reference: z.string().optional(),
+  disbursed: z.boolean().default(false),
 });
 
 export const paymentUpdateSchema = z.object({
   status: z.enum(['pending', 'completed', 'refunded']),
   reference: z.string()
 }); 
-
+export const disburseFundsInput = z.object({
+ reference: z.string()
+});
+export const DisputeResolutionSchema = z.object({
+  booking_id: z.string().uuid(),
+  reason: z.string().min(10, "Reason must be at least 10 characters long"),
+  evidence: z.string().optional(),
+});
 export type paymentCreate = z.infer<typeof PaymentCreateSchema>
 export type  paymentUpdate = z.infer<typeof paymentUpdateSchema>
+export type disburseFundsInput = z.infer<typeof disburseFundsInput>
+export type DisputeResolution = z.infer<typeof DisputeResolutionSchema>
