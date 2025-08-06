@@ -69,6 +69,7 @@ export class ProfileService{
                   bank_name,
                   account_number,
                   account_name,
+                  
                 },
               });
         }

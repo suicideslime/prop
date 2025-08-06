@@ -16,9 +16,9 @@ export default function ProfilePage() {
   const [loadingSubmit, setLoadingSubmit] = useState(false);
 
   const [bankForm, setBankForm] = useState({
-    accountName: '',
-    accountNumber: '',
-    bankName: ''
+    account_name: '',
+    account_number: '',
+    bank_name: ''
   });
 
   const handleBankFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,7 +29,7 @@ export default function ProfilePage() {
   const handleBankFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/api/profie/upload-bank-details', {
+      await api.post('/profile/upload-bank-details', {
         user_id: user.id,
         ...bankForm,
       });
@@ -219,8 +219,8 @@ export default function ProfilePage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Account Name</label>
               <input
                 type="text"
-                name="accountName"
-                value={bankForm.accountName}
+                name="account_name"
+                value={bankForm.account_name}
                 onChange={handleBankFormChange}
                 placeholder="John Doe"
                 className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -231,8 +231,8 @@ export default function ProfilePage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
               <input
                 type="text"
-                name="accountNumber"
-                value={bankForm.accountNumber}
+                name="account_number"
+                value={bankForm.account_number}
                 onChange={handleBankFormChange}
                 placeholder="0123456789"
                 className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -243,8 +243,8 @@ export default function ProfilePage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Bank Name / Code</label>
               <input
                 type="text"
-                name="bankName"
-                value={bankForm.bankName}
+                name="bank_name"
+                value={bankForm.bank_name}
                 onChange={handleBankFormChange}
                 placeholder="e.g., GTBank (058)"
                 className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"

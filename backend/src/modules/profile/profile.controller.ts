@@ -29,7 +29,7 @@ export class ProfileController {
       })
   })
   public updateBankDetails = catchAsync(async (req, res, next) => {
-    const data = req.body;
+    const data = req.body
     const response = await this.profileService.updateBankDetails(data);
     return res.status(200).json({
       success: true,
