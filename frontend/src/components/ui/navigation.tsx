@@ -21,7 +21,7 @@ import { api } from '@/services/api';
 import Image from 'next/image';
 
 export const Navigation = () => {
-  const { user, logout, isLoggedIn } = useAuth() as any;
+  const { user, logout, isLoggedIn, loading } = useAuth() as any;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -33,15 +33,15 @@ export const Navigation = () => {
 
   const handleFetchProfileImage = async () => {
     try {
-      const response = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic`,{
-        params:{
-          user_id:user.id,
-          email:user.email,
+      const response = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic`, {
+        params: {
+          user_id: user?.id,
+          email: user?.email,
         }
       });
       console.log("Raw response from /getProfilePic:", response.data);
-      if(response){
-      setPicture(response.data.data.image ); // Ensure backend returns the URL as { url: '...' }
+      if (response) {
+        setPicture(response?.data?.data?.image); // Ensure backend returns the URL as { url: '...' }
 
       }
     } catch (error) {
@@ -75,24 +75,23 @@ export const Navigation = () => {
 
   const navItems = [
     { name: 'Home', path: '/', icon: <Home className="h-4 w-4" /> },
-    { name: 'Properties', path: '/properties', icon: <Search className="h-4 w-4" /> },
+    { name: 'Properties', path: '/home/properties', icon: <Search className="h-4 w-4" /> },
   ];
 
   const userFeatures = isLoggedIn ? [
-    { name: 'Add Property', path: '/host/properties/new', icon: <PlusSquare className="h-4 w-4" /> },
-    { name: 'My Properties', path: '/host/properties', icon: <Building2 className="h-4 w-4" /> },
-    { name: 'My Bookings', path: '/bookings', icon: <Calendar className="h-4 w-4" /> },
-    { name: 'Messages', path: '/messages', icon: <MessageSquare className="h-4 w-4" /> },
+    { name: 'Add Property', path: '/home/host/properties/new', icon: <PlusSquare className="h-4 w-4" /> },
+    { name: 'My Properties', path: '/home/host/properties', icon: <Building2 className="h-4 w-4" /> },
+    { name: 'My Bookings', path: '/home/bookings', icon: <Calendar className="h-4 w-4" /> },
+    { name: 'Messages', path: '/home/messages', icon: <MessageSquare className="h-4 w-4" /> },
   ] : [];
 
   return (
-    <nav className="bg-white shadow-sm border-b">
+    <nav className="shadow-sm sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex items-center">
               <span className="text-2xl font-bold text-indigo-600 mr-1">Propitious</span>
-              <span className="hidden sm:inline text-lg font-medium text-gray-700">Home Finder</span>
             </Link>
           </div>
 
@@ -154,7 +153,7 @@ export const Navigation = () => {
                           <User className="h-4 w-4" />
                           <span className="ml-3">Dashboard</span>
                         </Link>
-                        <Link href="/profile" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onClick={() => setIsProfileDropdownOpen(false)}>
+                        <Link href="/home/profile" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onClick={() => setIsProfileDropdownOpen(false)}>
                           <User className="h-4 w-4" />
                           <span className="ml-3">Profile</span>
                         </Link>
@@ -209,7 +208,7 @@ export const Navigation = () => {
                     <User className="h-4 w-4" />
                     <span className="ml-3">Dashboard</span>
                   </Link>
-                  <Link href="/profile" className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link href="/home/profile" className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
                     <User className="h-4 w-4" />
                     <span className="ml-3">Profile</span>
                   </Link>

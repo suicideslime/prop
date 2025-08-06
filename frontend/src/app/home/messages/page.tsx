@@ -2,9 +2,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { useAuth } from '../../hooks/useAuth';
-import { Conversation, Message } from '../../types/message';
-import { messageService } from '../../services/messageService';
+import { useAuth } from '../../../hooks/useAuth';
+import { Conversation, Message } from '../../../types/message';
+import { messageService } from '../../../services/messageService';
 import useSocket from '@/hooks/use-socket';
 import { useSocketContext } from '@/contexts/SocketContext';
 

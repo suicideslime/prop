@@ -41,7 +41,7 @@ export default function BookingDetailsPage() {
           Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
       });
-      router.push('/bookings');
+      router.push('/home/bookings');
     } catch (err) {
       setError('Failed to delete booking.');
     }

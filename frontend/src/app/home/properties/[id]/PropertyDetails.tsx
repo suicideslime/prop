@@ -116,7 +116,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-        router.push('/bookings');
+        router.push('/home/bookings');
       }
      catch (err) {
       console.error('Booking error:', err);
@@ -174,7 +174,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         <div className="space-y-6 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8">
           <Card className="p-6 shadow border">
             <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
-            <Button className="w-full mt-4" onClick={() => router.push('/messages')}>
+            <Button className="w-full mt-4" onClick={() => router.push('/home/messages')}>
               {!isOwner ? 'Contact Owner' : 'Check Bookings'}
             </Button>
           </Card>

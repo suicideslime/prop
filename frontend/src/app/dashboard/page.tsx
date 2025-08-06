@@ -17,9 +17,9 @@ export default function DashboardPage() {
 
       // Redirect based on user role
       if (user.role === 'host') {
-        router.push('/host/dashboard');
+        router.push('/home/host/dashboard');
       } else {
-        router.push('/bookings'); // For tenants, show their bookings
+        router.push('/home/bookings'); // For tenants, show their bookings
       }
     }
   }, [user, loading, router]);

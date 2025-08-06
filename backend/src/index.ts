@@ -16,7 +16,6 @@ import paymentRoutes from "./modules/payment/payment.route";
 
 import { catchError } from "./middleware/error.middleware";
 import socketService from "./modules/socket/socket";
-import { paymentController } from "./modules/payment/payment.module";
 
 dotenv.config();
 

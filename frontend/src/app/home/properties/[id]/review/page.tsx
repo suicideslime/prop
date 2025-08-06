@@ -3,10 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { Property } from '../../../../types/property';
-import { Booking } from '../../../../types/booking';
-import { propertyService } from '../../../../services/propertyService';
-import { bookingService } from '../../../../services/bookingService';
+import { Property } from '@/types/property';
+import { Booking } from '@/types/booking';
+import { propertyService } from '@/services/propertyService';
+import { bookingService } from '@/services/bookingService';
 
 export default function ReviewPage() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function ReviewPage() {
         );
 
         if (!completedBooking) {
-          router.push('/bookings');
+          router.push('/home/bookings');
           return;
         }
 
@@ -69,7 +69,7 @@ export default function ReviewPage() {
         rating,
         comment,
       });
-      router.push('/bookings');
+      router.push('/home/bookings');
     } catch (err) {
       setError('Failed to submit review');
     } finally {
@@ -134,11 +134,10 @@ export default function ReviewPage() {
                       className="focus:outline-none"
                     >
                       <svg
-                        className={`h-8 w-8 ${
-                          star <= rating
+                        className={`h-8 w-8 ${star <= rating
                             ? 'text-yellow-400'
                             : 'text-gray-300'
-                        }`}
+                          }`}
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -173,7 +172,7 @@ export default function ReviewPage() {
               <div className="flex justify-end space-x-4">
                 <button
                   type="button"
-                  onClick={() => router.push('/bookings')}
+                  onClick={() => router.push('/home/bookings')}
                   className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Cancel

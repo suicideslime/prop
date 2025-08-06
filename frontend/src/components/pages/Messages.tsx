@@ -13,15 +13,15 @@ const Messages = () => {
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
   const isMobile = useIsMobile();
   const { toast } = useToast();
-  
+
   const handleSelectConversation = (conversation: Conversation) => {
     setSelectedConversation(conversation);
   };
-  
+
   const handleBackToList = () => {
     setSelectedConversation(null);
   };
-  
+
   const handleArchiveConversation = async (conversationId: string) => {
     try {
       await archiveConversation(conversationId);
@@ -29,7 +29,7 @@ const Messages = () => {
         title: "Conversation archived",
         description: "The conversation has been moved to archives."
       });
-      
+
       if (selectedConversation?.id === conversationId) {
         setSelectedConversation(null);
       }
@@ -42,7 +42,7 @@ const Messages = () => {
       });
     }
   };
-  
+
   return (
     <AuthGuard>
       <div className="container mx-auto px-4 py-8">
@@ -51,7 +51,7 @@ const Messages = () => {
             <h1 className="text-2xl font-bold mb-1">Messages</h1>
             <p className="text-gray-600">Communicate with property owners and tenants</p>
           </div>
-          
+
           <div className="flex gap-2 mt-4 md:mt-0">
             <Button variant="outline" className="flex items-center gap-1">
               <Bell className="h-4 w-4" />
@@ -63,7 +63,7 @@ const Messages = () => {
             </Button>
           </div>
         </div>
-        
+
         <div className="bg-white shadow rounded-lg overflow-hidden">
           <div className="flex h-[700px]">
             {/* Mobile view - show either list or conversation */}
@@ -71,14 +71,14 @@ const Messages = () => {
               <>
                 {!selectedConversation ? (
                   <div className="w-full">
-                    <ConversationList 
+                    <ConversationList
                       onSelectConversation={handleSelectConversation}
                       selectedConversationId={selectedConversation?.id}
                     />
                   </div>
                 ) : (
                   <div className="w-full">
-                    <ConversationView 
+                    <ConversationView
                       conversation={selectedConversation}
                       onBack={handleBackToList}
                       isMobileView={true}
@@ -88,19 +88,19 @@ const Messages = () => {
                 )}
               </>
             )}
-            
+
             {/* Desktop view - show both list and conversation */}
             {!isMobile && (
               <>
                 <div className="w-1/3 border-r">
-                  <ConversationList 
+                  <ConversationList
                     onSelectConversation={handleSelectConversation}
                     selectedConversationId={selectedConversation?.id}
                   />
                 </div>
                 <div className="w-2/3">
                   {selectedConversation ? (
-                    <ConversationView 
+                    <ConversationView
                       conversation={selectedConversation}
                       onArchive={handleArchiveConversation}
                     />
@@ -109,7 +109,7 @@ const Messages = () => {
                       <MessageSquare className="h-16 w-16 mb-4 text-gray-300" />
                       <p className="text-lg font-medium mb-2">Select a conversation to view messages</p>
                       <p className="text-sm text-center text-gray-400 max-w-md">
-                        Select a conversation from the list to view and respond to messages. 
+                        Select a conversation from the list to view and respond to messages.
                         All your communications with property owners and tenants will appear here.
                       </p>
                     </div>
@@ -119,7 +119,7 @@ const Messages = () => {
             )}
           </div>
         </div>
-        
+
         {/* Business messaging tips */}
         <div className="mt-6 bg-blue-50 p-4 rounded-lg text-sm">
           <h3 className="font-medium text-blue-700 mb-2">Pro Messaging Tips</h3>

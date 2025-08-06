@@ -15,32 +15,31 @@ export default function PropertyCard({ property, onClick }: PropertyCardProps) {
 
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
-    
+
     // Prevent multiple clicks while loading
     if (isLoading) return;
-    
+
     setIsLoading(true);
-    
+
     // Add a small delay to make the loading state visible
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     // Call the onClick prop if provided
     if (onClick) {
       onClick();
     } else {
       // Default navigation
-      router.push(`/properties/${property.id}`);
+      router.push(`/home/properties/${property.id}`);
     }
   };
 
   return (
     <div className="relative">
       <div
-        className={`bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 cursor-pointer ${
-          isLoading 
-            ? 'opacity-75 pointer-events-none' 
+        className={`bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 cursor-pointer ${isLoading
+            ? 'opacity-75 pointer-events-none'
             : 'hover:shadow-lg hover:scale-[1.02]'
-        }`}
+          }`}
         onClick={handleClick}
       >
         <div className="relative h-48">
@@ -108,12 +107,12 @@ export default function PropertyCard({ property, onClick }: PropertyCardProps) {
           </div>
         </div>
       </div>
-      
+
       {/* Loading Overlay */}
       {isLoading && (
-        <Loading 
-          variant="overlay" 
-          size="md" 
+        <Loading
+          variant="overlay"
+          size="md"
           text="Loading property details..."
         />
       )}

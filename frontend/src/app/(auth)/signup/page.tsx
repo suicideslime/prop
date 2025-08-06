@@ -4,15 +4,14 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Home, Building2, Search, Users } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 
 function SignupPageContent() {
   const searchParams = useSearchParams();
   const { signup, error } = useAuth();
-  const [loading,setLoading] = useState(true)
-  const role = new URLSearchParams(searchParams.toString())?.get("role") || "tenant";
-
+  const [loading, setLoading] = useState(false)
+  const { replace } = useRouter()
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -30,13 +29,7 @@ function SignupPageContent() {
     }
 
     try {
-     
-     setFormData({ name: '',
-           email: '',
-            password: '',
-             confirmPassword: '',
-             role: 'tenant' as 'tenant' | 'host',
-    })
+      setLoading(true)
       const backendRole =
         formData.role === 'tenant' ? 'USER' : formData.role === "host" ? "ADMIN" : "";
 
@@ -47,11 +40,18 @@ function SignupPageContent() {
         backendRole
       );
 
+      setFormData({
+        name: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        role: 'tenant' as 'tenant' | 'host',
+      })
       toast.success("Account created successfully!");
-      // Optional: router.push('/'); // Redirect if needed
+      replace("/")
     } catch (err) {
-      toast.error("Signup failed. Please try again.");
-    }finally{
+      toast.error(err.message);
+    } finally {
       setLoading(false)
     }
   };
@@ -83,7 +83,7 @@ function SignupPageContent() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow-xl rounded-lg sm:px-10">
           {/* Role Selection */}
-          <div className="mb-6">
+          {/* <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-3">
               I want to:
             </label>
@@ -92,8 +92,8 @@ function SignupPageContent() {
                 type="button"
                 onClick={() => handleRoleSelect('tenant')}
                 className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'tenant'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                  : 'border-gray-200 hover:border-gray-300'
                   }`}
               >
                 <div className="flex items-center mb-2">
@@ -109,8 +109,8 @@ function SignupPageContent() {
                 type="button"
                 onClick={() => handleRoleSelect('host')}
                 className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'host'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                  : 'border-gray-200 hover:border-gray-300'
                   }`}
               >
                 <div className="flex items-center mb-2">
@@ -122,7 +122,7 @@ function SignupPageContent() {
                 </p>
               </button>
             </div>
-          </div>
+          </div> */}
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
@@ -202,8 +202,8 @@ function SignupPageContent() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${formData.confirmPassword && formData.password !== formData.confirmPassword
-                      ? 'border-red-300'
-                      : 'border-gray-300'
+                    ? 'border-red-300'
+                    : 'border-gray-300'
                     }`}
                   placeholder="Confirm your password"
                 />
@@ -218,10 +218,10 @@ function SignupPageContent() {
             <div>
               <button
                 type="submit"
-                disabled={!loading||formData.password !== formData.confirmPassword}
+                disabled={loading || (formData.password.trim().length > 0 ? formData.password !== formData.confirmPassword : true)}
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading?'Create account':'creating account'}
+                {!loading ? 'Create account' : 'Creating account'}
               </button>
             </div>
           </form>

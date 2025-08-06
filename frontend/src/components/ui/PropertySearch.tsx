@@ -45,7 +45,7 @@ export function PropertySearch() {
     setFilters(prev => ({ ...prev, [key]: value }));
     const params = new URLSearchParams(searchParams.toString());
     params.set(key, value.toString());
-    router.push(`/properties?${params.toString()}`);
+    router.push(`/home/properties?${params.toString()}`);
   };
 
   return (
@@ -139,7 +139,7 @@ export function PropertySearch() {
                 <Card
                   key={property.id}
                   className="overflow-hidden cursor-pointer hover:shadow-lg transition-shadow"
-                  onClick={() => router.push(`/properties/${property.id}`)}
+                  onClick={() => router.push(`properties/${property.id}`)}
                 >
                   <div className="relative h-48">
                     <Image
