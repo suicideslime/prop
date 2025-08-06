@@ -4,7 +4,7 @@ import { prisma } from "../../config/prisma";
 import { paymentCreate } from "../../schemas/payment.schema";
 import {paymentUpdate} from "../../schemas/payment.schema"
 import { disburseFundsInput } from './../../schemas/payment.schema';
-
+import { AppError } from "../../middleware/errorHandler"
 export class PaymentService {
   public async create(data: paymentCreate) {
     const {email,amount,reference,status,booking_id,payment_method} = data
@@ -29,9 +29,6 @@ export class PaymentService {
     return savedPayments;
   }
 
-  // 2. Save to database
- 
-
   // 3. Return Paytack response + saved DB data
   
   public async updateStatus(data:paymentUpdate){
@@ -44,7 +41,6 @@ export class PaymentService {
 
     return payment 
 
-
   }
   public async disburseFunds(data:disburseFundsInput) {
     const { reference } = data;
@@ -55,23 +51,79 @@ export class PaymentService {
       where: { reference },
       include:{
         booking:{
-          include:{user:true}
+          include:{user:{
+            omit: {
+              password: true,
+            }
+          }}
         }
       }
   })
+  
   if(!payment) {
-    throw new Error("Payment not found");
+    throw new AppError("Payment not found for the provided reference",404);
   }
   if(payment.status !== "completed") {
-    throw new Error("Payment has not been marked as complete before disbursement");
+    throw new AppError("Payment has not been marked as complete before disbursement",400);
   }
   if(payment.disbursed){
-    throw new Error("Funds have already been disbursed for this reference id");
+    throw new AppError("Funds have already been disbursed for this reference id",400);
   }
 
+  const user = payment.booking.user;
+  console.log(payment)
+  console.log(user)
+    
+// here the recipient for this transaction is the host of the booking
+  const bankrecipient = payment.booking.host_id
+
+  // here we get the recipients for the transactions whole User details
+  if(!bankrecipient) {
+    throw new AppError("Recipient not found for the provided booking",404);
+  }
+  const recipientWithBank = await prisma.user.findUnique({
+    where: { id: bankrecipient },
+    include: {
+      bank_accounts: true,
+    },
+    omit: {
+      password: true,
+    },
+  });
+ 
   
+  if(!recipientWithBank){
+    throw new AppError("User has not added bank details",404);
+  }
+  const recipientBank = recipientWithBank.bank_accounts?.[0];
+  const payload ={
+    source: "balance",
+    amount: payment.amount * 100, // Paystack expects amount in kobo
+    recipient: {
+    type: "nuban",
+    name: recipientBank.account_name,
+    account_number: recipientBank.account_number,
+    bank_code: recipientBank.bank_name, // Assuming this is actually the code
+    currency: "NGN"
+  },
+  reason:`DIsbursement for bookinhg ${payment.booking.bookingId}`
+
+  }
+
+
+  
+
+  const recipientTransfer = await axios.post(`${process.env.PAYSTACK_TRANSFER_FUNDS}`, payload, {
+    headers: {
+      Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+      "Content-Type": "application/json",
+    },
+  });
+  // return payment
+  return recipientTransfer
+}
+
 }
 
 
 
-}

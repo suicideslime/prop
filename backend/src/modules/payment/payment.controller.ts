@@ -90,5 +90,22 @@ export class PaymentController {
     // Always respond with 200 to prevent Paystack from retrying
     res.status(200).send('Webhook received');
   })
-  
+   public disburseFunds = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const { reference } = req.body; 
+    if (!reference) {
+      return res.status(400).json({ message: "Reference is required for disbursement" });
+    }
+    try {
+      const payment = await this.paymentServices.disburseFunds({ reference });
+      return res.status(200).json({
+        message: "Funds disbursed successfully",
+        data: payment,
+      });
+    } catch (error) {
+      console.error("Error disbursing funds:", error);
+      return res.status(500).json({
+        message: "Failed to disburse funds"
+      });
+    }
+})
 }
