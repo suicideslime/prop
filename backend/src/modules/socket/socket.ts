@@ -21,7 +21,7 @@ export class SocketService {
 
         this.io.on("connection", (socket: Socket) => {
             console.log("Socket connected:", socket.id);
-            socket.on("me", (userId) => {
+            socket.on("me", (userId:string) => {
                 this.onlineUsers.set(userId, socket.id);
                 console.log("List of online users");
                 console.log([...this.onlineUsers]);

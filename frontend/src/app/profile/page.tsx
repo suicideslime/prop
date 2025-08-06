@@ -7,12 +7,38 @@ import { useRouter } from 'next/navigation';
 import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
 import { api } from '@/services/api';
 import { convertToBase64 } from '@/utils/convertToBase64';
+
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
   const router = useRouter();
   const [formError, setFormError] = useState('');
   const [picture, setPicture] = useState<File | null>(null);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
+
+  const [bankForm, setBankForm] = useState({
+    account_name: '',
+    account_number: '',
+    bank_name: ''
+  });
+
+  const handleBankFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setBankForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleBankFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.post('/profile/upload-bank-details', {
+        user_id: user.id,
+        ...bankForm,
+      });
+      alert('Bank details saved');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to save bank details');
+    }
+  };
 
   const {
     imageUrl: profilePicture,
@@ -28,7 +54,7 @@ export default function ProfilePage() {
     phone: user?.phone || '',
     bio: user?.bio || '',
   });
-     
+
   const handleLogin = () => {
     router.push('/login');
   };
@@ -49,7 +75,7 @@ export default function ProfilePage() {
 
     try {
       const imageData = new FormData();
-      imageData.append("image",  await convertToBase64(picture as any));
+      imageData.append('image', await convertToBase64(picture as any));
 
       const res = await fetch('/api/images/single-upload', {
         method: 'POST',
@@ -57,25 +83,21 @@ export default function ProfilePage() {
       });
 
       const result = await res.json();
-      console.log(result)
-      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/create`,{
-        full_name:user.name,
-        email:user.email,
-        image:result,
-        user_id:user.id
-      })
-      if (response.data.success){
-        alert('profile picture updated successfully')
-        router.push("/")
-      }
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/create`, {
+        full_name: user.name,
+        email: user.email,
+        image: result,
+        user_id: user.id,
+      });
 
-      
+      if (response.data.success) {
+        alert('Profile picture updated successfully');
+        router.push('/');
+      }
 
       if (!res.ok) {
         throw new Error(result.message || 'Upload failed');
       }
-
-      console.log('Upload success:', result);
     } catch (e: any) {
       setFormError(e.message || 'Something went wrong');
     } finally {
@@ -104,13 +126,13 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
       <div className="max-w-4xl mx-auto space-y-10">
-        {/* Profile Header */}
+        {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Your Profile</h1>
           <p className="text-sm text-gray-500">View and manage your account details</p>
         </div>
 
-        {/* Profile Info */}
+        {/* Basic Info */}
         <div className="bg-white shadow rounded-lg p-6 space-y-6">
           {formError && (
             <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
@@ -146,7 +168,7 @@ export default function ProfilePage() {
             />
           )}
 
-          <div className="flex justify-start gap-[400px] items-center">
+          <div className="flex justify-between items-center">
             <input
               type="file"
               accept="image/*"
@@ -167,7 +189,7 @@ export default function ProfilePage() {
           {uploadError && <p className="text-sm text-red-500">Error: {uploadError}</p>}
         </div>
 
-        {/* Host Dashboard */}
+        {/* Host Dashboard Shortcut */}
         {user?.role === 'host' && (
           <div className="bg-white shadow rounded-lg p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Host Dashboard</h3>
@@ -181,10 +203,63 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Change Password */}
+        {/* Password Change */}
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
           <ChangePasswordForm />
+        </div>
+
+        {/* Bank Details Form */}
+        <div className="bg-white shadow rounded-lg p-6 space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Bank Details</h3>
+          <p className="text-sm text-gray-600 mb-4">Provide your bank details for payouts.</p>
+
+          <form onSubmit={handleBankFormSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Account Name</label>
+              <input
+                type="text"
+                name="account_name"
+                value={bankForm.account_name}
+                onChange={handleBankFormChange}
+                placeholder="John Doe"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+              <input
+                type="text"
+                name="account_number"
+                value={bankForm.account_number}
+                onChange={handleBankFormChange}
+                placeholder="0123456789"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Bank Name / Code</label>
+              <input
+                type="text"
+                name="bank_name"
+                value={bankForm.bank_name}
+                onChange={handleBankFormChange}
+                placeholder="e.g., GTBank (058)"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div className="pt-2">
+              <button
+                onClick={handleBankFormSubmit}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+              >
+                Save Bank Details
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

@@ -44,4 +44,34 @@ export class ProfileService{
             }
         })
     }
+    public async updateBankDetails(data:any){
+        const {user_id,bank_name,account_number,account_name} = data
+        const existing = await prisma.bankAccount.findFirst({
+            where:{
+                user_id
+            }
+        })
+        if (!existing){
+            const newBankDetails = await prisma.bankAccount.create({
+                data: {
+                  user_id,
+                  bank_name,
+                    account_number,
+                    account_name,
+                },
+              });
+            return newBankDetails
+        }
+        if (existing){
+            return await prisma.bankAccount.update({
+                where: { id: existing.id },
+                data: {
+                  bank_name,
+                  account_number,
+                  account_name,
+                  
+                },
+              });
+        }
 } 
+}

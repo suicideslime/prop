@@ -47,6 +47,17 @@ CREATE TABLE "properties" (
 );
 
 -- CreateTable
+CREATE TABLE "Profile" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "full_name" TEXT,
+    "email" TEXT,
+    "image" TEXT,
+
+    CONSTRAINT "Profile_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "bookings" (
     "title" TEXT NOT NULL,
     "id" TEXT NOT NULL,
@@ -59,6 +70,10 @@ CREATE TABLE "bookings" (
     "status" TEXT NOT NULL DEFAULT 'pending',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
+    "host_id" TEXT,
+    "location" TEXT,
+    "image" TEXT,
+    "bookingId" TEXT,
 
     CONSTRAINT "bookings_pkey" PRIMARY KEY ("id")
 );
@@ -77,6 +92,7 @@ CREATE TABLE "payments" (
     "refund_reason" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
+    "reference" TEXT NOT NULL,
 
     CONSTRAINT "payments_pkey" PRIMARY KEY ("id")
 );
@@ -108,7 +124,6 @@ CREATE TABLE "wishlists" (
 -- CreateTable
 CREATE TABLE "conversations" (
     "id" TEXT NOT NULL,
-    "property_id" TEXT NOT NULL,
     "user_id" TEXT NOT NULL,
     "agent_id" TEXT NOT NULL,
     "last_message_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -137,6 +152,7 @@ CREATE TABLE "messages" (
     "status" TEXT NOT NULL DEFAULT 'sent',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
+    "attachments" TEXT[],
 
     CONSTRAINT "messages_pkey" PRIMARY KEY ("id")
 );
@@ -167,10 +183,19 @@ CREATE INDEX "properties_price_per_night_idx" ON "properties"("price_per_night")
 CREATE UNIQUE INDEX "payments_booking_id_key" ON "payments"("booking_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "payments_reference_key" ON "payments"("reference");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "reviews_booking_id_key" ON "reviews"("booking_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "wishlists_user_id_property_id_key" ON "wishlists"("user_id", "property_id");
+
+-- CreateIndex
+CREATE INDEX "conversations_last_message_at_idx" ON "conversations"("last_message_at");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "conversations_user_id_agent_id_key" ON "conversations"("user_id", "agent_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Availability_property_id_date_key" ON "Availability"("property_id", "date");
@@ -180,6 +205,9 @@ CREATE UNIQUE INDEX "notification_preferences_user_id_key" ON "notification_pref
 
 -- AddForeignKey
 ALTER TABLE "properties" ADD CONSTRAINT "properties_host_id_fkey" FOREIGN KEY ("host_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Profile" ADD CONSTRAINT "Profile_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "bookings" ADD CONSTRAINT "bookings_property_id_fkey" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -207,9 +235,6 @@ ALTER TABLE "wishlists" ADD CONSTRAINT "wishlists_user_id_fkey" FOREIGN KEY ("us
 
 -- AddForeignKey
 ALTER TABLE "conversations" ADD CONSTRAINT "conversations_agent_id_fkey" FOREIGN KEY ("agent_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "conversations" ADD CONSTRAINT "conversations_property_id_fkey" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "conversations" ADD CONSTRAINT "conversations_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
