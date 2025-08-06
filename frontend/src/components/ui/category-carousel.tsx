@@ -12,37 +12,37 @@ const categories = [
     name: "Apartments",
     description: "Modern living spaces in urban areas",
     image: "/images/categories/apartment.jpg",
-    href: "/properties?type=apartment",
+    href: "/homw/properties?type=apartment",
   },
   {
     name: "Houses",
     description: "Spacious family homes with yards",
     image: "/images/categories/house.jpg",
-    href: "/properties?type=house",
+    href: "/home/properties?type=house",
   },
   {
     name: "Villas",
     description: "Luxury properties with premium amenities",
     image: "/images/categories/villa.jpg",
-    href: "/properties?type=villa",
+    href: "/home/properties?type=villa",
   },
   {
     name: "Land",
     description: "Prime real estate for development",
     image: "/images/categories/land.jpg",
-    href: "/properties?type=land",
+    href: "/home/properties?type=land",
   },
   {
     name: "Beachfront",
     description: "Properties with ocean views",
     image: "/images/categories/beachfront.jpg",
-    href: "/properties?type=beachfront",
+    href: "/home/properties?type=beachfront",
   },
   {
     name: "Mountain",
     description: "Scenic properties in elevated areas",
     image: "/images/categories/mountain.jpg",
-    href: "/properties?type=mountain",
+    href: "/home/properties?type=mountain",
   },
 ]
 
