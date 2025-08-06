@@ -16,11 +16,11 @@ interface PropertySearchFiltersProps {
   showMap?: boolean;
 }
 
-const PropertySearchFilters = ({ 
-  onSearch, 
-  className = "", 
-  onViewChange, 
-  showMap = false 
+const PropertySearchFilters = ({
+  onSearch,
+  className = "",
+  onViewChange,
+  showMap = false
 }: PropertySearchFiltersProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState("");
@@ -61,7 +61,7 @@ const PropertySearchFilters = ({
   const handleApplyPriceFilter = (newPriceRange: [number, number]) => {
     setPriceRange(newPriceRange);
     setShowPriceFilter(false);
-    
+
     // Optionally trigger search automatically
     onSearch({
       searchQuery,
@@ -77,23 +77,23 @@ const PropertySearchFilters = ({
 
   // Calculate active filter labels for tooltip
   const activeFilterLabels = [];
-  
+
   if (bedrooms !== "any") {
     activeFilterLabels.push(`${bedrooms} Bedroom${bedrooms !== "1" ? "s" : ""}`);
   }
-  
+
   if (bathrooms !== "any") {
     activeFilterLabels.push(`${bathrooms} Bathroom${bathrooms !== "1" ? "s" : ""}`);
   }
-  
+
   if (acceptsInstallments) {
     activeFilterLabels.push("Accepts Installments");
   }
-  
+
   if (allowsRoomSharing) {
     activeFilterLabels.push("Allows Room Sharing");
   }
-  
+
   if (priceRange[0] > 0 || priceRange[1] < 1000000) {
     activeFilterLabels.push(`Price: ₦${priceRange[0].toLocaleString()} - ₦${priceRange[1].toLocaleString()}`);
   }
@@ -104,12 +104,12 @@ const PropertySearchFilters = ({
         <h2 className="text-xl font-semibold">Find Your Perfect Property</h2>
         <div className="flex items-center space-x-3 relative">
           {onViewChange && (
-            <PropertyMapToggle 
-              showMap={showMap} 
-              onToggleView={() => onViewChange(!showMap)} 
+            <PropertyMapToggle
+              showMap={showMap}
+              onToggleView={() => onViewChange(!showMap)}
             />
           )}
-          <PropertyFilters 
+          <PropertyFilters
             showFilters={showFilters}
             onToggleFilters={() => setShowFilters(!showFilters)}
             onTogglePriceFilter={setShowPriceFilter}
@@ -117,14 +117,14 @@ const PropertySearchFilters = ({
             activeFilterCount={activeFilterLabels.length}
             activeFilterLabels={activeFilterLabels}
           />
-          <PriceFilterPanel 
+          <PriceFilterPanel
             show={showPriceFilter}
             initialPriceRange={priceRange}
             onApplyPriceFilter={handleApplyPriceFilter}
           />
         </div>
       </div>
-      
+
       <form onSubmit={handleSearch} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="col-span-1">
@@ -137,7 +137,7 @@ const PropertySearchFilters = ({
               className="mt-1"
             />
           </div>
-          
+
           <div className="col-span-1">
             <Label htmlFor="location">Where?</Label>
             <Input
@@ -148,17 +148,17 @@ const PropertySearchFilters = ({
               className="mt-1"
             />
           </div>
-          
+
           <div className="col-span-1 md:col-span-2 lg:col-span-1 flex items-end">
             <Button type="submit" className="w-full bg-propitious-primary hover:bg-propitious-primary/90">
               Search Properties
             </Button>
           </div>
         </div>
-        
+
         {/* Advanced Filters Panel */}
-        <PropertyFilterPanel 
-          showFilters={showFilters} 
+        <PropertyFilterPanel
+          showFilters={showFilters}
           onApplyFilters={(filters) => onSearch({ ...filters, searchQuery, location })}
           onResetFilters={handleReset}
         />

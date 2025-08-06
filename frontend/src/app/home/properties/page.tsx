@@ -1,5 +1,4 @@
 'use client';
-
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -66,7 +65,7 @@ function PropertiesPageContent() {
   const handleFilterChange = (key: string, value: any) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
-    
+
     // Update URL with new filters
     const params = new URLSearchParams();
     Object.entries(newFilters).forEach(([key, value]) => {
@@ -78,9 +77,9 @@ function PropertiesPageContent() {
         }
       }
     });
-    router.push(`/properties?${params.toString()}`);
+    router.push(`/home/properties?${params.toString()}`);
   };
- 
+
   return (
     <div className="container py-8">
       <div className="flex flex-col gap-8">
@@ -225,19 +224,19 @@ function PropertiesPageContent() {
             <p className="text-muted-foreground">No properties found.</p>
           </div>
         ) : (
-          <div className={`grid gap-6 ${
-            view === 'grid' 
-              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-              : 'grid-cols-1'
-          }`}>
+          <div className={`grid gap-6 ${view === 'grid'
+            ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+            : 'grid-cols-1'
+            }`}>
             {properties.map((property) => (
               <PropertyCard
                 key={property.id}
                 property={property}
                 view='grid'
                 onClick={() => {
-                  router.push(`/properties/${property.id}`)}
-                  }
+                  router.push(`/home/properties/${property.id}`)
+                }
+                }
               />
             ))}
           </div>

@@ -95,7 +95,7 @@ export default function HostPropertiesPage() {
             </p>
           </div>
           <button
-            onClick={() => router.push('/host/properties/new')}
+            onClick={() => router.push('/home/host/properties/new')}
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Add New Property
@@ -118,7 +118,7 @@ export default function HostPropertiesPage() {
               Start by adding your first property
             </p>
             <button
-              onClick={() => router.push('/host/properties/new')}
+              onClick={() => router.push('/home/host/properties/new')}
               className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               Add Property
@@ -185,7 +185,7 @@ export default function HostPropertiesPage() {
                     </button>
                     <button
                       onClick={() =>
-                        router.push(`/host/properties/${property.id}/edit`)
+                        router.push(`/home/host/properties/${property.id}/edit`)
                       }
                       className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
@@ -193,7 +193,7 @@ export default function HostPropertiesPage() {
                     </button>
                     <button
                       onClick={() =>
-                        router.push(`/properties/${property.id}`)
+                        router.push(`/home/properties/${property.id}`)
                       }
                       className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >

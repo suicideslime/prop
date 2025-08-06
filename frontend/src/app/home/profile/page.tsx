@@ -195,7 +195,7 @@ export default function ProfilePage() {
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Host Dashboard</h3>
             <p className="text-sm text-gray-600 mb-4">Manage your listings and bookings.</p>
             <a
-              href="/host/dashboard"
+              href="/home/host/dashboard"
               className="inline-block bg-indigo-100 text-indigo-700 px-4 py-2 rounded-md hover:bg-indigo-200 transition"
             >
               Go to Host Dashboard

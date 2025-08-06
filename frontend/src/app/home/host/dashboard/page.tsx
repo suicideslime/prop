@@ -249,7 +249,7 @@ export default function HostDashboardPage() {
                       )}
                     <button
                       onClick={() =>
-                        router.push(`/properties/${booking.property.id}`)
+                        router.push(`/home/properties/${booking.property.id}`)
                       }
                       className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >

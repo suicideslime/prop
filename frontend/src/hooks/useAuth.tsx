@@ -32,21 +32,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const checkAuth = async () => {
     try {
       const token = localStorage.getItem('token');
-      if (token) {
-        authService.setAuthToken(token);
-        const user = await authService.getCurrentUser();
-        if (user) {
-          setUser(user);
-          setIsLoggedIn(true);
-        } else {
-          // Invalid token, clear it
-          localStorage.removeItem('token');
-          authService.setAuthToken(null);
-          setIsLoggedIn(false);
-        }
+      if (!token) {
+        return;
+      }
+      authService.setAuthToken(token);
+      const user = await authService.getCurrentUser();
+      if (user) {
+        setUser(user);
+        setIsLoggedIn(true);
       } else {
+        authService.setAuthToken(null);
         setIsLoggedIn(false);
       }
+
     } catch (error) {
       console.error('Auth check error:', error);
       localStorage.removeItem('token');
@@ -59,38 +57,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      console.log('Login attempt started');
-      setError(null);
-      setLoading(true);
       const response = await authService.login(email, password);
-      console.log('Login successful:', response);
       setUser(response.user);
       setIsLoggedIn(true);
-      console.log('User set, attempting navigation to /');
-      router.push('/');
-      console.log('Navigation called');
     } catch (error: any) {
       console.error('Login error:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Login failed. Please try again.';
-      setError(errorMessage);
       throw new Error(errorMessage);
-    } finally {
-      setLoading(false);
     }
   };
 
   const signup = async (name: string, email: string, password: string, role: string) => {
     try {
-      setError(null);
-      setLoading(true);
       const response = await authService.signup({ name, email, password, role });
       setUser(response.user);
       setIsLoggedIn(true);
-      router.push('/');
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Registration failed. Please try again.';
-      setError(errorMessage);
-      // throw new Error(errorMessage);
+      throw new Error(errorMessage);
     }
   };
 

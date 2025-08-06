@@ -2,11 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../../../../hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api'; // Ensure this 'api' instance is configured correctly for your backend base URL
-import axios from 'axios';
-import { handleFileUploads } from '@/lib/actions';
-import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 
 interface FormState {
   title: string;
@@ -18,7 +15,7 @@ interface FormState {
   bathrooms: string;
   area: string;
   amenities: string[];
-  host_id:string;
+  host_id: string;
 }
 
 const AMENITIES = [
@@ -43,7 +40,7 @@ export default function NewPropertyPage() {
     bathrooms: '',
     area: '',
     amenities: [],
-    host_id:''
+    host_id: ''
   });
 
   const convertToBase64 = (file: File): Promise<string> => {
@@ -74,7 +71,7 @@ export default function NewPropertyPage() {
 
     alert('Creating property...'); // User feedback
     try {
-      
+
       const imageData = new FormData();
 
       for (const image of images) {
@@ -87,11 +84,11 @@ export default function NewPropertyPage() {
       }).then(res => res.json());
 
 
-      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, {...formData, images: handle});
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, { ...formData, images: handle });
 
       if (response.data.success) {
         alert('Property created successfully!'); // User feedback
-        router.push('/host/properties'); // Redirect on success
+        router.push('/home/host/properties'); // Redirect on success
       } else {
         // Handle cases where backend sends success: false but with a message
         setError(response.data.message || 'Property creation failed.');
@@ -99,7 +96,7 @@ export default function NewPropertyPage() {
     } catch (err: any) {
       console.error('Property creation error:', err);
       // More specific error messages from backend
-      setError(err.response?.data?.message || 'Failed to create property. Please try again.'); 
+      setError(err.response?.data?.message || 'Failed to create property. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -129,7 +126,7 @@ export default function NewPropertyPage() {
 
 
   const handleImageUpload = () => {
-    
+
   }
 
   // Pre-rendering check for user (typical for protected routes)

@@ -67,7 +67,7 @@ console.log(bookings)
               </p>
             </div>
             <button
-              onClick={() => router.push('/properties')}
+              onClick={() => router.push('/home/properties')}
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               Browse Properties
@@ -171,7 +171,7 @@ console.log(bookings)
                   <button
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition"
                     onClick={()=>{
-                      router.push(`/bookings/${booking.id}`)
+                      router.push(`/home/bookings/${booking.id}`)
                     }}
                   >
                     View Details

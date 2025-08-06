@@ -54,7 +54,7 @@ export function PropertyCard({ property, view, onClick, showLoading = false }: P
     if (showLoading) return;
 
     onClick?.();
-    router.push(`/properties/${property.id}`);
+    router.push(`/home/properties/${property.id}`);
   };
 
   const PriceTag = (
@@ -69,9 +69,8 @@ export function PropertyCard({ property, view, onClick, showLoading = false }: P
     return (
       <div className="relative">
         <Card
-          className={`flex overflow-hidden transition-all duration-300 cursor-pointer h-48 ${
-            showLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
-          }`}
+          className={`flex overflow-hidden transition-all duration-300 cursor-pointer h-48 ${showLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
+            }`}
           onClick={handleClick}
         >
           <div className="relative w-64 h-48 flex items-center justify-center bg-muted">
@@ -140,9 +139,8 @@ export function PropertyCard({ property, view, onClick, showLoading = false }: P
   return (
     <div className="relative">
       <Card
-        className={`overflow-hidden transition-all duration-300 cursor-pointer h-full ${
-          showLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
-        }`}
+        className={`overflow-hidden transition-all duration-300 cursor-pointer h-full ${showLoading ? 'opacity-75 pointer-events-none' : 'hover:shadow-lg hover:scale-[1.02]'
+          }`}
         onClick={handleClick}
       >
         <div className="relative aspect-video rounded-lg overflow-hidden flex items-center justify-center bg-muted">

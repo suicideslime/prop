@@ -60,7 +60,7 @@ export default function BookingForm({ property }: BookingFormProps) {
         guests: Number(bookingData.guests),
       });
 
-      router.push('/bookings');
+      router.push('/home/bookings');
     } catch (err) {
       setError('Failed to create booking. Please try again.');
     } finally {

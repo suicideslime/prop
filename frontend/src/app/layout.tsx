@@ -1,14 +1,9 @@
-// app/layout.tsx
-'use client';
-
-import { useState, useEffect } from 'react';
-import { Inter } from 'next/font/google';
 import './globals.css';
-
+import 'react-loading-skeleton/dist/skeleton.css'
+import { Inter } from 'next/font/google';
+import { ToastContainer as A } from 'react-toastify';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { Navigation } from "../components/ui/navigation";
 import { ToastProvider } from '@/components/ui/toast';
-import { Socket } from 'socket.io-client';
 import SocketContext from '@/contexts/SocketContext';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -16,41 +11,25 @@ const inter = Inter({ subsets: ['latin'] });
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body cz-shortcut-listen="true">
         <AuthProvider>
           <ToastProvider>
             <SocketContext>
-              <LayoutWithNavigation>
+              <main className='relative'>
                 {children}
-              </LayoutWithNavigation>
+              </main>
             </SocketContext>
           </ToastProvider>
+          <A className={"z-[99999999999]"} position='bottom-right' />
         </AuthProvider>
       </body>
     </html>
   );
 }
 
-function LayoutWithNavigation({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true); // prevent hydration mismatch
-  }, []);
 
-  if (!isMounted) return null;
-
-  return (
-    <>
-      {user && <Navigation />}
-      {children}
-      <Footer />
-    </>
-  );
-}
-
-function Footer() {
+export function Footer() {
   const sections = [
     { title: 'About', links: ['About Us', 'Careers', 'Press'] },
     { title: 'Support', links: ['Help Center', 'Safety', 'Contact Us'] },

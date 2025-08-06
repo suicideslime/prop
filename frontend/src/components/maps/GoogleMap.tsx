@@ -21,8 +21,8 @@ interface GoogleMapProps {
   onAreaDraw?: (area: google.maps.LatLngBounds | null) => void;
 }
 
-const GoogleMap = ({ 
-  center, 
+const GoogleMap = ({
+  center,
   zoom = 12,
   markers = [],
   className = "w-full h-[400px]",
@@ -37,7 +37,7 @@ const GoogleMap = ({
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
   const [scriptError, setScriptError] = useState(false);
   const [showDrawingTools, setShowDrawingTools] = useState(false);
-  const markerRefs = useRef<(google.maps.Marker & {data?: any})[]>([]);
+  const markerRefs = useRef<(google.maps.Marker & { data?: any })[]>([]);
 
   // Initialize map when the script is loaded and the ref is available
   useEffect(() => {
@@ -146,16 +146,16 @@ const GoogleMap = ({
 
   return (
     <>
-      <GoogleMapsScript 
+      <GoogleMapsScript
         apiKey={apiKey}
         onLoad={() => setIsScriptLoaded(true)}
         onError={() => setScriptError(true)}
         libraries={['places', 'drawing', 'geometry']}
       />
-      
+
       <div className="relative">
         <div ref={mapRef} className={className} />
-        
+
         {!isScriptLoaded && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/80">
             <div className="flex flex-col items-center">
@@ -168,17 +168,17 @@ const GoogleMap = ({
         {enableDrawingTools && isScriptLoaded && mapInstanceRef.current && (
           <div className="absolute top-2 right-2 z-10">
             {showDrawingTools ? (
-              <MapDrawingTools 
-                map={mapInstanceRef.current} 
+              <MapDrawingTools
+                map={mapInstanceRef.current}
                 onAreaChange={handleAreaChange}
               />
             ) : (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button 
-                      size="icon" 
-                      variant="outline" 
+                    <Button
+                      size="icon"
+                      variant="outline"
                       className="h-8 w-8 bg-white"
                       onClick={() => setShowDrawingTools(true)}
                     >
