@@ -1,7 +1,7 @@
 import './globals.css';
 import 'react-loading-skeleton/dist/skeleton.css'
 import { Inter } from 'next/font/google';
-import { ToastContainer as A } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { ToastProvider } from '@/components/ui/toast';
 import SocketContext from '@/contexts/SocketContext';
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </main>
             </SocketContext>
           </ToastProvider>
-          <A className={"z-[99999999999]"} position='bottom-right' />
+          <ToastContainer className={"z-[99999999999]"} position='bottom-right' />
         </AuthProvider>
       </body>
     </html>
