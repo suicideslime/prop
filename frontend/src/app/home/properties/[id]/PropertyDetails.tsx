@@ -1,5 +1,7 @@
 'use client';
-
+import 'react-date-range/dist/styles.css'; // main style file
+import 'react-date-range/dist/theme/default.css'; // theme css file
+import { DateRangePicker } from 'react-date-range';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -14,6 +16,7 @@ import PropertyInfoCard from './propertyInfo';
 
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
+import { toast } from 'react-toastify';
 
 interface Property {
   id: string;
@@ -108,7 +111,8 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const handleBooking = async () => {
     const token = localStorage.getItem('token')
     if (!checkIn || !checkOut || !user || !property || !token) {
-      return alert('Missing booking info or user not authenticated');
+      toast.error('Missing booking info or user not authenticated')
+      return;
     }
 
     setLoadingBooking(true);
@@ -142,9 +146,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         }
         handlePayment(payload)
       }
-
-
-
+      toast.success("Booking created successfully")
       router.push('/home/bookings');
 
     }
@@ -165,8 +167,8 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     );
 
   return (
-    <div className="container py-8">
-      <div className="grid gap-8 lg:grid-cols-3">
+    <div className="container relative py-8">
+      <div className="grid gap-4 lg:grid-cols-3">
         {/* Left content */}
         <div className="lg:col-span-2 space-y-8">
           <div>
@@ -194,25 +196,29 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
               ))}
             </div>
           </div>
-
+          <div className="p-6 !flex-1 border-y">
+            <h3 className="text-xl font-semibold mb-4">Property Owner</h3>
+            {property.host ? (
+              <div className="space-y-2">
+                <p>Name: {property.host.full_name}</p>
+                <p>Email: {property.host.email}</p>
+              </div>
+            ) : (
+              <p>Owner info not available</p>
+            )}
+          </div>
           <PropertyInfoCard property={property} />
+          
+
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6 bg-gray-50 rounded-xl p-4 lg:sticky lg:top-8">
-          <Card className="p-6 shadow border">
-            <p className="text-3xl font-bold">{formatPrice(property.price_per_night)}</p>
-            <Button className="w-full mt-4" onClick={() => router.push('/home/messages')}>
-              {!isOwner ? 'Contact Owner' : 'Check Bookings'}
-            </Button>
-          </Card>
-
+        <div className="space-y-6 rounded-2xl p-4 lg:sticky lg:top-8">
           {!isOwner && (
-            <Card className="p-6 shadow border">
-              <h3 className="text-xl font-semibold mb-4">Book this property</h3>
-              <div className="space-y-4">
-                <div>
-                  <label>Check-in</label>
+            <Card className="p-6 !rounded-2xl sticky top-[80px] shadow border">
+              <h3 className="text-xl font-semibold">Book this property</h3>
+              <div className="space-y-2">
+                <div className='flex gap-2 my-5'>
                   <ReactDatePicker
                     selected={checkIn}
                     onChange={setCheckIn}
@@ -223,39 +229,25 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
                     placeholderText="Select check-in"
                     className="w-full border px-3 py-2 rounded"
                   />
-                </div>
-                <div>
-                  <label>Check-out</label>
                   <ReactDatePicker
                     selected={checkOut}
                     onChange={setCheckOut}
                     selectsEnd
                     startDate={checkIn}
                     endDate={checkOut}
-                    minDate={checkIn || new Date()}
+                    minDate={new Date()}
                     placeholderText="Select check-out"
                     className="w-full border px-3 py-2 rounded"
                   />
                 </div>
-                <Button className="w-full mt-2" onClick={handleBooking} disabled={loadingBooking}>
+                <Button className="w-full rounded-full mt-2" onClick={handleBooking} disabled={loadingBooking}>
                   {loadingBooking ? <Loading /> : 'Book Now'}
                 </Button>
               </div>
             </Card>
           )}
 
-          <Card className="p-6 shadow border">
-            <h3 className="text-xl font-semibold mb-4">Property Owner</h3>
-            {property.host ? (
-              <div className="space-y-2">
-                <p>Name: {property.host.full_name}</p>
-                <p>Email: {property.host.email}</p>
-                <p>Phone: {property.host.phone_number}</p>
-              </div>
-            ) : (
-              <p>Owner info not available</p>
-            )}
-          </Card>
+
         </div>
       </div>
     </div>
