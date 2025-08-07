@@ -1,152 +1,268 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import ChangePasswordForm from '@/components/ui/ChangePasswordForm';
 import { useRouter } from 'next/navigation';
+import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
 import { api } from '@/services/api';
+import { convertToBase64 } from '@/utils/convertToBase64';
 
-const Page = () => {
-  const { user } = useAuth();
+export default function ProfilePage() {
+  const { user, updateProfile, loading, error } = useAuth();
   const router = useRouter();
-
-  const [formData, setFormData] = useState({
-    full_name: '',
-    email: '',
-  });
+  const [formError, setFormError] = useState('');
+  const [picture, setPicture] = useState<File | null>(null);
+  const [loadingSubmit, setLoadingSubmit] = useState(false);
 
   const [bankForm, setBankForm] = useState({
     account_name: '',
     account_number: '',
-    bank_name: '',
+    bank_name: ''
   });
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-
-    const fetchProfile = async () => {
-      try {
-        const res = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfile`, {
-          params: {
-            user_id: user.id,
-            email: user.email,
-          },
-        });
-
-        const profile = res.data;
-        setFormData({
-          full_name: profile.full_name || '',
-          email: profile.email || '',
-        });
-
-        setBankForm({
-          account_name: profile.bank?.account_name || '',
-          account_number: profile.bank?.account_number || '',
-          bank_name: profile.bank?.bank_name || '',
-        });
-
-      } catch (err) {
-        console.error('Error fetching profile:', err);
-      }
-    };
-
-    fetchProfile();
-  }, [user]);
 
   const handleBankFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setBankForm(prev => ({ ...prev, [name]: value }));
+    setBankForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleBankFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.post('/profile/upload-bank-details', {
+        user_id: user.id,
+        ...bankForm,
+      });
+      alert('Bank details saved');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to save bank details');
+    }
+  };
+
+  const {
+    imageUrl: profilePicture,
+    uploading,
+    uploadError,
+    handleImageUpload,
+    resetImage,
+  } = useProfileImageUpload();
+
+  const [formData, setFormData] = useState({
+    name: user?.full_name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    bio: user?.bio || '',
+  });
+
+  const handleLogin = () => {
+    router.push('/login');
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setPicture(file);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!picture) return;
+
+    setFormError('');
+    setLoadingSubmit(true);
 
     try {
-      setIsLoading(true);
+      const imageData = new FormData();
+      imageData.append('image', await convertToBase64(picture as any));
 
-      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/bank/create`, {
-        user_id: user.id,
-        ...bankForm,
+      const res = await fetch('/api/images/single-upload', {
+        method: 'POST',
+        body: imageData,
       });
 
-      console.log('Bank info saved:', response.data);
-      alert('Bank info saved successfully');
+      const result = await res.json();
+      localStorage.setItem("profile-picture",JSON.stringify(result))
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/create`, {
+        full_name: user.name,
+        email: user.email,
+        image: result,
+        user_id: user.id,
+      });
 
-    } catch (err) {
-      console.error('Error saving bank info:', err);
-      alert('Error saving bank info');
+      if (response.data.success) {
+        alert('Profile picture updated successfully');
+        router.push('/');
+      }
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Upload failed');
+      }
+    } catch (e: any) {
+      setFormError(e.message || 'Something went wrong');
     } finally {
-      setIsLoading(false);
+      setLoadingSubmit(false);
     }
   };
 
-  return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-6 text-white">User Profile</h1>
-
-      <div className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Full Name</label>
-          <div className="mt-1 text-sm text-gray-900">{formData.full_name || 'Not provided'}</div>
-        </div>
-
-        <div className="mt-4">
-          <label className="block text-sm font-medium text-gray-700">Email Address</label>
-          <div className="mt-1 text-sm text-gray-900">{formData.email || 'Not provided'}</div>
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+        <div className="bg-white p-6 rounded-xl shadow-md text-center">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+            Please log in to view your profile
+          </h2>
+          <button
+            className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+            onClick={handleLogin}
+          >
+            Log In
+          </button>
         </div>
       </div>
+    );
+  }
 
-      <form onSubmit={handleSubmit} className="bg-white shadow-md rounded px-8 pt-6 pb-8">
-        <h2 className="text-xl font-semibold mb-4">Bank Information</h2>
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700">Account Name</label>
-          <input
-            type="text"
-            name="account_name"
-            value={bankForm.account_name}
-            onChange={handleBankFormChange}
-            placeholder="John Doe"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+  return (
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-4xl mx-auto space-y-10">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Your Profile</h1>
+          <p className="text-sm text-gray-500">View and manage your account details</p>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700">Account Number</label>
-          <input
-            type="text"
-            name="account_number"
-            value={bankForm.account_number}
-            onChange={handleBankFormChange}
-            placeholder="0123456789"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+        {/* Basic Info */}
+        <div className="bg-white shadow rounded-lg p-6 space-y-6">
+          {formError && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
+              {formError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Full Name</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.name || 'Not provided'}</div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Email Address</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.email || 'Not provided'}</div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+            <div className="mt-1 text-sm text-gray-900">{formData.phone || 'Not provided'}</div>
+          </div>
         </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700">Bank Name</label>
-          <input
-            type="text"
-            name="bank_name"
-            value={bankForm.bank_name}
-            onChange={handleBankFormChange}
-            placeholder="e.g., GTBank (058)"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+        {/* Profile Picture Upload */}
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Profile Picture</h3>
+
+          {profilePicture && (
+            <img
+              src={profilePicture}
+              alt="Profile"
+              className="h-32 w-32 object-cover rounded-full mb-4 border"
+            />
+          )}
+
+          <div className="flex justify-between items-center">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="mb-2"
+            />
+            <button
+              type="button"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+              onClick={handleSubmit}
+              disabled={loadingSubmit}
+            >
+              {loadingSubmit ? 'Uploading...' : 'Upload'}
+            </button>
+          </div>
+
+          {uploading && <p className="text-sm text-gray-500">Uploading...</p>}
+          {uploadError && <p className="text-sm text-red-500">Error: {uploadError}</p>}
         </div>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded"
-        >
-          {isLoading ? 'Saving...' : 'Save Bank Info'}
-        </button>
-      </form>
+        {/* Host Dashboard Shortcut */}
+        {user?.role === 'host' && (
+          <div className="bg-white shadow rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Host Dashboard</h3>
+            <p className="text-sm text-gray-600 mb-4">Manage your listings and bookings.</p>
+            <a
+              href="/home/host/dashboard"
+              className="inline-block bg-indigo-100 text-indigo-700 px-4 py-2 rounded-md hover:bg-indigo-200 transition"
+            >
+              Go to Host Dashboard
+            </a>
+          </div>
+        )}
+
+        {/* Password Change */}
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
+          <ChangePasswordForm />
+        </div>
+
+        {/* Bank Details Form */}
+        <div className="bg-white shadow rounded-lg p-6 space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Bank Details</h3>
+          <p className="text-sm text-gray-600 mb-4">Provide your bank details for payouts.</p>
+
+          <form onSubmit={handleBankFormSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Account Name</label>
+              <input
+                type="text"
+                name="account_name"
+                value={bankForm.account_name}
+                onChange={handleBankFormChange}
+                placeholder="John Doe"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+              <input
+                type="text"
+                name="account_number"
+                value={bankForm.account_number}
+                onChange={handleBankFormChange}
+                placeholder="0123456789"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Bank Name / Code</label>
+              <input
+                type="text"
+                name="bank_name"
+                value={bankForm.bank_name}
+                onChange={handleBankFormChange}
+                placeholder="e.g., GTBank (058)"
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div className="pt-2">
+              <button
+                onClick={handleBankFormSubmit}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+              >
+                Save Bank Details
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default Page;
+}
