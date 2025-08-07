@@ -5,9 +5,6 @@ import {
     bookingDeleteSchema
 } from "../../schemas/booking.schema";
 import { BookingService } from "./booking.service";
-import { randomBytes } from 'crypto';
-
-
 
 export class BookingController {
     constructor(private readonly bookingService: BookingService) {}
@@ -17,10 +14,10 @@ export class BookingController {
             ...req.body,
         });
         const _data = await this.bookingService.create(booking);
-        console.log(_data)
+        console.log(_data)  
         return res
             .status(201)
-            .json({ success: true, message: "Booking Created successfully" });
+            .json({ success: true, message: "Booking Created successfully" , data:_data});
     });
 
     public getBooking = catchAsync(async (req, res, next) => {

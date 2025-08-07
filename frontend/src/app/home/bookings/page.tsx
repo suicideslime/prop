@@ -14,7 +14,6 @@ export default function BookingsPage() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-
   const { user } = useAuth();
   const router = useRouter();
 
@@ -38,8 +37,8 @@ export default function BookingsPage() {
         setLoading(false);
       });
   }, [user]);
-console.log(bookings)
-  const handleDelete = async (id:string) => {
+  console.log(bookings)
+  const handleDelete = async (id: string) => {
     try {
       console.log(id)
       const response = await api.delete(`/bookings/${id}`);
@@ -98,6 +97,7 @@ console.log(bookings)
         <h1 className="text-2xl font-bold mb-6 text-center">My Bookings</h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
           {bookings.map((booking) => (
+
             <div
               key={booking.id}
               onClick={() => setSelectedBooking(booking)}
@@ -108,12 +108,12 @@ console.log(bookings)
               `}
             >
               <div className="relative h-64 w-full">
-              <Image
-                   src={booking.image} // or a remote URL
-                   alt="Sample image"
-                   fill
-                   className=' absolute  object-center inset-0 w-full h-full   rounded-lg center'
-                        />
+                <Image
+                  src={booking.image} // or a remote URL
+                  alt="Sample image"
+                  fill
+                  className=' absolute  object-center inset-0 w-full h-full   rounded-lg center'
+                />
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
@@ -122,13 +122,12 @@ console.log(bookings)
                       {booking.title}
                     </h3>
                     <span
-                      className={`px-2 py-1 text-xs font-medium rounded-full transition-colors duration-200 ${
-                        booking.status === 'confirmed'
-                          ? 'bg-green-100 text-green-800'
-                          : booking.status === 'cancelled'
+                      className={`px-2 py-1 text-xs font-medium rounded-full transition-colors duration-200 ${booking.status === 'confirmed'
+                        ? 'bg-green-100 text-green-800'
+                        : booking.status === 'cancelled'
                           ? 'bg-red-100 text-red-800'
                           : 'bg-yellow-100 text-yellow-800'
-                      }`}
+                        }`}
                     >
                       {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                     </span>
@@ -170,7 +169,7 @@ console.log(bookings)
                   </button>
                   <button
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition"
-                    onClick={()=>{
+                    onClick={() => {
                       router.push(`/home/bookings/${booking.id}`)
                     }}
                   >
@@ -182,6 +181,6 @@ console.log(bookings)
           ))}
         </div>
       </div>
-    </div>
+    </div >
   );
 }
