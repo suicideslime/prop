@@ -9,17 +9,16 @@ interface GoogleMapsScriptProps {
 
 const GOOGLE_MAPS_API_URL = 'https://maps.googleapis.com/maps/api/js';
 
-const GoogleMapsScript = ({ 
-  apiKey, 
-  onLoad, 
+const GoogleMapsScript = ({
+  apiKey,
+  onLoad,
   onError,
-  libraries = ['places', 'drawing', 'geometry'] 
+  libraries = ['places', 'drawing', 'geometry']
 }: GoogleMapsScriptProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    // Skip if already loaded or had an error
     if (isLoaded || hasError || window.google?.maps) {
       if (window.google?.maps && !isLoaded) {
         setIsLoaded(true);
@@ -39,9 +38,9 @@ const GoogleMapsScript = ({
       script.src = `${GOOGLE_MAPS_API_URL}?key=${apiKey}&libraries=${libraries.join(',')}&callback=initMap`;
       script.async = true;
       script.defer = true;
-      
+
       // Define the callback
-      window.initMap = () => {
+      (window as any).initMap = () => {
         setIsLoaded(true);
         onLoad?.();
       };
@@ -59,7 +58,7 @@ const GoogleMapsScript = ({
     return () => {
       // Cleanup only if we're unmounting before the script loads
       if (!isLoaded && !hasError) {
-        window.initMap = undefined;
+        (window as any).initMap = undefined;
         if (script && script.parentNode) {
           script.parentNode.removeChild(script);
         }
