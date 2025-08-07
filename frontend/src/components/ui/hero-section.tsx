@@ -37,7 +37,7 @@ export function HeroSection() {
           priority
           className="object-cover bg-cover object-center"
         />
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-black/20 from-40% to-transparent" />
       </div>
 
       {/* Content */}
@@ -46,7 +46,7 @@ export function HeroSection() {
           <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
             Find Your Dream Home
           </h1>
-          <p className="mt-6 text-lg leading-8 text-gray-300">
+          <p className="mt-6 text-lg leading-8 text-gray-200">
             Discover the perfect property that matches your lifestyle. From cozy apartments to luxurious villas, we have it all.
           </p>
 

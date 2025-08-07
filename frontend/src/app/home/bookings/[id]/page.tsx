@@ -19,7 +19,7 @@ export default function BookingDetailsPage() {
     const fetchBooking = async () => {
       try {
         const res = await axios.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/${id}`, {
-          headers: {    
+          headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
         });

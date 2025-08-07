@@ -25,7 +25,7 @@ interface Property {
   bedrooms: number;
   bathrooms: number;
   area: number;
-  images: string;
+  images: string[];
   amenities: string[];
   created_at: string;
   host?: {
@@ -54,6 +54,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [loadingBooking, setLoadingBooking] = useState(false);
+  const [bookingData, setbookingData] = useState<Record<any, any>>({})
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -78,10 +79,10 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const formatPrice = (price?: number) => {
     return typeof price === 'number'
       ? new Intl.NumberFormat('en-NG', {
-          style: 'currency',
-          currency: 'NGN',
-          maximumFractionDigits: 0,
-        }).format(price)
+        style: 'currency',
+        currency: 'NGN',
+        maximumFractionDigits: 0,
+      }).format(price)
       : 'N/A';
   };
   const calculateTotalPrice = (start: Date | null, end: Date | null, nightlyRate: number) => {
@@ -89,17 +90,32 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     return nights * nightlyRate;
   };
-  
+  const handlePayment = async (payloader) => {
+    const token = localStorage.getItem('token')
+    const payload = payloader
+
+    console.log(payload)
+    const paymentRes = await api.post(`/payment/initializeTransaction`,
+      payload,
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    const paymentLink = paymentRes.data.authorization_url
+    const url = new URL(paymentLink).toString()
+    router.replace(url)
+
+  }
+
   const handleBooking = async () => {
     const token = localStorage.getItem('token')
     if (!checkIn || !checkOut || !user || !property || !token) {
       return alert('Missing booking info or user not authenticated');
     }
-    
+
     setLoadingBooking(true);
 
     try {
-      const bookingRes = await api.post(
+
+      const bookingRes: any = await api.post(
         `/bookings/${property.id}`,
         {
           title: property.title,
@@ -109,18 +125,31 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           check_in: checkIn,
           check_out: checkOut,
           total_price: calculateTotalPrice(checkIn, checkOut, property.price_per_night),
-          image:property.images[0],
-          location:property.location
-          
+          image: property.images[0],
+          location: property.location
+
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
-        router.push('/home/bookings');
+      console.log(bookingRes)
+      if (bookingRes) {
+        const payload = {
+          email: user.email,
+          booking_id: bookingRes.data.id,
+          amount: bookingRes.data.total_price,
+          status: "pending",
+          payment_method: "paystack"
+        }
+        handlePayment(payload)
       }
-     catch (err) {
+
+
+
+      router.push('/home/bookings');
+
+    }
+    catch (err) {
       console.error('Booking error:', err);
-      alert('An error occurred while booking.');
     } finally {
       setLoadingBooking(false);
     }
@@ -149,13 +178,12 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
               />
             </div>
             <div className="grid grid-cols-4 gap-4 mt-4">
-              {property.images?.map((img, idx) => (
+              {(property.images)?.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-video overflow-hidden rounded ${
-                    selectedImage === idx ? 'ring-2 ring-primary' : ''
-                  }`}
+                  className={`relative aspect-video overflow-hidden rounded ${selectedImage === idx ? 'ring-2 ring-primary' : ''
+                    }`}
                 >
                   <img
                     src={img}
