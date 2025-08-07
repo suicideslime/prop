@@ -26,13 +26,13 @@ const PropertyInfoCard = ({ property }: { property: any }) => {
   return (
     <Card className="p-6 shadow-xl border border-gray-200 rounded-2xl bg-white">
       {/* Title */}
-      <h2 className="text-3xl font-bold text-gray-900 mb-2">
+      <h2 className="text-2xl font-bold text-gray-900 mb-2">
         {property.title}
       </h2>
 
       {/* Location */}
       {property.location && (
-        <div className="flex items-center text-gray-600 text-sm mb-4">
+        <div className="flex items-center text-gray-600 text-sm mb-3">
           <MapPin className="w-4 h-4 mr-1 text-muted-foreground" />
           <span>{property.location}</span>
         </div>
