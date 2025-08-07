@@ -40,8 +40,6 @@ interface PropertyDetailsProps {
   propertyId: string;
 }
 
-const ESCROW_API_BASE = 'http://localhost:3002/api/escrow'; // proxy to backend if set up
-
 const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const router = useRouter();
   const { user } = useAuth();
@@ -54,7 +52,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
   const [loadingBooking, setLoadingBooking] = useState(false);
-  const [bookingData, setbookingData] = useState<Record<any, any>>({})
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -79,34 +76,47 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const formatPrice = (price?: number) => {
     return typeof price === 'number'
       ? new Intl.NumberFormat('en-NG', {
-        style: 'currency',
-        currency: 'NGN',
-        maximumFractionDigits: 0,
-      }).format(price)
+          style: 'currency',
+          currency: 'NGN',
+          maximumFractionDigits: 0,
+        }).format(price)
       : 'N/A';
   };
+
   const calculateTotalPrice = (start: Date | null, end: Date | null, nightlyRate: number) => {
     if (!start || !end) return 0;
     const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     return nights * nightlyRate;
   };
-  const handlePayment = async (payloader) => {
-    const token = localStorage.getItem('token')
-    const payload = payloader
 
-    console.log(payload)
-    const paymentRes = await api.post(`/payment/initializeTransaction`,
-      payload,
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
-    const paymentLink = paymentRes.data.authorization_url
-    const url = new URL(paymentLink).toString()
-    router.replace(url)
+  const handlePayment = async (payload) => {
+    const token = localStorage.getItem('token');
 
-  }
+    try {
+      const paymentRes = await api.post(
+        `/payment/initializeTransaction`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+        console.log(paymentRes)
+      const paymentLink = paymentRes.data.data.authorization_url;
+      console.log(paymentLink)
+
+      // Redirect user to Paystack payment page
+      window.location.href = paymentLink  
+    } catch (err) {
+      console.error('Payment initiation failed:', err);
+      alert('Failed to initiate payment. Please try again.');
+    }
+  };
 
   const handleBooking = async () => {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     if (!checkIn || !checkOut || !user || !property || !token) {
       return alert('Missing booking info or user not authenticated');
     }
@@ -114,8 +124,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     setLoadingBooking(true);
 
     try {
-
-      const bookingRes: any = await api.post(
+      const bookingRes = await api.post(
         `/bookings/${property.id}`,
         {
           title: property.title,
@@ -126,30 +135,27 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           check_out: checkOut,
           total_price: calculateTotalPrice(checkIn, checkOut, property.price_per_night),
           image: property.images[0],
-          location: property.location
-
+          location: property.location,
         },
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
       );
-      console.log(bookingRes)
-      if (bookingRes) {
+
+      if (bookingRes?.data?.data?.id) {
         const payload = {
           email: user.email,
-          booking_id: bookingRes.data.id,
-          amount: bookingRes.data.total_price,
-          status: "pending",
-          payment_method: "paystack"
-        }
-        handlePayment(payload)
+          booking_id: bookingRes.data.data.id,
+          amount: 400,
+          status: 'pending',
+          payment_method: 'paystack',
+        };
+
+        await handlePayment(payload); // redirect happens here
       }
-
-
-
-      router.push('/home/bookings');
-
-    }
-    catch (err) {
+    } catch (err) {
       console.error('Booking error:', err);
+      alert('Booking failed. Please try again.');
     } finally {
       setLoadingBooking(false);
     }
@@ -178,12 +184,13 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
               />
             </div>
             <div className="grid grid-cols-4 gap-4 mt-4">
-              {(property.images)?.map((img, idx) => (
+              {property.images.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-video overflow-hidden rounded ${selectedImage === idx ? 'ring-2 ring-primary' : ''
-                    }`}
+                  className={`relative aspect-video overflow-hidden rounded ${
+                    selectedImage === idx ? 'ring-2 ring-primary' : ''
+                  }`}
                 >
                   <img
                     src={img}
@@ -237,7 +244,11 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
                     className="w-full border px-3 py-2 rounded"
                   />
                 </div>
-                <Button className="w-full mt-2" onClick={handleBooking} disabled={loadingBooking}>
+                <Button
+                  className="w-full mt-2"
+                  onClick={handleBooking}
+                  disabled={loadingBooking}
+                >
                   {loadingBooking ? <Loading /> : 'Book Now'}
                 </Button>
               </div>
