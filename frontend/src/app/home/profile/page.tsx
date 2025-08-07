@@ -83,6 +83,7 @@ export default function ProfilePage() {
       });
 
       const result = await res.json();
+      localStorage.setItem("profile-picture",JSON.stringify(result))
       const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/create`, {
         full_name: user.name,
         email: user.email,

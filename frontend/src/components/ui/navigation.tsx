@@ -22,7 +22,7 @@ import Image from 'next/image';
 
 export const Navigation = () => {
   const { user, logout, isLoggedIn, loading } = useAuth() as any;
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [picture, setPicture] = useState<string | null>(null);
@@ -33,17 +33,13 @@ export const Navigation = () => {
 
   const handleFetchProfileImage = async () => {
     try {
-      const response = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic`, {
-        params: {
-          user_id: user?.id,
-          email: user?.email,
-        }
-      });
-      console.log("Raw response from /getProfilePic:", response.data);
-      if (response) {
-        setPicture(response?.data?.data?.image); // Ensure backend returns the URL as { url: '...' }
-
+      const response = localStorage.getItem("profile-picture")
+      if(!response){
+        console.log("Raw response from /getProfilePic:");
       }
+      const imageUrl = response.replace(/"/g, '')
+        setPicture(imageUrl);
+      
     } catch (error) {
       console.error("Failed to fetch profile picture:", error);
     }
@@ -71,8 +67,6 @@ export const Navigation = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
-  console.log(picture)
-
   const navItems = [
     { name: 'Home', path: '/', icon: <Home className="h-4 w-4" /> },
     { name: 'Properties', path: '/home/properties', icon: <Search className="h-4 w-4" /> },
@@ -113,13 +107,15 @@ export const Navigation = () => {
                     className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 focus:outline-none"
                   >
                     {picture ? (
+                      <div className="w-8 h-8 relative rounded-full overflow-hidden border">
                       <Image
                         src={picture || '/default-avatar.png'}
                         alt="Profile"
-                        width={32}
-                        height={32}
-                        className="rounded-full object-cover border"
+                        fill
+                        className="object-cover"
                       />
+                    </div>
+                    
                     ) : (
                       <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
                         <span className="text-indigo-600 font-medium text-sm">
