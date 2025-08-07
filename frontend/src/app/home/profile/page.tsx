@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
 import { api } from '@/services/api';
 import { convertToBase64 } from '@/utils/convertToBase64';
+import { toast } from 'react-toastify';
 
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
@@ -33,10 +34,10 @@ export default function ProfilePage() {
         user_id: user.id,
         ...bankForm,
       });
-      alert('Bank details saved');
+      toast.success('Bank details saved');
     } catch (err) {
       console.error(err);
-      alert('Failed to save bank details');
+      toast.success('Failed to save bank details');
     }
   };
 
@@ -92,7 +93,7 @@ export default function ProfilePage() {
       });
 
       if (response.data.success) {
-        alert('Profile picture updated successfully');
+        toast.success('Profile picture updated successfully');
         router.push('/');
       }
 

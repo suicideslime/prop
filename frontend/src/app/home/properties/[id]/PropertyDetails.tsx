@@ -113,7 +113,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
       window.location.href = paymentLink  
     } catch (err) {
       console.error('Payment initiation failed:', err);
-      alert('Failed to initiate payment. Please try again.');
+      toast.error('Failed to initiate payment. Please try again.');
     }
   };
 
@@ -163,7 +163,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     }
     catch (err) {
       console.error('Booking error:', err);
-      alert('Booking failed. Please try again.');
+      toast.error('Booking failed. Please try again.');
     } finally {
       setLoadingBooking(false);
     }
