@@ -4,6 +4,7 @@ import {
     BookingCreateDTO,
     BookingDeleteSchema,
     BookingQuerySchema,
+    BookingStatusSchema,
 } from "../../schemas/booking.schema";
 
 export class BookingService {
@@ -86,7 +87,7 @@ export class BookingService {
           throw new Error('Failed to fetch booking');
         }
       }
-      public async updateStatus(data:any){
+      public async updateStatus(data:BookingStatusSchema){
         const {booking_id,status} = data
         try{
             await prisma.booking.update({
