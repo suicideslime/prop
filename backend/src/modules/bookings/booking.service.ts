@@ -8,11 +8,12 @@ import {
 
 export class BookingService {
     public async create(data: BookingCreateDTO) {
+        console.log(data);
         const overlapping = await prisma.booking.findFirst({
             where: {
                 property_id: data.property_id,
                 title: data.title,
-                status: { in: ["PENDING", "CONFIRMED"] },
+                status: { in: ["pending", "confirmed"] },
                 check_in: { lt: new Date(data.check_out) },
                 check_out: { gt: new Date(data.check_in) },
             },
