@@ -79,10 +79,10 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const formatPrice = (price?: number) => {
     return typeof price === 'number'
       ? new Intl.NumberFormat('en-NG', {
-          style: 'currency',
-          currency: 'NGN',
-          maximumFractionDigits: 0,
-        }).format(price)
+        style: 'currency',
+        currency: 'NGN',
+        maximumFractionDigits: 0,
+      }).format(price)
       : 'N/A';
   };
 
@@ -105,12 +105,12 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           },
         }
       );
-        console.log(paymentRes)
+      console.log(paymentRes)
       const paymentLink = paymentRes.data.data.authorization_url;
       console.log(paymentLink)
 
       // Redirect user to Paystack payment page
-      window.location.href = paymentLink  
+      window.location.href = paymentLink
     } catch (err) {
       console.error('Payment initiation failed:', err);
       toast.error('Failed to initiate payment. Please try again.');
@@ -146,6 +146,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         }
       );
 
+
       if (bookingRes?.data?.data?.id) {
         const payload = {
           email: user.email,
@@ -163,7 +164,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     }
     catch (err) {
       console.error('Booking error:', err);
-      toast.error('Booking failed. Please try again.');
+      toast.error(err?.response?.data?.message);
     } finally {
       setLoadingBooking(false);
     }
@@ -196,9 +197,8 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
-                  className={`relative aspect-video overflow-hidden rounded ${
-                    selectedImage === idx ? 'ring-2 ring-primary' : ''
-                  }`}
+                  className={`relative aspect-video overflow-hidden rounded ${selectedImage === idx ? 'ring-2 ring-primary' : ''
+                    }`}
                 >
                   <img
                     src={img}
@@ -221,7 +221,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             )}
           </div>
           <PropertyInfoCard property={property} />
-          
+
 
         </div>
 
