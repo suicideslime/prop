@@ -260,7 +260,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             </Card>
           )}
 
-
         </div>
       </div>
     </div>
