@@ -4,7 +4,9 @@ import { prisma } from "../../config/prisma";
 import { paymentCreate } from "../../schemas/payment.schema";
 import {paymentUpdate} from "../../schemas/payment.schema"
 import { disburseFundsInput } from './../../schemas/payment.schema';
+import { CheckStatus } from "../../schemas/payment.schema";
 import { AppError } from "../../middleware/errorHandler"
+import { Prisma } from "@prisma/client";
 export class PaymentService {
   public async create(data: paymentCreate) {
     const {email,amount,reference,status,booking_id,payment_method} = data
@@ -29,7 +31,7 @@ export class PaymentService {
     return savedPayments;
   }
 
-  // 3. Return Paytack response + saved DB data
+  // 3. Return Paystack response + saved DB data
   
   public async updateStatus(data:paymentUpdate){
     const {reference,status} = data
@@ -106,7 +108,7 @@ export class PaymentService {
     bank_code: recipientBank.bank_name, // Assuming this is actually the code
     currency: "NGN"
   },
-  reason:`DIsbursement for bookinhg ${payment.booking.bookingId}`
+  reason:`DIsbursement for booking ${payment.booking.bookingId}`
 
   }
 
@@ -121,6 +123,18 @@ export class PaymentService {
   });
   // return payment
   return recipientTransfer
+}
+public async getStatus(data:CheckStatus){
+  const {reference} = data
+  const confirmed = await prisma.payment.findUnique({
+    where:{reference}
+  })
+  const statusObject = {
+    status: confirmed?.status,
+    booking_id:confirmed?.booking_id
+  }
+   
+   return statusObject
 }
 
 }

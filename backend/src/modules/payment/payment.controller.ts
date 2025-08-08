@@ -3,6 +3,7 @@ import { catchAsync } from "../../lib/handlers";
 import { PaymentCreateSchema } from "../../schemas/payment.schema";
 import { PaymentService } from "./payment.service"; // make sure import is correct
 import { Request, Response, NextFunction } from "express";
+import { AppError } from "../../middleware/errorHandler";
 
 export class PaymentController {
   constructor(private readonly paymentServices: PaymentService) {}
@@ -69,7 +70,7 @@ export class PaymentController {
       // Verify the transaction with Paystack
       const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`, {
         headers: {
-          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
         },
       });
 
@@ -108,4 +109,21 @@ export class PaymentController {
       });
     }
 })
+  public confirmPaymentStatus = catchAsync(async(req:Request ,res:Response, next: NextFunction)=>{
+        const {reference} = req.query
+        console.log(reference)
+        if(!reference || typeof reference !== "string"){
+          throw new AppError("no reference was given",400)
+        }
+        const statusObject = await this.paymentServices.getStatus({reference})
+        if (statusObject){
+          return res.status(200).json({
+            message:"successfully verified payment",
+            statusObject
+            
+          })
+        }
+        return res.status(400).json({message:"Failed to verify payment"})
+      }
+  )
 }

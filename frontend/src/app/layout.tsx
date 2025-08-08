@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { ToastProvider } from '@/components/ui/toast';
 import SocketContext from '@/contexts/SocketContext';
+import Providers from '@/app/providers/queryProvider';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -15,9 +16,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <ToastProvider>
             <SocketContext>
+              <Providers>
               <main className='relative'>
                 {children}
               </main>
+              </Providers>
+             
             </SocketContext>
           </ToastProvider>
           <ToastContainer className={"z-[99999999999]"} position='bottom-right' />

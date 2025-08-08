@@ -92,4 +92,17 @@ export class BookingService {
           throw new Error('Failed to fetch booking');
         }
       }
+      public async updateStatus(data:any){
+        const {booking_id,status} = data
+        try{
+            await prisma.booking.update({
+                where:{id:booking_id},
+                data:{
+                    status:status
+                }
+            })
+        }catch{
+
+        }
+      }
 }
