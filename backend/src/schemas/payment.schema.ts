@@ -26,6 +26,9 @@ export const paymentUpdateSchema = z.object({
 export const disburseFundsInput = z.object({
  reference: z.string()
 });
+export const checkStatusInput = z.object({
+  reference:z.string()
+})
 export const DisputeResolutionSchema = z.object({
   booking_id: z.string().uuid(),
   reason: z.string().min(10, "Reason must be at least 10 characters long"),
@@ -35,3 +38,4 @@ export type paymentCreate = z.infer<typeof PaymentCreateSchema>
 export type  paymentUpdate = z.infer<typeof paymentUpdateSchema>
 export type disburseFundsInput = z.infer<typeof disburseFundsInput>
 export type DisputeResolution = z.infer<typeof DisputeResolutionSchema>
+export type CheckStatus = z.infer<typeof checkStatusInput>

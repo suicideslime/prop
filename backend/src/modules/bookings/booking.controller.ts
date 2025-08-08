@@ -95,6 +95,14 @@ export class BookingController {
                   message: "Delete successful",
               })
     })
+    public updateStatus = catchAsync(async(req,res,next)=>{
+        const data = req.body
+        await this.bookingService.updateStatus(data)    
+        return res.json({
+          success:true,
+          message:"updated status successfully "
+        })
+    })
 
  
       
