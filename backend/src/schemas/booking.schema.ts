@@ -29,6 +29,11 @@ export const bookingQuerySchema = z.object({
   user_id: z.string().optional(),
   id:z.string().optional()
 });
+export const bookingStatusUpdate = z.object({
+    booking_id:z.string().uuid(),
+    status:z.string()
+})
+export type BookingStatusSchema = z.infer<typeof bookingStatusUpdate>
 
 export type BookingQuerySchema = z.infer<typeof bookingQuerySchema>;
 
@@ -40,6 +45,7 @@ export const reviewCreateSchema = z.object({
         .min(10, "Comment must be at least 10 characters long")
         .optional(),
 });
+
 
 export type ReviewCreateSchema = z.infer<typeof reviewCreateSchema>;
 

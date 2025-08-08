@@ -2,7 +2,8 @@ import { catchAsync } from "../../lib/handlers";
 import {
     bookingCreateSchema,
     bookingQuerySchema,
-    bookingDeleteSchema
+    bookingDeleteSchema,
+    bookingStatusUpdate
 } from "../../schemas/booking.schema";
 import { BookingService } from "./booking.service";
 
@@ -96,7 +97,7 @@ export class BookingController {
               })
     })
     public updateStatus = catchAsync(async(req,res,next)=>{
-        const data = req.body
+        const data = bookingStatusUpdate.parse(req.body) 
         await this.bookingService.updateStatus(data)    
         return res.json({
           success:true,
