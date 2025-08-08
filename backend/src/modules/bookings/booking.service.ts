@@ -8,22 +8,18 @@ import {
 
 export class BookingService {
     public async create(data: BookingCreateDTO) {
+        console.log(data);
         const overlapping = await prisma.booking.findFirst({
             where: {
-                title: data.title,
                 property_id: data.property_id,
-                OR: [
-                    {
-                        check_in: { lte: new Date(data.check_in) },
-                        check_out: { gte: new Date(data.check_out) },
-                    },
-                ],
+                title: data.title,
+                status: { in: ["pending", "confirmed"] },
+                check_in: { lt: new Date(data.check_out) },
+                check_out: { gt: new Date(data.check_in) },
             },
         });
-        if (
-            overlapping &&
-            ["PENDING", "CONFIRMED"].includes((overlapping as any).status)
-        ) {
+
+        if (overlapping) {
             throw new AppError(
                 "Property is already booked for these dates",
                 400
@@ -46,47 +42,45 @@ export class BookingService {
         return await prisma.booking.findMany({
             where: {
                 ...data,
-                
-               // <- security check
             },
-            include:{
-                property:true
-            }
+            include: {
+                property: true,
+            },
         });
     }
     public async deleteBooking(data: BookingDeleteSchema) {
         const booking = await prisma.booking.findUnique({
-          where: { id: data.id },
+            where: { id: data.id },
         });
-      
+
         if (!booking) {
-          throw new AppError("Booking not found", 404);
+            throw new AppError("Booking not found", 404);
         }
-      
+
         await prisma.booking.delete({
-          where: { id: data.id },
+            where: { id: data.id },
         });
-      
-        return { success: true, message: "Booking deleted successfully" }
+
+        return { success: true, message: "Booking deleted successfully" };
     }
 
     public async getBookingById(data: BookingQuerySchema) {
         const { id } = data;
-    
+
         try {
-          const booking = await prisma.booking.findUnique({
-            where: { id },
-            include: {
-              property: true,
-              user: true,
-            },
-          });
-    
-          if (!booking) {
-            throw new Error('Booking not found');
-          }
-    
-          return booking;
+            const booking = await prisma.booking.findUnique({
+                where: { id },
+                include: {
+                    property: true,
+                    user: true,
+                },
+            });
+
+            if (!booking) {
+                throw new Error("Booking not found");
+            }
+
+            return booking;
         } catch (error) {
           console.error('Error fetching booking by ID:', error);
           throw new Error('Failed to fetch booking');

@@ -2,8 +2,6 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import morgan from "morgan";
-import path from "path";
-import fs from "fs";
 import { createServer } from "http";
 
 import propertyRoutes from "./modules/properties/properties.route";
@@ -38,12 +36,8 @@ app.use(morgan("dev"));
 
 app.use(express.json());
 
-const uploadsDir = path.resolve(__dirname, "../uploads");
 
-if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-}
-app.use("/uploads", express.static(uploadsDir));
+
 app.use("/api/messages", messageRoute);
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
