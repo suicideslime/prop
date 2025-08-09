@@ -6,9 +6,10 @@ const router = Router();
 
 router
     .post("/:id", protect, bookingController.create)
-    .put("/updateStatus",bookingController.updateStatus)
+    .put("/updateStatus", bookingController.updateStatus)
     .get("/", protect, bookingController.getBooking)
-    .get("",protect,bookingController.getAllBookings)
-    .delete("/:id",protect,bookingController.deleteBookings)
-    .get("/:id",protect,bookingController.getBookingById)
+    .get("", protect, bookingController.getAllBookings)
+    .delete("/:id", protect, bookingController.deleteBookings)
+    .get("/:id", protect, bookingController.getBookingById)
+    .get("/dates/:id", bookingController.bookedDate);
 export default router;
