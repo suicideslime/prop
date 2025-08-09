@@ -76,15 +76,14 @@ export default function BookingDetailsPage() {
   if (loading) return <Loading />;
   if (error) return <p className="text-red-500">{error}</p>;
   if (!booking) return null;
-
   return (
     <div className="max-w-2xl mx-auto mt-10 bg-white p-6 rounded-xl shadow-md">
       <h1 className="text-xl font-bold mb-4">Booking Details</h1>
 
       <p><strong>Title:</strong> {booking.title}</p>
-      <p><strong>Check In:</strong> {new Date(booking.check_in).toLocaleDateString()}</p>
-      <p><strong>Check Out:</strong> {new Date(booking.check_out).toLocaleDateString()}</p>
-      <p><strong>Total:</strong> ${booking.total_price.toLocaleString()}</p>
+      <p><strong>Check In:</strong> {new Date(booking?.check_in).toLocaleDateString()}</p>
+      <p><strong>Check Out:</strong> {new Date(booking?.check_out).toLocaleDateString()}</p>
+      <p><strong>Total:</strong> ${booking?.total_price.toLocaleString()}</p>
 
       <div className="mt-6 flex flex-col gap-3">
         <Button onClick={handlePaymentConfirmation}>💳 Confirm Payment</Button>
