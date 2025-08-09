@@ -160,7 +160,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   if (errorProperty || !property)
     return (
       <div className="container py-8 text-center text-red-500">
-        {errorProperty || 'Property not found'}
+        {errorProperty ? String(errorProperty) : 'Property not found'}
       </div>
     );
   return (
