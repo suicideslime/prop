@@ -104,6 +104,9 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         }
       );
       const paymentLink = paymentRes.data.data.authorization_url;
+      console.log(paymentLink)
+
+      // Redirect user to Paystack payment page
       window.location.assign(paymentLink)
     } catch (err) {
       toast.error('Failed to initiate payment. Please try again.');
