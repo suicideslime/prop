@@ -1,11 +1,11 @@
 import React from 'react'
 import { Suspense } from 'react'
-import VerifyPage from '@/components/verificationPage'
+import VerifyStatus from './verifyStatus'
 
 function Page() {
   return (
     <Suspense>
-      <VerifyPage />
+      <VerifyStatus/>
     </Suspense>
   )
 }
