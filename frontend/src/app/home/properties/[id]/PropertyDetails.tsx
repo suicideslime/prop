@@ -1,11 +1,8 @@
 'use client';
-import 'react-date-range/dist/styles.css'; // main style file
-import 'react-date-range/dist/theme/default.css'; // theme css file
-import { DateRangePicker } from 'react-date-range';
+import 'react-date-range/dist/styles.css';
+import 'react-date-range/dist/theme/default.css';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import axios from 'axios';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -17,6 +14,9 @@ import PropertyInfoCard from './propertyInfo';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import { toast } from 'react-toastify';
+import { eachDayOfInterval } from 'date-fns';
+import { toLocalDate } from '@/lib/utils';
+import useFetch from '@/hooks/useFetch';
 
 interface Property {
   id: string;
@@ -39,6 +39,11 @@ interface Property {
   };
 }
 
+interface BookingDate {
+  check_in: string;
+  check_out: string;
+}
+
 interface PropertyDetailsProps {
   propertyId: string;
 }
@@ -47,9 +52,20 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const router = useRouter();
   const { user } = useAuth();
 
-  const [property, setProperty] = useState<Property | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // Use useFetch for property details
+  const {
+    data: property,
+    loading: loadingProperty,
+    error: errorProperty,
+  } = useFetch<Property>(() => api.get(`/properties/${propertyId}`).then(res => res.data?.data), [propertyId]);
+
+  // Use useFetch for booked dates
+  const {
+    data: bookedDates = [],
+    loading: loadingDates,
+    error: errorDates,
+  } = useFetch<BookingDate[]>(() => api.get(`/bookings/dates/${propertyId}`).then(res => res.data?.data || []), [propertyId]);
+
   const [selectedImage, setSelectedImage] = useState(0);
   const [isOwner, setIsOwner] = useState(false);
   const [checkIn, setCheckIn] = useState<Date | null>(null);
@@ -57,34 +73,17 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
   const [loadingBooking, setLoadingBooking] = useState(false);
 
   useEffect(() => {
-    const fetchProperty = async () => {
-      try {
-        const res = await api.get(`/properties/${propertyId}`);
-        setProperty(res.data?.data || null);
-      } catch {
-        setError('Failed to load property.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProperty();
-  }, [propertyId]);
-
-  useEffect(() => {
     if (user && property?.host?.full_name) {
       setIsOwner(user.name === property.host.full_name);
     }
   }, [user, property]);
 
-  const formatPrice = (price?: number) => {
-    return typeof price === 'number'
-      ? new Intl.NumberFormat('en-NG', {
-        style: 'currency',
-        currency: 'NGN',
-        maximumFractionDigits: 0,
-      }).format(price)
-      : 'N/A';
-  };
+  const disabledDates = (bookedDates || []).flatMap(booking =>
+    eachDayOfInterval({
+      start: toLocalDate(booking.check_in),
+      end: toLocalDate(booking.check_out)
+    })
+  );
 
   const calculateTotalPrice = (start: Date | null, end: Date | null, nightlyRate: number) => {
     if (!start || !end) return 0;
@@ -94,7 +93,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
 
   const handlePayment = async (payload) => {
     const token = localStorage.getItem('token');
-
     try {
       const paymentRes = await api.post(
         `/payment/initializeTransaction`,
@@ -105,28 +103,20 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           },
         }
       );
-      console.log(paymentRes)
       const paymentLink = paymentRes.data.data.authorization_url;
-      console.log(paymentLink)
-
-      // Redirect user to Paystack payment page
       window.location.assign(paymentLink)
     } catch (err) {
-      console.error('Payment initiation failed:', err);
       toast.error('Failed to initiate payment. Please try again.');
     }
   };
 
   const handleBooking = async () => {
     const token = localStorage.getItem('token');
-
     if (!checkIn || !checkOut || !user || !property || !token) {
       toast.error('Missing booking info or user not authenticated')
       return;
     }
-
     setLoadingBooking(true);
-
     try {
       const bookingRes = await api.post(
         `/bookings/${property.id}`,
@@ -145,8 +135,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-
-
       if (bookingRes?.data?.data?.id) {
         const payload = {
           email: user.email,
@@ -155,30 +143,26 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           status: 'pending',
           payment_method: 'paystack',
         };
-
-        await handlePayment(payload); // redirect happens here
+        await handlePayment(payload);
       }
       toast.success("Booking created successfully")
       router.push('/home/bookings');
-
     }
     catch (err) {
-      console.error('Booking error:', err);
       toast.error(err?.response?.data?.message);
     } finally {
       setLoadingBooking(false);
     }
   };
 
-  if (loading) return <Loading />;
+  if (loadingProperty || loadingDates) return <Loading />;
 
-  if (error || !property)
+  if (errorProperty || !property)
     return (
       <div className="container py-8 text-center text-red-500">
-        {error || 'Property not found'}
+        {errorProperty || 'Property not found'}
       </div>
     );
-
   return (
     <div className="container relative py-8">
       <div className="grid gap-4 lg:grid-cols-3">
@@ -221,8 +205,6 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             )}
           </div>
           <PropertyInfoCard property={property} />
-
-
         </div>
 
         {/* Sidebar */}
@@ -231,35 +213,41 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             <Card className="p-6 !rounded-2xl sticky top-[80px] shadow border">
               <h3 className="text-xl font-semibold">Book this property</h3>
               <div className="space-y-2">
-                <div className='flex gap-2 my-5'>
-                  <ReactDatePicker
-                    selected={checkIn}
-                    onChange={setCheckIn}
-                    selectsStart
-                    startDate={checkIn}
-                    endDate={checkOut}
-                    minDate={new Date()}
-                    placeholderText="Select check-in"
-                    className="w-full border px-3 py-2 rounded"
-                  />
-                  <ReactDatePicker
-                    selected={checkOut}
-                    onChange={setCheckOut}
-                    selectsEnd
-                    startDate={checkIn}
-                    endDate={checkOut}
-                    minDate={new Date()}
-                    placeholderText="Select check-out"
-                    className="w-full border px-3 py-2 rounded"
-                  />
-                </div>
+                {
+                  loadingDates ?
+                    <Loading /> :
+                    <div className='flex gap-2 my-5'>
+                      <ReactDatePicker
+                        selected={checkIn}
+                        excludeDates={disabledDates}
+                        onChange={setCheckIn}
+                        selectsStart
+                        startDate={checkIn}
+                        endDate={checkOut}
+                        minDate={new Date()}
+                        placeholderText="Select check-in"
+                        className="w-full border px-3 py-2 rounded"
+                      />
+                      <ReactDatePicker
+                        selected={checkOut}
+                        onChange={setCheckOut}
+                        selectsEnd
+                        startDate={checkIn}
+                        endDate={checkOut}
+                        minDate={new Date()}
+                        excludeDates={disabledDates}
+                        placeholderText="Select check-out"
+                        className="w-full border px-3 py-2 rounded"
+                      />
+                    </div>
+                }
+
                 <Button className="w-full rounded-full mt-2" onClick={handleBooking} disabled={loadingBooking}>
                   {loadingBooking ? <Loading /> : 'Book Now'}
                 </Button>
               </div>
             </Card>
           )}
-
         </div>
       </div>
     </div>
