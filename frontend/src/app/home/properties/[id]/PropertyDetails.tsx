@@ -110,7 +110,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
       console.log(paymentLink)
 
       // Redirect user to Paystack payment page
-      window.location.href = paymentLink
+      window.location.assign(paymentLink)
     } catch (err) {
       console.error('Payment initiation failed:', err);
       toast.error('Failed to initiate payment. Please try again.');
