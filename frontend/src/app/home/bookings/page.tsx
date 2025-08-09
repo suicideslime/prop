@@ -50,7 +50,6 @@ export default function BookingsPage() {
       setError(err.response?.data?.message || "Failed to delete property");
     }
   };
-
   if (loading) return <Loading />;
   console.log(selectedBooking?.checkIn);
   if (bookings?.length === 0) {
@@ -119,7 +118,7 @@ export default function BookingsPage() {
             >
               <div className="relative h-64 w-full">
                 <Image
-                  src={booking?.image} // or a remote URL
+                  src={booking?.image}
                   alt="Sample image"
                   fill
                   className=" absolute  object-center inset-0 w-full h-full   rounded-lg center"
