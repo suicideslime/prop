@@ -6,6 +6,8 @@ import { prisma } from "../../config/prisma";
 import { catchAsync } from "../../lib/handlers";
 import { loginSchema, registerSchema } from "../../schemas/auth.schema";
 import { AuthService } from "./auth.services";
+import  admin   from "../../config/firebase"; // your firebase-admin setup
+
 // import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email';
 
 // Generate JWT token
@@ -63,6 +65,63 @@ export class AuthController {
             }
         }
     );
+    public googleLogin = catchAsync(
+        async (req: Request, res: Response, next: NextFunction) => {
+            try {
+                const { idToken } = req.body;
+    
+                if (!idToken) {
+                    return res.status(400).json({
+                        status: "fail",
+                        message: "No ID token provided",
+                    });
+                }
+    
+                // ✅ Verify ID token with Firebase Admin
+                const decodedToken = await admin.auth().verifyIdToken(idToken);
+                const { email, name, picture, uid } = decodedToken;
+                if(!email){
+                    throw new AppError("no email exists",404)
+                }
+    
+                // ✅ Check if user exists in DB
+                let user = await prisma.user.findUnique({ where: { email } });
+    
+                if (!user ) {
+                    // If not, create one (no password for Google accounts)
+                    user = await prisma.user.create({
+                        data: {
+                            email ,
+                            full_name: name || "",
+                            password: "",
+                             avatar_url: picture || null,
+                            google_uid: uid,
+                            is_active: true, // you can set as verified
+                        },
+                    });
+                }
+    
+                // ✅ Generate JWT (same logic as your normal login)
+                const token = generateToken(user.id);
+    
+                res.status(200).json({
+                    status: "success",
+                    data: {
+                        user: {
+                            id: user.id,
+                            email: user.email,
+                            full_name: user.full_name,
+                            role: user.role,
+                        },
+                        token,
+                    },
+                });
+            } catch (error) {
+                next(error);
+            }
+        }
+    );
+    
 
     public me = catchAsync(async (req, res, n) => {
         const id = req.user?.id;
@@ -175,5 +234,6 @@ export const resetPassword = async (
         });
     } catch (error) {
         next(error);
-    }
+    }    
 };
+

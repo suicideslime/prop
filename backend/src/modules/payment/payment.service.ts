@@ -78,6 +78,7 @@ export class PaymentService {
     
 // here the recipient for this transaction is the host of the booking
   const bankrecipient = payment.booking.host_id
+  console.log("reciepient id " , bankrecipient)
 
   // here we get the recipients for the transactions whole User details
   if(!bankrecipient) {
@@ -92,30 +93,50 @@ export class PaymentService {
       password: true,
     },
   });
- 
+ console.log(
+  recipientWithBank)
+  
+  
+  
   
   if(!recipientWithBank){
     throw new AppError("User has not added bank details",404);
   }
   const recipientBank = recipientWithBank.bank_accounts?.[0];
-  const payload ={
-    source: "balance",
-    amount: payment.amount * 100, // Paystack expects amount in kobo
-    recipient: {
+ 
+  const payload1 ={
     type: "nuban",
     name: recipientBank.account_name,
     account_number: recipientBank.account_number,
-    bank_code: recipientBank.bank_name, // Assuming this is actually the code
+    bank_code: recipientBank.bank_code, // Assuming this is actually the code
     currency: "NGN"
-  },
-  reason:`DIsbursement for booking ${payment.booking.bookingId}`
-
   }
 
 
+
+  const recipientRes = await axios.post(
+    'https://api.paystack.co/transferrecipient',
+   payload1,
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+  
+  const recipientCode = recipientRes.data.data.recipient_code;
+  
+const payload2 ={
+  source: 'balance',
+    amount: payment.amount*100,
+    recipient: recipientCode,
+    reason: `Booking payment disbursement for ${payment.booking.host_id}`
+  
+}
   
 
-  const recipientTransfer = await axios.post(`${process.env.PAYSTACK_TRANSFER_FUNDS}`, payload, {
+  const recipientTransfer = await axios.post("https://api.paystack.co/transfer", payload2, {
     headers: {
       Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
       "Content-Type": "application/json",
