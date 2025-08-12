@@ -49,20 +49,25 @@ export const authService = {
             body: JSON.stringify({ idToken }),
           });
 
+
           if (!response.ok) throw new Error('Google login failed');
           const data = await response.json();
           console.log(data)
+          if(data){
+            localStorage.setItem("token",data.data.token)
+          }
           const user:User={
-            id: data.data?.user?.id,
+            id: data.data?.user?.id, 
             name:
-                data.data?.user?.full_name ||
-                data.data?.user?.name,
-            email: data.data?.user?.email,
-            role: data.data?.user?.role,
+                data?.data.user.full_name ||
+                data?.data.user.name,
+            email: data?.data.user.email,
+            role: data?.data.user.role,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           }
-        return{user,token:data.token}
+          console.log(user)
+        return{user,token:data.data.token}
     }    
         ,
     async signup(credentials: {

@@ -80,8 +80,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
   const googleSignIn = async (idToken:string) =>{
     try{
-      const response = await authService.signInWithGoogle(idToken)
-      setUser(response.user)
+      const User = await authService.signInWithGoogle(idToken)
+      console.log(user)
+      setUser(User.user)
       setIsLoggedIn(true)
     }catch(error){
       const errorMesssage = error.response?.data?.message || error.message || "Registration failed,please try again"
