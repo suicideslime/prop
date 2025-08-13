@@ -101,7 +101,7 @@ export default function ProfilePage() {
         image: result,
         user_id: user.id,
       });
-
+        // localStorage.removeItem("profile-picture")s
       if (response.data.success) {
         toast.success('Profile picture updated successfully');
         router.push('/');

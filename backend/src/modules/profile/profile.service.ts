@@ -36,11 +36,11 @@ export class ProfileService{
          
     }
     public async retrieve(data:GetProfile){
-        const{user_id,email} = data
+        const{user_id} = data
         return await prisma.profile.findFirst({
             where:{
                 user_id,
-                email
+                
             }
         })
     }

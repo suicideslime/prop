@@ -117,7 +117,9 @@ export class AuthController {
                     },
                 });
             } catch (error) {
-                next(error);
+                console.log(error)
+                return res.status(400).json({message: (error as unknown as any).message})
+                // next(error);
             }
         }
     );
