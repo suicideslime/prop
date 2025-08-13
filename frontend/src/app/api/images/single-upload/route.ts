@@ -1,5 +1,4 @@
 import { v2 } from "cloudinary";
-import { BlockList } from "net";
 import { NextRequest, NextResponse } from "next/server";
 export const handleFileUploads = async (req: NextRequest) => {
     const image = (await req.formData()).get("image")
