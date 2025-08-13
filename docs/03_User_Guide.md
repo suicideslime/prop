@@ -1,16 +1,30 @@
-# User Guide
+# 🏠 Propitious Home Finder Naija
 
-## How to Search for Homes
+Propitious Home Finder Naija is a web application designed to help users search for rental properties in Nigeria with ease.  
+It provides a clean, intuitive interface for finding, filtering, and viewing details of available homes.
 
-1. Go to the homepage.
-2. Enter your preferred city in the search bar.
-3. Click 'Search' to view results.
+---
 
-## Filtering & Sorting
+## 📌 Features
 
--   Filter by city name.
--   (Future) Filter by price, bedrooms, and amenities.
+- 🔍 **Property Search** – Search for available homes by city.
+- 🎯 **Filtering & Sorting** – Narrow down results based on specific parameters (currently city; future filters for price, bedrooms, and amenities).
+- 🖼 **Property Details Page** – View images, pricing, and contact details for each listing.
+- 📱 **Responsive Design** – Works seamlessly across devices.
+- ⚡ **Fast & User-Friendly** – Simple navigation with quick search results.
 
-## Viewing Property Details
+---
 
-Click on a listing to see more images, pricing, and contact details.
+## 📂 Project Structure
+
+```plaintext
+propitious-home-finder-naija/
+├── public/               # Public assets (images, icons, etc.)
+├── src/                  # Application source code
+│   ├── components/       # Reusable UI components
+│   ├── pages/            # Page-level components
+│   ├── services/         # API calls and data handling
+│   └── utils/            # Utility functions
+├── package.json          # Project dependencies & scripts
+├── README.md             # Project documentation
+└── ...                   # Other config files
