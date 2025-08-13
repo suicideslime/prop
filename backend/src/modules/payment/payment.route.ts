@@ -9,6 +9,6 @@ router.post(
     paymentController.initializeTransaction
 );
 router.post("/webhook", paymentController.handleWebHook);
-router.post("/disburseFunds", protect, paymentController.disburseFunds);
+router.post("/disburseFunds", paymentController.disburseFunds);
 router.get("/verifyResponse",paymentController.confirmPaymentStatus)
 export default router;

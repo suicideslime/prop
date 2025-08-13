@@ -45,7 +45,7 @@ export class ProfileService{
         })
     }
     public async updateBankDetails(data:any){
-        const {user_id,bank_name,account_number,account_name} = data
+        const {user_id,bank_name,account_number,account_name,bank_code} = data
         const existing = await prisma.bankAccount.findFirst({
             where:{
                 user_id
@@ -58,6 +58,7 @@ export class ProfileService{
                   bank_name,
                     account_number,
                     account_name,
+                    bank_code
                 },
               });
             return newBankDetails
@@ -69,6 +70,7 @@ export class ProfileService{
                   bank_name,
                   account_number,
                   account_name,
+                  bank_code
                   
                 },
               });

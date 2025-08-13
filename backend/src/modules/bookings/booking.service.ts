@@ -66,11 +66,12 @@ export class BookingService {
     }
 
     public async getBookingById(data: BookingQuerySchema) {
-        const { id } = data;
+        const { userId } = data;
+        const user_id = userId
 
         try {
-            const booking = await prisma.booking.findUnique({
-                where: { id },
+            const booking = await prisma.booking.findMany({
+                where: {user_id },
                 include: {
                     property: true,
                     user: true,

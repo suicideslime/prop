@@ -3,15 +3,17 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { Home, Building2, Search, Users } from 'lucide-react';
+import { Building2, Search } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { signInWithGooglePopup } from '@/firebase'; // Import your Firebase Google Sign-in
 
 function SignupPageContent() {
   const searchParams = useSearchParams();
-  const { signup, error } = useAuth();
-  const [loading, setLoading] = useState(false)
-  const { replace } = useRouter()
+  const { signup, error,googleSignIn} = useAuth();
+  const [loading, setLoading] = useState(false);
+  const { replace } = useRouter();
+  const [googlePending, setGooglePending] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -29,7 +31,7 @@ function SignupPageContent() {
     }
 
     try {
-      setLoading(true)
+      setLoading(true);
       const backendRole =
         formData.role === 'tenant' ? 'USER' : formData.role === "host" ? "ADMIN" : "";
 
@@ -46,25 +48,38 @@ function SignupPageContent() {
         password: '',
         confirmPassword: '',
         role: 'tenant' as 'tenant' | 'host',
-      })
+      });
       toast.success("Account created successfully!");
-      replace("/")
-    } catch (err) {
+      replace("/");
+    } catch (err: any) {
       toast.error(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    try {
+      setGooglePending(true);
+      const firebaseUser = await signInWithGooglePopup();
+      const idToken = await firebaseUser.getIdToken();
+
+      // Send ID token to backend for JWT creation
+     const googleLogin = await googleSignIn(idToken)
+        console.log(googleLogin)
+        replace("/")
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Google sign-in failed');
+    } finally {
+      setGooglePending(false);
+    }
+  };
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleRoleSelect = (role: 'tenant' | 'host') => {
-    setFormData(prev => ({ ...prev, role }));
   };
 
   return (
@@ -82,48 +97,6 @@ function SignupPageContent() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow-xl rounded-lg sm:px-10">
-          {/* Role Selection */}
-          {/* <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              I want to:
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => handleRoleSelect('tenant')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'tenant'
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 hover:border-gray-300'
-                  }`}
-              >
-                <div className="flex items-center mb-2">
-                  <Search className="w-5 h-5 mr-2" />
-                  <span className="font-medium">Find a Home</span>
-                </div>
-                <p className="text-xs text-gray-600">
-                  I'm looking to rent or buy a property
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleRoleSelect('host')}
-                className={`p-4 border-2 rounded-lg text-left transition-all duration-200 ${formData.role === 'host'
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 hover:border-gray-300'
-                  }`}
-              >
-                <div className="flex items-center mb-2">
-                  <Building2 className="w-5 h-5 mr-2" />
-                  <span className="font-medium">List Property</span>
-                </div>
-                <p className="text-xs text-gray-600">
-                  I want to rent out my property
-                </p>
-              </button>
-            </div>
-          </div> */}
-
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
@@ -201,10 +174,11 @@ function SignupPageContent() {
                   required
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${formData.confirmPassword && formData.password !== formData.confirmPassword
-                    ? 'border-red-300'
-                    : 'border-gray-300'
-                    }`}
+                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${
+                    formData.confirmPassword && formData.password !== formData.confirmPassword
+                      ? 'border-red-300'
+                      : 'border-gray-300'
+                  }`}
                   placeholder="Confirm your password"
                 />
               </div>
@@ -225,6 +199,19 @@ function SignupPageContent() {
               </button>
             </div>
           </form>
+
+          {/* Google Sign-up Button */}
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googlePending}
+              className="w-full flex justify-center items-center gap-2 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+            >
+              <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google" className="w-5 h-5" />
+              Continue with Google
+            </button>
+          </div>
 
           <div className="mt-6">
             <div className="relative">

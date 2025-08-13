@@ -201,7 +201,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
             {property.host ? (
               <div className="space-y-2">
                 <p>Name: {property.host.full_name}</p>
-                <p>Email: {property.host.email}</p>
+                {/* <p>Email: {property.host.email}</p> */}
               </div>
             ) : (
               <p>Owner info not available</p>

@@ -7,5 +7,7 @@ const router = Router();
 router.post("/register", auth.register);
 router.post("/login", auth.login);
 router.get("/me", protect, auth.me);
+router.post("/google-login",auth.googleLogin)
 
 export default router;
+    

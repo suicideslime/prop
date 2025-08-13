@@ -25,7 +25,7 @@ export class BookingController {
 
     public getBooking = catchAsync(async (req, res, next) => {
         const data = bookingQuerySchema.parse({
-            user_id: req.params.user_id,
+            id: req.params.id,
         });
 
         if (!data) {
@@ -42,10 +42,10 @@ export class BookingController {
     });
 
     public getAllBookings = catchAsync(async (req, res, next) => {
-        const { user_id } = req.query;
+        const { userId } = req.query;
 
         // Validate that host_id is required
-        if (!user_id || typeof user_id !== "string") {
+        if (!userId || typeof userId !== "string") {
             return res.status(400).json({
                 success: false,
                 message: "user_id is required in query params",
@@ -54,7 +54,7 @@ export class BookingController {
 
         // Build validation input
         const data = bookingQuerySchema.parse({
-            user_id,
+            userId,
         });
 
         // Call service
@@ -67,16 +67,18 @@ export class BookingController {
         });
     });
     public getBookingById = catchAsync(async (req, res, next) => {
-        const { id } = req.params;
+        const {id} = req.params;
+        const userId =id
+        console.log(userId)
 
-        if (!id) {
+        if (!userId) {
             return res.status(400).json({
                 success: false,
-                message: "Booking ID is required",
+                message: "User ID is required",
             });
         }
         const data = bookingQuerySchema.parse({
-            id,
+            userId
         });
 
         const booking = await this.bookingService.getBookingById(data);

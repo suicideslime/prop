@@ -108,32 +108,32 @@ export default function HomePage() {
                   <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Home className="w-8 h-8 text-purple-600" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">My Dashboard</h3>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">My Profile</h3>
                   <p className="text-gray-600">
-                    Manage your properties, bookings, and account settings all in one place.
+                    view your profile and add your details for seamless operation.
                   </p>
                 </div>
 
                 <div className="space-y-3 mb-6">
                   <div className="flex items-center text-sm text-gray-600">
                     <Building2 className="w-4 h-4 text-blue-400 mr-2" />
-                    <span>Manage your property listings</span>
+                    <span>Manage your Profile Picture</span>
                   </div>
                   <div className="flex items-center text-sm text-gray-600">
                     <Calendar className="w-4 h-4 text-green-400 mr-2" />
-                    <span>Track your bookings and reservations</span>
+                    <span>change password</span>
                   </div>
                   <div className="flex items-center text-sm text-gray-600">
                     <Users className="w-4 h-4 text-purple-400 mr-2" />
-                    <span>View your profile and settings</span>
+                    <span>upload your payment details</span>
                   </div>
                 </div>
 
                 <Link
-                  href="/dashboard"
+                  href="/profile"
                   className="block w-full bg-purple-600 text-white text-center py-3 px-6 rounded-lg font-medium hover:bg-purple-700 transition-colors"
                 >
-                  Go to Dashboard
+                  Go to Profile Page
                 </Link>
               </div>
             </div>

@@ -26,7 +26,7 @@ export const bookingUpdateSchema = z.object({
 export type BookingUpdateSchema = z.infer<typeof bookingUpdateSchema>;
 
 export const bookingQuerySchema = z.object({
-  user_id: z.string().optional(),
+  userId: z.string().optional(),
   id:z.string().optional()
 });
 export const bookingStatusUpdate = z.object({
