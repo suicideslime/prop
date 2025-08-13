@@ -25,7 +25,7 @@ export class BookingController {
 
     public getBooking = catchAsync(async (req, res, next) => {
         const data = bookingQuerySchema.parse({
-            user_id: req.params.user_id,
+            id: req.params.id,
         });
 
         if (!data) {
