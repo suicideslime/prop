@@ -7,17 +7,19 @@
 ---
 
 ## 📄 Documentation
-- [Project Overview](docs/01_Project_Overview.md)
-- [Getting Started](docs/02_Getting_Started.md)
-- [User Guide](docs/03_User_Guide.md)
-- [API Documentation](docs/04_API_Documentation.md)
-- [Roadmap](docs/05_Roadmap.md)
-- [Contributing](docs/06_Contributing.md)
-- [Changelog](docs/07_Changelog.md)
+
+-   [Project Overview](docs/01_Project_Overview.md)
+-   [Getting Started](docs/02_Getting_Started.md)
+-   [User Guide](docs/03_User_Guide.md)
+-   [API Documentation](docs/04_API_Documentation.md)
+-   [Roadmap](docs/05_Roadmap.md)
+-   [Contributing](docs/06_Contributing.md)
+-   [Changelog](docs/07_Changelog.md)
 
 ---
 
 ## 📂 Structure
-- **frontend/**: UI code
-- **backend/**: API and business logic
-- **docs/**: All project documentation
+
+-   **frontend/**: UI code
+-   **backend/**: API and business logic
+-   **docs/**: All project documentation
