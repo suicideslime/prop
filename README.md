@@ -2,7 +2,7 @@
 
 **An intuitive app helping users in Nigeria find their perfect homes.**
 
-**Live Demo:** _Add your live link here_
+**Live Demo:** [https://propitious-home-finder-naija-1.onrender.com/](https://propitious-home-finder-naija-1.onrender.com/)
 
 ---
 
