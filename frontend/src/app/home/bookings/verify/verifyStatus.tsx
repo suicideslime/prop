@@ -28,16 +28,17 @@ function VerifyPage() {
       if (status === "completed") {
         toast.success("Payment confirmation successful");
        
+        
+          setTimeout(() => {
+            router.push("/home/bookings");
+          }, 2000);
+        
       } else {
         toast.error("Payment confirmation in progress");
       }
     }
   }, [isSuccess, data, router]);
-  useEffect(()=>{
-    setTimeout(() => {
-      router.push("/home/bookings");
-    }, 2000);
-  },[])
+ 
   // Handle errors
   useEffect(() => {
     if (isError) {

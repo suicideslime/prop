@@ -66,11 +66,12 @@ export class BookingService {
     }
 
     public async getBookingById(data: BookingQuerySchema) {
-        const { id } = data;
+        const { userId } = data;
+        const user_id = userId
 
         try {
-            const booking = await prisma.booking.findUnique({
-                where: { id },
+            const booking = await prisma.booking.findMany({
+                where: {user_id },
                 include: {
                     property: true,
                     user: true,
@@ -83,21 +84,27 @@ export class BookingService {
 
             return booking;
         } catch (error) {
-          console.error('Error fetching booking by ID:', error);
-          throw new Error('Failed to fetch booking');
+            console.error("Error fetching booking by ID:", error);
+            throw new Error("Failed to fetch booking");
         }
-      }
-      public async updateStatus(data:BookingStatusSchema){
-        const {booking_id,status} = data
-        try{
+    }
+    public async updateStatus(data: BookingStatusSchema) {
+        const { booking_id, status } = data;
+        try {
             await prisma.booking.update({
-                where:{id:booking_id},
-                data:{
-                    status:status
-                }
-            })
-        }catch{
-
-        }
-      }
+                where: { id: booking_id },
+                data: {
+                    status: status,
+                },
+            });
+        } catch {}
+    }
+    public getBookedDate = async (propertyId: string) => {
+        return await prisma.booking.findMany({
+            where: {
+                property_id: propertyId,
+            },
+            select: { check_in: true, check_out: true },
+        });
+    };
 }

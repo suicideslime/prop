@@ -18,10 +18,8 @@ export default function BookingsPage() {
 
   useEffect(() => {
     if (!user?.id) return;
-
     axios
-      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings`, {
-        params: { user_id: user.id },
+      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/${user.id}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -37,12 +35,13 @@ export default function BookingsPage() {
       });
   }, [user]);
   console.log(bookings);
+  console.log(user)
   const handleDelete = async (id: string) => {
     try {
       console.log(id);
       const response = await api.delete(`/bookings/${id}`);
       if (response.data.success) {
-        setBookings(bookings.filter((booking) => booking.id !== id));
+        setBookings(bookings.filter((booking) => booking?.id !== id));
       } else {
         setError("Failed to delete property");
       }
@@ -50,11 +49,9 @@ export default function BookingsPage() {
       setError(err.response?.data?.message || "Failed to delete property");
     }
   };
-
   if (loading) return <Loading />;
-  console.log(selectedBooking.checkIn);
-
-  if (bookings.length === 0) {
+  console.log(selectedBooking?.checkIn);
+  if (bookings?.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -63,7 +60,7 @@ export default function BookingsPage() {
               <h1 className="text-3xl font-bold text-gray-900">My Bookings</h1>
               <p className="mt-2 text-gray-600">
                 You currently have no bookings. Explore properties and make your
-                first booking.
+                first booking?.
               </p>
             </div>
             <button
@@ -88,11 +85,11 @@ export default function BookingsPage() {
             </h2>
             <div className="flex flex-col gap-1 items-center">
               <span className="text-base font-medium text-gray-900">
-                Property: {selectedBooking.title}
+                Property: {selectedBooking?.title}
               </span>
               <span className="text-gray-500 text-sm">
                 Booked on:{" "}
-                {new Date(selectedBooking.check_in).toLocaleDateString(
+                {new Date(selectedBooking?.check_in).toLocaleDateString(
                   "en-US",
                   {
                     year: "numeric",
@@ -109,19 +106,18 @@ export default function BookingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
           {bookings.map((booking) => (
             <div
-              key={booking.id}
+              key={booking?.id}
               onClick={() => setSelectedBooking(booking)}
               className={`bg-white shadow-lg rounded-2xl overflow-hidden transition-all duration-200 flex flex-col h-full cursor-pointer
-                ${
-                  selectedBooking?.id === booking.id
-                    ? "border-4 border-indigo-500 bg-indigo-50 scale-105 shadow-2xl"
-                    : "border border-transparent"
+                ${selectedBooking?.id === booking?.id
+                  ? "border-4 border-indigo-500 bg-indigo-50 scale-105 shadow-2xl"
+                  : "border border-transparent"
                 }
               `}
             >
               <div className="relative h-64 w-full">
                 <Image
-                  src={booking.image} // or a remote URL
+                  src={booking?.image}
                   alt="Sample image"
                   fill
                   className=" absolute  object-center inset-0 w-full h-full   rounded-lg center"
@@ -131,48 +127,47 @@ export default function BookingsPage() {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">
-                      {booking.title}
+                      {booking?.title}
                     </h3>
                     <span
-                      className={`px-2 py-1 text-xs font-medium rounded-full transition-colors duration-200 ${
-                        booking.status === "Booked"
-                          ? "bg-green-100 text-green-800"
-                          : booking.status === "cancelled"
+                      className={`px-2 py-1 text-xs font-medium rounded-full transition-colors duration-200 ${booking?.status === "Booked"
+                        ? "bg-green-100 text-green-800"
+                        : booking?.status === "cancelled"
                           ? "bg-red-100 text-red-800"
                           : "bg-yellow-100 text-yellow-800"
-                      }`}
+                        }`}
                     >
-                      {booking.status.charAt(0).toUpperCase() +
-                        booking.status.slice(1)}
+                      {booking?.status.charAt(0).toUpperCase() +
+                        booking?.status.slice(1)}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 mb-2">
-                    {booking.location}
+                    {booking?.location}
                   </p>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-xs text-gray-500">Check-in</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {new Date(booking.check_in).toLocaleDateString()}
+                        {new Date(booking?.check_in).toLocaleDateString()}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Check-out</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {new Date(booking.check_out).toLocaleDateString()}
+                        {new Date(booking?.check_out).toLocaleDateString()}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Guests</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        {booking.guests}{" "}
-                        {booking.guests === 1 ? "guest" : "guests"}
+                        {booking?.guests}{" "}
+                        {booking?.guests === 1 ? "guest" : "guests"}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Total</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        ${booking.total_price.toLocaleString()}
+                        ${booking?.total_price.toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -180,14 +175,14 @@ export default function BookingsPage() {
                 <div className="mt-4 flex justify-end space-x-2">
                   <button
                     className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition"
-                    onClick={() => handleDelete(booking.id)}
+                    onClick={() => handleDelete(booking?.id)}
                   >
                     Delete
                   </button>
                   <button
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition"
                     onClick={() => {
-                      router.push(`/home/bookings/${booking.id}`);
+                      router.push(`/home/bookings/${booking?.id}`);
                     }}
                   >
                     View Details

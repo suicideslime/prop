@@ -29,6 +29,7 @@ model User {
   reviews                  Review[]
   wishlists                Wishlist[]
   bank_accounts            BankAccount[]
+  google_uid               String?                  @unique
 
   @@map("users")
 }
@@ -53,7 +54,6 @@ model Property {
   host            User           @relation(fields: [host_id], references: [id])
   reviews         Review[]
   wishlists       Wishlist[]
-
 
   @@index([location])
   @@index([price_per_night])
@@ -114,15 +114,17 @@ model Payment {
 
   @@map("payments")
 }
+
 model BankAccount {
   id             String   @id @default(uuid())
   user_id        String   @unique
   account_name   String
   account_number String
   bank_name      String
+  bank_code      String?
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
-  user        User     @relation(fields: [user_id], references: [id])
+  user           User     @relation(fields: [user_id], references: [id])
 
   @@map("bank_accounts")
 }

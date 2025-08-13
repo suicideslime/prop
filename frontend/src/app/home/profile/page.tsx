@@ -8,18 +8,28 @@ import { useProfileImageUpload } from '@/hooks/useProfileImageUpload';
 import { api } from '@/services/api';
 import { convertToBase64 } from '@/utils/convertToBase64';
 import { toast } from 'react-toastify';
+import { useFetchBank } from '@/hooks/useFetchBanks';
 
 export default function ProfilePage() {
   const { user, updateProfile, loading, error } = useAuth();
+  const [banks,setBanks] = useState({})
   const router = useRouter();
   const [formError, setFormError] = useState('');
   const [picture, setPicture] = useState<File | null>(null);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
+  const { data: bankData, isLoading, error:bankCodeError } = useFetchBank();
 
+  // Flatten the API's { [], [], [] } structure
+  const banksList = bankData ? Object.values(bankData).flat() : [];
+
+ 
+ 
+  
   const [bankForm, setBankForm] = useState({
     account_name: '',
     account_number: '',
-    bank_name: ''
+    bank_code: '',
+    bank_name:""
   });
 
   const handleBankFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -212,57 +222,82 @@ export default function ProfilePage() {
         </div>
 
         {/* Bank Details Form */}
-        <div className="bg-white shadow rounded-lg p-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Bank Details</h3>
-          <p className="text-sm text-gray-600 mb-4">Provide your bank details for payouts.</p>
+      <div className="bg-white shadow rounded-lg p-6 space-y-4">
+  <h3 className="text-lg font-semibold text-gray-900 mb-2">Bank Details</h3>
+  <p className="text-sm text-gray-600 mb-4">Provide your bank details for payouts.</p>
 
-          <form onSubmit={handleBankFormSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Account Name</label>
-              <input
-                type="text"
-                name="account_name"
-                value={bankForm.account_name}
-                onChange={handleBankFormChange}
-                placeholder="John Doe"
-                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+  {(() => {
+     if (isLoading) return <p className="text-sm text-gray-500">Loading banks...</p>;
+     if (bankCodeError) return <p className="text-sm text-red-500">Failed to load banks</p>;
+   
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
-              <input
-                type="text"
-                name="account_number"
-                value={bankForm.account_number}
-                onChange={handleBankFormChange}
-                placeholder="0123456789"
-                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+    return (
+      <form onSubmit={handleBankFormSubmit} className="space-y-4">
+      {/* Account Name */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Account Name</label>
+        <input
+          type="text"
+          name="account_name"
+          value={bankForm.account_name}
+          onChange={handleBankFormChange}
+          placeholder="John Doe"
+          className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Bank Name / Code</label>
-              <input
-                type="text"
-                name="bank_name"
-                value={bankForm.bank_name}
-                onChange={handleBankFormChange}
-                placeholder="e.g., GTBank (058)"
-                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+      {/* Account Number */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Account Number</label>
+        <input
+          type="text"
+          name="account_number"
+          value={bankForm.account_number}
+          onChange={handleBankFormChange}
+          placeholder="0123456789"
+          className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
 
-            <div className="pt-2">
-              <button
-                onClick={handleBankFormSubmit}
-                className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
-              >
-                Save Bank Details
-              </button>
-            </div>
-          </form>
-        </div>
+      {/* Bank Dropdown */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Bank</label>
+        <select
+          name="bank_name"
+          value={bankForm.bank_code} // Ensures selected bank shows
+          onChange={(e) => {
+            const selected = banksList.find((b: any) => b.code === e.target.value);
+            if (selected) {
+              setBankForm((prev) => ({
+                ...prev,
+                bank_name: (selected as any).name,
+                bank_code: (selected as any ).code,
+              }));
+            }
+          }}
+          className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="">Select your bank</option>
+          {banksList?.map((bank: any, idx: number) => (
+            <option key={idx} value={bank.code}>
+              {bank.name} ({bank.code})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="pt-2">
+        <button
+          type="submit"
+          className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+        >
+          Save Bank Details
+        </button>
+      </div>
+    </form>
+    );
+  })()}
+</div>
       </div>
     </div>
   );
