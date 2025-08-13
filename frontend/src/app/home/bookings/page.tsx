@@ -18,10 +18,8 @@ export default function BookingsPage() {
 
   useEffect(() => {
     if (!user?.id) return;
-
     axios
-      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings`, {
-        params: { user_id: user.id },
+      .get(`${process.env.NEXT_PUBLIC_ENDPOINT}/bookings/${user.id}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -37,6 +35,7 @@ export default function BookingsPage() {
       });
   }, [user]);
   console.log(bookings);
+  console.log(user)
   const handleDelete = async (id: string) => {
     try {
       console.log(id);
