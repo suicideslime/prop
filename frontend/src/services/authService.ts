@@ -43,7 +43,7 @@ export const authService = {
         }
     },
     async signInWithGoogle(idToken:string){
-        const response = await fetch('http://localhost:3002/api/auth/google-login', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ENDPOINT}/auth/google-login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ idToken }),
