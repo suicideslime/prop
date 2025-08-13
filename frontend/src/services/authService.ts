@@ -42,34 +42,33 @@ export const authService = {
             throw error;
         }
     },
-    async signInWithGoogle(idToken:string){
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ENDPOINT}/auth/google-login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ idToken }),
-          });
+    async signInWithGoogle({ email, name, picture, uid }) {
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_ENDPOINT}/auth/google-login`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, name, picture, uid }),
+            }
+        );
 
-
-          if (!response.ok) throw new Error('Google login failed');
-          const data = await response.json();
-          console.log(data)
-          if(data){
-            localStorage.setItem("token",data.data.token)
-          }
-          const user:User={
-            id: data.data?.user?.id, 
-            name:
-                data?.data.user.full_name ||
-                data?.data.user.name,
+        if (!response.ok) throw new Error("Google login failed");
+        const data = await response.json();
+        console.log(data);
+        if (data) {
+            localStorage.setItem("token", data.data.token);
+        }
+        const user: User = {
+            id: data.data?.user?.id,
+            name: data?.data.user.full_name || data?.data.user.name,
             email: data?.data.user.email,
             role: data?.data.user.role,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
-          }
-          console.log(user)
-        return{user,token:data.data.token}
-    }    
-        ,
+        };
+        console.log(user);
+        return { user, token: data.data.token };
+    },
     async signup(credentials: {
         name: string;
         email: string;
@@ -116,10 +115,9 @@ export const authService = {
     },
 
     async logout(): Promise<void> {
-            localStorage.removeItem("token");
-            localStorage.removeItem("profile-picture")
-            delete api.defaults.headers.common["Authorization"];
-        
+        localStorage.removeItem("token");
+        localStorage.removeItem("profile-picture");
+        delete api.defaults.headers.common["Authorization"];
     },
 
     async getCurrentUser(): Promise<User | null> {

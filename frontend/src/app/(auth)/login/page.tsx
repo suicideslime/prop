@@ -1,14 +1,14 @@
 'use client';
 import { toast } from "react-toastify";
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';  
+import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Home, Building2, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { signInWithGooglePopup } from '@/firebase';
 
 export default function LoginPage() {
-  const { login, loading, error, user,googleSignIn  } = useAuth();
+  const { login, loading, error, user, googleSignIn } = useAuth();
   const [isPending, setIsPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   const router = useRouter();
@@ -46,11 +46,10 @@ export default function LoginPage() {
     try {
       setGooglePending(true);
       const firebaseUser = await signInWithGooglePopup();
-      const idToken = await firebaseUser.getIdToken();
+      console.log(firebaseUser)
+      const { email, displayName: name, photoURL: picture, uid } = firebaseUser
+      await googleSignIn({ email, name, picture, uid })
 
-      // Send ID token to backend for JWT creation
-     const googleLogin = await googleSignIn(idToken)
-        console.log(googleLogin)
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || 'Google sign-in failed');
