@@ -14,7 +14,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
-  googleSignIn:(idToken:string)=>Promise<void>
+  googleSignIn: ({ email, name, picture, uid }) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -78,13 +78,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error(errorMessage);
     }
   };
-  const googleSignIn = async (idToken:string) =>{
-    try{
-      const User = await authService.signInWithGoogle(idToken)
+  const googleSignIn = async ({ email, name, picture, uid }) => {
+    try {
+      const User = await authService.signInWithGoogle({ email, name, picture, uid })
       console.log(user)
       setUser(User.user)
       setIsLoggedIn(true)
-    }catch(error){
+    } catch (error) {
       const errorMesssage = error.response?.data?.message || error.message || "Registration failed,please try again"
       console.log(error)
     }
@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error(errorMessage);
     }
   };
- 
+
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
     try {

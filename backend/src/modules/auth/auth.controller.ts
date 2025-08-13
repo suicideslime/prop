@@ -6,7 +6,6 @@ import { prisma } from "../../config/prisma";
 import { catchAsync } from "../../lib/handlers";
 import { loginSchema, registerSchema } from "../../schemas/auth.schema";
 import { AuthService } from "./auth.services";
-import  admin   from "../../config/firebase"; // your firebase-admin setup
 
 // import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email';
 
@@ -68,42 +67,41 @@ export class AuthController {
     public googleLogin = catchAsync(
         async (req: Request, res: Response, next: NextFunction) => {
             try {
-                const { idToken } = req.body;
-    
-                if (!idToken) {
-                    return res.status(400).json({
-                        status: "fail",
-                        message: "No ID token provided",
-                    });
+                const { email, name, picture, uid } = req.body;
+
+                // if (!idToken) {
+                //     return res.status(400).json({
+                //         status: "fail",
+                //         message: "No ID token provided",
+                //     });
+                // }
+
+                // const decodedToken = await admin.auth().verifyIdToken(idToken);
+                // const { email, name, picture, uid } = decodedToken;
+                if (!email) {
+                    throw new AppError("no email exists", 404);
                 }
-    
-                // ✅ Verify ID token with Firebase Admin
-                const decodedToken = await admin.auth().verifyIdToken(idToken);
-                const { email, name, picture, uid } = decodedToken;
-                if(!email){
-                    throw new AppError("no email exists",404)
-                }
-    
+
                 // ✅ Check if user exists in DB
                 let user = await prisma.user.findUnique({ where: { email } });
-    
-                if (!user ) {
+
+                if (!user) {
                     // If not, create one (no password for Google accounts)
                     user = await prisma.user.create({
                         data: {
-                            email ,
+                            email,
                             full_name: name || "",
                             password: "",
-                             avatar_url: picture || null,
+                            avatar_url: picture || null,
                             google_uid: uid,
                             is_active: true, // you can set as verified
                         },
                     });
                 }
-    
+
                 // ✅ Generate JWT (same logic as your normal login)
                 const token = generateToken(user.id);
-    
+
                 res.status(200).json({
                     status: "success",
                     data: {
@@ -117,13 +115,14 @@ export class AuthController {
                     },
                 });
             } catch (error) {
-                console.log(error)
-                return res.status(400).json({message: (error as unknown as any).message})
+                console.log(error);
+                return res
+                    .status(400)
+                    .json({ message: (error as unknown as any).message });
                 // next(error);
             }
         }
     );
-    
 
     public me = catchAsync(async (req, res, n) => {
         const id = req.user?.id;
@@ -236,6 +235,5 @@ export const resetPassword = async (
         });
     } catch (error) {
         next(error);
-    }    
+    }
 };
-
