@@ -17,7 +17,7 @@ It provides **search filters, city-based browsing, and a smooth user experience*
 
 ## 🗺️ Roadmap
 
-See the [Changelog](./CHANGELOG.md) for planned features.
+See the [Changelog](./07_Changelog.md) for planned features.
 
 ## 📜 License
 
