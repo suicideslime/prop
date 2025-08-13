@@ -21,7 +21,7 @@ See the [Changelog](./07_Changelog.md) for planned features.
 
 ## 📜 License
 
-This project is licensed under the [MIT License](./LICENSE).
+This project is licensed under the [MIT License](./LICENSE.md).
 
 ---
 
