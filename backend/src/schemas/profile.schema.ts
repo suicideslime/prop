@@ -7,8 +7,7 @@ export const ProfileCreateSchema = z.object({
     user_id:z.string().uuid()
 })
 export const ProfilePicGetSchema = z.object({
-    user_id:z.string().uuid(),
-    email: z.string()
+    user_id:z.string().uuid()
 })
 export type ProfileCreate= z.infer<typeof ProfileCreateSchema>;
 export type GetProfile = z.infer<typeof ProfilePicGetSchema>

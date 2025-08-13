@@ -1,9 +1,9 @@
 'use client';
-import { useState, useEffect, Suspense } from 'react';
+
+import { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
 import { Icons } from '@/components/ui/icons';
 import {
   Select,
@@ -24,6 +24,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { PropertyCard } from '@/components/ui/property-card';
 import { useProperties } from '@/hooks/useProperties';
+import Skeleton from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 
 const SORT_OPTIONS = [
   { value: 'price_asc', label: 'Price: Low to High' },
@@ -66,7 +68,6 @@ function PropertiesPageContent() {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
 
-    // Update URL with new filters
     const params = new URLSearchParams();
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) {
@@ -212,8 +213,25 @@ function PropertiesPageContent() {
 
         {/* Properties Grid */}
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Icons.spinner className="h-8 w-8 animate-spin" />
+          <div
+            className={`grid gap-6 ${
+              view === 'grid'
+                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                : 'grid-cols-1'
+            }`}
+          >
+            {Array(8)
+              .fill(null)
+              .map((_, i) => (
+                <div key={i} className="rounded-lg overflow-hidden border p-3">
+                  <Skeleton height={180} />
+                  <div className="mt-3 space-y-2">
+                    <Skeleton height={20} width="80%" />
+                    <Skeleton height={20} width="60%" />
+                    <Skeleton height={20} width="40%" />
+                  </div>
+                </div>
+              ))}
           </div>
         ) : error ? (
           <div className="text-center py-12">
@@ -224,19 +242,21 @@ function PropertiesPageContent() {
             <p className="text-muted-foreground">No properties found.</p>
           </div>
         ) : (
-          <div className={`grid gap-6 ${view === 'grid'
-            ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-            : 'grid-cols-1'
-            }`}>
+          <div
+            className={`grid gap-6 ${
+              view === 'grid'
+                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                : 'grid-cols-1'
+            }`}
+          >
             {properties.map((property) => (
               <PropertyCard
                 key={property.id}
                 property={property}
-                view='grid'
+                view="grid"
                 onClick={() => {
-                  router.push(`/home/properties/${property.id}`)
-                }
-                }
+                  router.push(`/home/properties/${property.id}`);
+                }}
               />
             ))}
           </div>
@@ -252,4 +272,4 @@ export default function PropertiesPage() {
       <PropertiesPageContent />
     </Suspense>
   );
-} 
+}

@@ -26,19 +26,25 @@ export const Navigation = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [picture, setPicture] = useState<string | null>(null);
-
+ 
   const handleLogout = async () => {
     await logout();
   };
 
   const handleFetchProfileImage = async () => {
     try {
+     
       const response = localStorage.getItem("profile-picture")
+      
       if(!response){
-        console.log("Raw response from /getProfilePic:");
+        const res = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic?user_id=${user.id}`)
+       const image=res.data.data.image
+       const imageUrl = image?.replace(/"/g, '')
+         setPicture(imageUrl);
+      localStorage.setItem("profile-picture",picture)   
       }
-      const imageUrl = response.replace(/"/g, '')
-        setPicture(imageUrl);
+      
+      setPicture(response?.replace(/"/g, ''))
       
     } catch (error) {
       console.error("Failed to fetch profile picture:", error);
@@ -46,8 +52,11 @@ export const Navigation = () => {
   };
 
   useEffect(() => {
-    handleFetchProfileImage();
-  }, []);
+    if(user){
+      handleFetchProfileImage();
+    }
+  
+  }, [user]);
 
   useEffect(() => {
     if (picture) {

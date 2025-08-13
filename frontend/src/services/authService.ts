@@ -117,6 +117,7 @@ export const authService = {
 
     async logout(): Promise<void> {
             localStorage.removeItem("token");
+            localStorage.removeItem("profile-picture")
             delete api.defaults.headers.common["Authorization"];
         
     },
