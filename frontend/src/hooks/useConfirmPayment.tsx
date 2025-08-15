@@ -9,7 +9,7 @@ import { AppError } from "@/utils/AppError"
                     return verifyPayment(reference)
             },
             enabled:!!reference,
-            retry:1,
+            retry:7,
             refetchOnWindowFocus:false
 
         })

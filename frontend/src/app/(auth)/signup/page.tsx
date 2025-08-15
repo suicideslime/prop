@@ -62,10 +62,11 @@ function SignupPageContent() {
     try {
       setGooglePending(true);
       const firebaseUser = await signInWithGooglePopup();
-      const idToken = await firebaseUser.getIdToken();
+      
+      const { email, displayName: name, photoURL: picture, uid } = firebaseUser
 
       // Send ID token to backend for JWT creation
-     const googleLogin = await googleSignIn(idToken)
+     const googleLogin = await googleSignIn({email,name,picture,uid})
         console.log(googleLogin)
         replace("/")
     } catch (err: any) {

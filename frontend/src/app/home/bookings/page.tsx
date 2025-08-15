@@ -167,13 +167,13 @@ export default function BookingsPage() {
                     <div>
                       <p className="text-xs text-gray-500">Total</p>
                       <p className="mt-1 text-sm font-medium text-gray-900">
-                        ${booking?.total_price.toLocaleString()}
+                      ₦{booking?.total_price.toLocaleString()}
                       </p>
                     </div>
                   </div>
                 </div>
                 <div className="mt-4 flex justify-end space-x-2">
-                  <button
+                  <button 
                     className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition"
                     onClick={() => handleDelete(booking?.id)}
                   >

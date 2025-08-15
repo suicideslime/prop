@@ -8,23 +8,23 @@ const router = Router();
 console.log('Multer upload instance in property.route:', upload);
 
 // Create property with images
-router.post(
-    '/images',
-    protect,
-    (req: any, res: any, next: any) => {
-        console.log('Route middleware - Before multer');
-        console.log('Request headers:', req.headers);
-        next();
-    },
-    upload.fields([{ name: 'images', maxCount: 10 }]),
-    (req: any, res: any, next: any) => {
-        console.log('Route middleware - After multer');
-        console.log('req.files:', req.files);
-        console.log('req.body:', req.body);
-        next();
-    },
-    propertyController.create_img
-);
+// router.post(
+//     '/images',
+//     protect,
+//     (req: any, res: any, next: any) => {
+//         console.log('Route middleware - Before multer');
+//         console.log('Request headers:', req.headers);
+//         next();
+//     },
+//     upload.fields([{ name: 'images', maxCount: 10 }]),
+//     (req: any, res: any, next: any) => {
+//         console.log('Route middleware - After multer');
+//         console.log('req.files:', req.files);
+//         console.log('req.body:', req.body);
+//         next();
+//     },
+//     propertyController.create_img
+// );
 
 // Create property without images
 router.post("/create", protect, propertyController.create);
