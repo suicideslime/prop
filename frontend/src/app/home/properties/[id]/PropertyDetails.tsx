@@ -142,7 +142,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         const payload = {
           email: user.email,
           booking_id: bookingRes.data.data.id,
-          amount: 100,
+          amount: bookingRes.data.data.total_price,
           status: 'pending',
           payment_method: 'paystack',
         };

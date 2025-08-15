@@ -58,11 +58,15 @@ export default function NewPropertyPage() {
 
   const [images, setImages] = useState<File[]>([]);
   const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const [previewUtilityImage, setPreviewUtilityImage] = useState<string>('');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setUtilityBill(file);
+      // Create preview URL for utility bill
+      const previewUrl = URL.createObjectURL(file);
+      setPreviewUtilityImage(previewUrl);
     }
   };
 
@@ -149,6 +153,16 @@ export default function NewPropertyPage() {
         : [...prev.amenities, amenity],
     }));
   };
+
+  // Cleanup function to revoke object URLs when component unmounts
+  React.useEffect(() => {
+    return () => {
+      if (previewUtilityImage) {
+        URL.revokeObjectURL(previewUtilityImage);
+      }
+      previewImages.forEach(url => URL.revokeObjectURL(url));
+    };
+  }, [previewUtilityImage, previewImages]);
 
   if (!user) {
     return (
@@ -383,6 +397,27 @@ export default function NewPropertyPage() {
                     <p className="mt-1 text-sm text-gray-500">
                       Upload a utility bill to verify property ownership.
                     </p>
+                    {previewUtilityImage && (
+                      <div className="mt-4">
+                        <div className="relative w-full h-32 border rounded overflow-hidden max-w-xs">
+                          <img
+                            src={previewUtilityImage}
+                            alt="Utility Bill Preview"
+                            className="object-cover w-full h-full"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUtilityBill(null);
+                              setPreviewUtilityImage('');
+                            }}
+                            className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
