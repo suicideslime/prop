@@ -47,7 +47,7 @@ export function HeroSection() {
             Find Your Dream Home
           </h1>
           <p className="mt-6 text-lg leading-8 text-gray-200">
-            Discover the perfect property that matches your lifestyle. From cozy apartments to luxurious villas, we have it all.
+            Discover the perfect property that matches your lifestyle. From cozy apartments to luxurious villas, we have it all with direct contact to the property owner.
           </p>
 
           {/* Conditional Search Form */}

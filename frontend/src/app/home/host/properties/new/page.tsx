@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { api } from '@/services/api'; // Ensure this 'api' instance is configured correctly for your backend base URL
+import { api } from '@/services/api';
+import { toast } from "react-toastify";
 
 interface FormState {
   title: string;
@@ -26,7 +27,7 @@ const AMENITIES = [
 
 export default function NewPropertyPage() {
   const router = useRouter();
-  const { user } = useAuth(); // Assumes useAuth provides a 'user' object with an 'id'
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,10 +52,12 @@ export default function NewPropertyPage() {
       reader.onerror = (error) => reject(error);
     });
   };
-  const [images, setImages] = useState<File[]>([]); // State to hold File objects
+
+  const [images, setImages] = useState<File[]>([]);
+  const [previewImages, setPreviewImages] = useState<string[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    setError("")
+    setError("");
     e.preventDefault();
     if (!user) {
       setError('Only authenticated users can create properties.');
@@ -67,13 +70,11 @@ export default function NewPropertyPage() {
     }
 
     setLoading(true);
-    setError(null); // Clear previous errors
+    setError(null);
 
-    alert('Creating property...'); // User feedback
+    toast.update('Creating property...');
     try {
-
       const imageData = new FormData();
-
       for (const image of images) {
         imageData.append("image", await convertToBase64(image));
       }
@@ -83,19 +84,16 @@ export default function NewPropertyPage() {
         body: imageData,
       }).then(res => res.json());
 
-
       const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, { ...formData, images: handle });
 
       if (response.data.success) {
-        alert('Property created successfully!'); // User feedback
-        router.push('/home/host/properties'); // Redirect on success
+        toast.success('Property created successfully!');
+        router.push('/home/host/properties');
       } else {
-        // Handle cases where backend sends success: false but with a message
         setError(response.data.message || 'Property creation failed.');
       }
     } catch (err: any) {
       console.error('Property creation error:', err);
-      // More specific error messages from backend
       setError(err.response?.data?.message || 'Failed to create property. Please try again.');
     } finally {
       setLoading(false);
@@ -111,8 +109,16 @@ export default function NewPropertyPage() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setImages(Array.from(e.target.files)); // Convert FileList to an array of File objects
+      const filesArray = Array.from(e.target.files);
+      setImages(prev => [...prev, ...filesArray]);
+      const previews = filesArray.map(file => URL.createObjectURL(file));
+      setPreviewImages(prev => [...prev, ...previews]);
     }
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setImages(prev => prev.filter((_, i) => i !== index));
+    setPreviewImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleAmenityChange = (amenity: string) => {
@@ -124,12 +130,6 @@ export default function NewPropertyPage() {
     }));
   };
 
-
-  const handleImageUpload = () => {
-
-  }
-
-  // Pre-rendering check for user (typical for protected routes)
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -161,10 +161,7 @@ export default function NewPropertyPage() {
               <div className="px-4 py-5 sm:p-6">
                 <div className="space-y-6">
                   <div>
-                    <label
-                      htmlFor="title"
-                      className="block text-sm font-medium text-gray-700"
-                    >
+                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">
                       Property Title
                     </label>
                     <input
@@ -179,10 +176,7 @@ export default function NewPropertyPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="description"
-                      className="block text-sm font-medium text-gray-700"
-                    >
+                    <label htmlFor="description" className="block text-sm font-medium text-gray-700">
                       Description
                     </label>
                     <textarea
@@ -198,10 +192,7 @@ export default function NewPropertyPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label
-                        htmlFor="price_per_night"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="price_per_night" className="block text-sm font-medium text-gray-700">
                         Price per Night (₦)
                       </label>
                       <input
@@ -217,10 +208,7 @@ export default function NewPropertyPage() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="location"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="location" className="block text-sm font-medium text-gray-700">
                         Location
                       </label>
                       <input
@@ -238,10 +226,7 @@ export default function NewPropertyPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div>
-                      <label
-                        htmlFor="bedrooms"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="bedrooms" className="block text-sm font-medium text-gray-700">
                         Bedrooms
                       </label>
                       <input
@@ -257,10 +242,7 @@ export default function NewPropertyPage() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="bathrooms"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="bathrooms" className="block text-sm font-medium text-gray-700">
                         Bathrooms
                       </label>
                       <input
@@ -276,10 +258,7 @@ export default function NewPropertyPage() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="max_guests"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="max_guests" className="block text-sm font-medium text-gray-700">
                         Max Guests
                       </label>
                       <input
@@ -295,10 +274,7 @@ export default function NewPropertyPage() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="area"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="area" className="block text-sm font-medium text-gray-700">
                         Area (sq ft)
                       </label>
                       <input
@@ -334,24 +310,42 @@ export default function NewPropertyPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="images"
-                      className="block text-sm font-medium text-gray-700"
-                    >
+                    <label htmlFor="images" className="block text-sm font-medium text-gray-700">
                       Property Images
                     </label>
                     <input
                       type="file"
                       name="images"
                       id="images"
-                      multiple // Allows selection of multiple files
-                      accept="image/*" // Restricts file selection to image types
+                      multiple
+                      accept="image/*"
                       onChange={handleImageChange}
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     />
                     <p className="mt-1 text-sm text-gray-500">
                       You can select multiple images. The first image will often be used as the primary display image.
                     </p>
+
+                    {previewImages.length > 0 && (
+                      <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {previewImages.map((src, index) => (
+                          <div key={index} className="relative w-full h-32 border rounded overflow-hidden">
+                            <img
+                              src={src}
+                              alt={`Preview ${index + 1}`}
+                              className="object-cover w-full h-full"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveImage(index)}
+                              className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 py-1 rounded"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -367,7 +361,7 @@ export default function NewPropertyPage() {
               </button>
               <button
                 type="submit"
-                disabled={loading} // Disable button during submission
+                disabled={loading}
                 className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Creating Property...' : 'Create Property'}

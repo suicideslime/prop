@@ -28,7 +28,7 @@ export default function HomePage() {
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                 Whether you're looking for your perfect home or want to list your property,
-                we've got you covered with our comprehensive platform.
+                Propitious housing agent got got you covered with our comprehensive platform without the need to go through middlemen.
               </p>
             </div>
 
