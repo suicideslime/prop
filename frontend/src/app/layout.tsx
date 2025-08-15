@@ -8,7 +8,27 @@ import SocketContext from '@/contexts/SocketContext';
 import Providers from '@/app/providers/queryProvider';
 
 const inter = Inter({ subsets: ['latin'] });
+// exconst metadata ={
+//   title:"Propitious Home Finder Naija",
+//   description:"Find properties easily without the need for an agent.",
+//   openGraph: {
+//     title: "Propitious Home Finder Naija",
+//     description: "Find properties easily without the need for an agent.",
+//     url: "https://propitioushouseagent.com/", 
+//     siteName: "Propitious Home Finder Naija",
+//     images: [
+//       {
+//         url: "https://propitioushouseagent.com/og-image.jpg", // <-- your image URL
+//         width: 1200,
+//         height: 630,
+//         alt: "Propitious Home Finder Naija",
+//       },
+//     ],
+//     locale: "en_NG",
+//     type: "website",
+//   },
 
+// }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

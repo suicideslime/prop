@@ -17,6 +17,7 @@ interface FormState {
   area: string;
   amenities: string[];
   host_id: string;
+
 }
 
 const AMENITIES = [
@@ -30,6 +31,8 @@ export default function NewPropertyPage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [utility_bill, setUtilityBill] = useState<File | null>(null);
+
 
   const [formData, setFormData] = useState<FormState>({
     title: '',
@@ -41,7 +44,7 @@ export default function NewPropertyPage() {
     bathrooms: '',
     area: '',
     amenities: [],
-    host_id: ''
+    host_id: '',
   });
 
   const convertToBase64 = (file: File): Promise<string> => {
@@ -55,6 +58,17 @@ export default function NewPropertyPage() {
 
   const [images, setImages] = useState<File[]>([]);
   const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const [previewUtilityImage, setPreviewUtilityImage] = useState<string>('');
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setUtilityBill(file);
+      // Create preview URL for utility bill
+      const previewUrl = URL.createObjectURL(file);
+      setPreviewUtilityImage(previewUrl);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     setError("");
@@ -71,20 +85,30 @@ export default function NewPropertyPage() {
 
     setLoading(true);
     setError(null);
-
+    // const handleUtilityUpload = async(e:React.FormEvent)
     toast.update('Creating property...');
     try {
       const imageData = new FormData();
       for (const image of images) {
         imageData.append("image", await convertToBase64(image));
       }
+      const utilityBillData = new FormData()
+      if(utility_bill){
+        utilityBillData.append("utility_bill",await convertToBase64(utility_bill))
+      }
+
 
       const handle = await fetch('/api/images/upload', {
         method: 'POST',
         body: imageData,
       }).then(res => res.json());
+      const utilityBillRes = await fetch('/api/images/utility-upload',{
+        method:"POST",
+        body: utilityBillData
+      })
+      const utilityRes = await utilityBillRes.json()
 
-      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, { ...formData, images: handle });
+      const response = await api.post(`${process.env.NEXT_PUBLIC_ENDPOINT}/properties/create`, { ...formData, images: handle,utility_bill:utilityRes });
 
       if (response.data.success) {
         toast.success('Property created successfully!');
@@ -129,6 +153,16 @@ export default function NewPropertyPage() {
         : [...prev.amenities, amenity],
     }));
   };
+
+  // Cleanup function to revoke object URLs when component unmounts
+  React.useEffect(() => {
+    return () => {
+      if (previewUtilityImage) {
+        URL.revokeObjectURL(previewUtilityImage);
+      }
+      previewImages.forEach(url => URL.revokeObjectURL(url));
+    };
+  }, [previewUtilityImage, previewImages]);
 
   if (!user) {
     return (
@@ -344,6 +378,44 @@ export default function NewPropertyPage() {
                             </button>
                           </div>
                         ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="utility_bill" className="block text-sm font-medium text-gray-700">
+                      Utility Bill
+                    </label>
+                    <input
+                      type="file"
+                      name="utility_bill"
+                      id="utility_bill"
+                      accept="image/*,.pdf"
+                      onChange={handleFileChange}
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                    <p className="mt-1 text-sm text-gray-500">
+                      Upload a utility bill to verify property ownership.
+                    </p>
+                    {previewUtilityImage && (
+                      <div className="mt-4">
+                        <div className="relative w-full h-32 border rounded overflow-hidden max-w-xs">
+                          <img
+                            src={previewUtilityImage}
+                            alt="Utility Bill Preview"
+                            className="object-cover w-full h-full"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUtilityBill(null);
+                              setPreviewUtilityImage('');
+                            }}
+                            className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

@@ -30,6 +30,7 @@ export const propertyCreateSchema = z.object({
         .int()
         .positive("Max guests must be a positive integer")
         .optional(),
+        utility_bill:z.string()
 });
 export type PropertyDTO = z.infer<typeof propertyCreateSchema>;
 

@@ -54,6 +54,7 @@ model Property {
   host            User           @relation(fields: [host_id], references: [id])
   reviews         Review[]
   wishlists       Wishlist[]
+  utility_bill    String?
 
   @@index([location])
   @@index([price_per_night])

@@ -137,6 +137,7 @@ export class PropertyController {
             bedrooms: Number(req.body.bedrooms),
             bathrooms: Number(req.body.bathrooms),
             max_guests: req.body.max_guests ? Number(req.body.max_guests) : undefined,
+            utility_bill:req.body.utility_bill
             
         });
 
