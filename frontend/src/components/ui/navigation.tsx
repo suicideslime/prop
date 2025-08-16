@@ -19,43 +19,44 @@ import {
 } from 'lucide-react';
 import { api } from '@/services/api';
 import Image from 'next/image';
+import Skeleton from 'react-loading-skeleton';
 
 export const Navigation = () => {
   const { user, logout, isLoggedIn, loading } = useAuth() as any;
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [picture, setPicture] = useState<string | null>(null);
- 
+
   const handleLogout = async () => {
     await logout();
   };
 
   const handleFetchProfileImage = async () => {
     try {
-     
+
       const response = localStorage.getItem("profile-picture")
-      
-      if(!response){
+
+      if (!response) {
         const res = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic?user_id=${user.id}`)
-       const image=res.data.data.image
-       const imageUrl = image?.replace(/"/g, '')
-         setPicture(imageUrl);
-      localStorage.setItem("profile-picture",picture)   
+        const image = res.data.data.image
+        const imageUrl = image?.replace(/"/g, '')
+        setPicture(imageUrl);
+        localStorage.setItem("profile-picture", picture)
       }
-      
+
       setPicture(response?.replace(/"/g, ''))
-      
+
     } catch (error) {
       console.error("Failed to fetch profile picture:", error);
     }
   };
 
   useEffect(() => {
-    if(user){
+    if (user) {
       handleFetchProfileImage();
     }
-  
+
   }, [user]);
 
   useEffect(() => {
@@ -88,9 +89,27 @@ export const Navigation = () => {
     { name: 'Messages', path: '/home/messages', icon: <MessageSquare className="h-4 w-4" /> },
   ] : [];
 
+  if (loading) {
+    return <nav className="shadow-sm flex items-center  h-16 sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
+      <div className='flex mx-auto max-w-[80%] w-full justify-between'>
+        <Skeleton width={150} height={25} />
+        <div className='flex gap-4'>
+          <Skeleton width={100} height={25} />
+          <Skeleton width={100} height={25} />
+          {/* <Skeleton width={25} borderRadius={"50%"} height={25} /> */}
+        </div>
+        <div className='flex items-center gap-4'>
+          <Skeleton width={50} height={25} />
+          <Skeleton width={25} borderRadius={"50%"} height={25} />
+
+        </div>
+      </div>
+    </nav>
+  }
   return (
     <nav className="shadow-sm sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex items-center">
@@ -117,14 +136,14 @@ export const Navigation = () => {
                   >
                     {picture ? (
                       <div className="w-8 h-8 relative rounded-full overflow-hidden border">
-                      <Image
-                        src={picture || '/default-avatar.png'}
-                        alt="Profile"
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    
+                        <Image
+                          src={picture || '/default-avatar.png'}
+                          alt="Profile"
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+
                     ) : (
                       <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
                         <span className="text-indigo-600 font-medium text-sm">

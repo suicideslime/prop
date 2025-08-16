@@ -5,8 +5,8 @@ import {
 } from "../../schemas/property.schema";
 
 export class PropertyService {
-    public async getAll(where: any) {
-        const property = await prisma.property.findMany({ where });
+    public async getAll(where: any, orderBy: any) {
+        const property = await prisma.property.findMany({ where, orderBy });
         return property;
     }
 
@@ -27,7 +27,7 @@ export class PropertyService {
         const property = await prisma.property.create({
             data,
         });
-        
+
         return { success: true, data: property };
     }
 

@@ -56,7 +56,7 @@ model Property {
   wishlists       Wishlist[]
   utility_bill    String?
 
-  @@index([location])
+  @@index([location,amenities,title])
   @@index([price_per_night])
   @@map("properties")
 }
