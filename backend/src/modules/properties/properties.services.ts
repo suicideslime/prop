@@ -6,7 +6,10 @@ import {
 
 export class PropertyService {
     public async getAll(where: any, orderBy: any) {
-        const property = await prisma.property.findMany({ where, orderBy });
+        const property = await prisma.property.findMany({
+            where: where,
+            orderBy,
+        });
         return property;
     }
 

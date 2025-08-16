@@ -53,10 +53,20 @@ export class PropertyController {
             orderBy = { price_per_night: "desc" };
         }
         if (search) {
-            where.title = {
-                contains: search.toString() as string,
-                mode: "insensitive",
-            };
+            where.OR = [
+                {
+                    title: {
+                        contains: search.toString() as string,
+                        mode: "insensitive",
+                    },
+                },
+                {
+                    location: {
+                        contains: search.toString() as string,
+                        mode: "insensitive",
+                    },
+                },
+            ];
         }
         if (minPrice)
             where.price_per_night = { gte: parseFloat(minPrice as string) };
