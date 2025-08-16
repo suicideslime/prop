@@ -1,16 +1,12 @@
 'use client';
-
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { Building2, Search } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
-import { signInWithGooglePopup } from '@/firebase'; // Import your Firebase Google Sign-in
-
+import { signInWithGooglePopup } from '@/firebase';
 function SignupPageContent() {
-  const searchParams = useSearchParams();
-  const { signup, error,googleSignIn} = useAuth();
+  const { signup, error, googleSignIn } = useAuth();
   const [loading, setLoading] = useState(false);
   const { replace } = useRouter();
   const [googlePending, setGooglePending] = useState(false);
@@ -24,7 +20,6 @@ function SignupPageContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (formData.password !== formData.confirmPassword) {
       toast.error("Passwords do not match.");
       return;
@@ -62,13 +57,13 @@ function SignupPageContent() {
     try {
       setGooglePending(true);
       const firebaseUser = await signInWithGooglePopup();
-      
+
       const { email, displayName: name, photoURL: picture, uid } = firebaseUser
 
       // Send ID token to backend for JWT creation
-     const googleLogin = await googleSignIn({email,name,picture,uid})
-        console.log(googleLogin)
-        replace("/")
+      const googleLogin = await googleSignIn({ email, name, picture, uid })
+      console.log(googleLogin)
+      replace("/")
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || 'Google sign-in failed');
@@ -175,11 +170,10 @@ function SignupPageContent() {
                   required
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${
-                    formData.confirmPassword && formData.password !== formData.confirmPassword
-                      ? 'border-red-300'
-                      : 'border-gray-300'
-                  }`}
+                  className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 ${formData.confirmPassword && formData.password !== formData.confirmPassword
+                    ? 'border-red-300'
+                    : 'border-gray-300'
+                    }`}
                   placeholder="Confirm your password"
                 />
               </div>
