@@ -53,14 +53,16 @@ function PropertiesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(
+    {
     search: searchParams.get('search') || '',
     type: searchParams.get('type') || '',
     minPrice: searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : 0,
     maxPrice: searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : 1000000,
     amenities: searchParams.get('amenities')?.split(',') || [],
     sort: searchParams.get('sort') || 'date_desc',
-  });
+    }
+  );
 
   const { properties, loading, error } = useProperties(filters);
 

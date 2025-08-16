@@ -1,7 +1,8 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { api } from "@/services/api";
 import { useSearchParams } from "next/navigation";
-import { parseAppSegmentConfig } from "next/dist/build/segment-config/app/app-segment-config";
 
 interface Property {
     id: string;
@@ -27,8 +28,8 @@ interface Filters {
     sort: string;
 }
 
-export function useProperties(filters: Filters) {
-    const _params = useSearchParams();
+export function useProperties(filters: any) {
+    const query = new URLSearchParams();
     const [properties, setProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -38,27 +39,19 @@ export function useProperties(filters: Filters) {
             try {
                 setLoading(true);
                 setError(null);
-                const params = new URLSearchParams(_params.toString());
-                if (filters.search) params.append("search", filters.search);
-                if (filters.type) params.append("type", filters.type);
-                if (filters.minPrice !== undefined)
-                    params.append("minPrice", filters.minPrice.toString());
-                if (filters.maxPrice !== undefined)
-                    params.append("maxPrice", filters.maxPrice.toString());
+                if (filters.search) query.append("search", filters.search);
+                if (filters.type) query.append("type", filters.type);
+                if (filters.minPrice)
+                    query.append("minPrice", filters.minPrice.toString());
+                if (filters.maxPrice)
+                    query.append("maxPrice", filters.maxPrice.toString());
                 if (filters.amenities.length)
-                    params.append("amenities", filters.amenities.join(","));
-                if (filters.sort) params.append("sort", filters.sort);
-                const customParams = Object.entries(filters).every(
-                    ([key, value]) => {
-                        return !value;
-                    }
-                );
-                console.log(params.toString(), "Custom Parasm");
+                    query.append("amenities", filters.amenities.join(","));
+                if (filters.sort) query.append("sort", filters.sort);
 
                 const response = await api.get(
-                    `/properties${`?${params.toString()}`}`
+                    `/properties?${query.toString()}`
                 );
-                console.log(response.data.data);
                 setProperties(response.data.data);
             } catch (err) {
                 console.error("Error fetching properties:", err);
@@ -75,7 +68,7 @@ export function useProperties(filters: Filters) {
         filters.minPrice,
         filters.maxPrice,
         filters.sort,
-        filters.amenities.join(","), // ✅ Use join to compare array values
+        filters.amenities.join(","),
     ]);
 
     return { properties, loading, error };
