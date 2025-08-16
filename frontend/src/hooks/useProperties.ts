@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "@/services/api";
+import { useSearchParams } from "next/navigation";
+import { parseAppSegmentConfig } from "next/dist/build/segment-config/app/app-segment-config";
 
 interface Property {
     id: string;
@@ -26,6 +28,7 @@ interface Filters {
 }
 
 export function useProperties(filters: Filters) {
+    const _params = useSearchParams();
     const [properties, setProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -35,7 +38,7 @@ export function useProperties(filters: Filters) {
             try {
                 setLoading(true);
                 setError(null);
-                const params = new URLSearchParams();
+                const params = new URLSearchParams(_params.toString());
                 if (filters.search) params.append("search", filters.search);
                 if (filters.type) params.append("type", filters.type);
                 if (filters.minPrice !== undefined)
@@ -50,9 +53,10 @@ export function useProperties(filters: Filters) {
                         return !value;
                     }
                 );
-                // ✅ Add filters to API request
+                console.log(params.toString(), "Custom Parasm");
+
                 const response = await api.get(
-                    `/properties${customParams ? `?${params.toString()}` : ""}`
+                    `/properties${`?${params.toString()}`}`
                 );
                 console.log(response.data.data);
                 setProperties(response.data.data);

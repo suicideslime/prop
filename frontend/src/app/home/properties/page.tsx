@@ -67,7 +67,6 @@ function PropertiesPageContent() {
   const handleFilterChange = (key: string, value: any) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
-
     const params = new URLSearchParams();
     Object.entries(newFilters).forEach(([key, value]) => {
       if (value) {
@@ -214,11 +213,10 @@ function PropertiesPageContent() {
         {/* Properties Grid */}
         {loading ? (
           <div
-            className={`grid gap-6 ${
-              view === 'grid'
-                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                : 'grid-cols-1'
-            }`}
+            className={`grid gap-6 ${view === 'grid'
+              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+              : 'grid-cols-1'
+              }`}
           >
             {Array(8)
               .fill(null)
@@ -243,11 +241,10 @@ function PropertiesPageContent() {
           </div>
         ) : (
           <div
-            className={`grid gap-6 ${
-              view === 'grid'
-                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                : 'grid-cols-1'
-            }`}
+            className={`grid gap-6 ${view === 'grid'
+              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+              : 'grid-cols-1'
+              }`}
           >
             {properties.map((property) => (
               <PropertyCard
