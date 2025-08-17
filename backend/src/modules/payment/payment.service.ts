@@ -102,8 +102,10 @@ export class PaymentService {
   if(!recipientWithBank){
     throw new AppError("User has not added bank details",404);
   }
-  const recipientBank = recipientWithBank.bank_accounts?.[0];
- 
+  const recipientBank = recipientWithBank?.bank_accounts;
+ if(!recipientBank){
+  throw new AppError("no reciepient bank given",400)
+ }
   const payload1 ={
     type: "nuban",
     name: recipientBank.account_name,
