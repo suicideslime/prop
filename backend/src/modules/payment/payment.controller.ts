@@ -81,10 +81,20 @@ export class PaymentController {
           reference,
           status: 'completed',
         });
+        
 
         console.log('✅ Payment verified and marked as completed');
-      } else {
+      } else if(paymentData.status === "failed") {
+        await this.paymentServices.updateStatus({
+          reference,
+          status:"failed"
+        })
         console.warn('⚠️ Payment not successful on verification:', paymentData);
+      } else if (paymentData.status === "abandoned"){
+        await this.paymentServices.updateStatus({
+          reference,
+          status:"abandoned"
+        })
       }
     }
 

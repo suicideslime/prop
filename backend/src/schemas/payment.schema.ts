@@ -1,5 +1,5 @@
 import { z } from 'zod';
-type PaymentStatus = "pending" | "completed" | "refunded"
+type PaymentStatus = "pending" | "completed" | "refunded" | "abandoned" | "failed"
 type PaymentMethod = "paystack"
 interface PaymentCreateInput {
   email: string;
@@ -20,7 +20,7 @@ export const PaymentCreateSchema = z.object({
 });
 
 export const paymentUpdateSchema = z.object({
-  status: z.enum(['pending', 'completed', 'refunded']),
+  status: z.enum(['pending', 'completed', 'refunded',"failed","abandoned"]),
   reference: z.string()
 }); 
 export const disburseFundsInput = z.object({
