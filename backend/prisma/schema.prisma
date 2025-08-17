@@ -19,7 +19,9 @@ model User {
   phone_number             String?
   created_at               DateTime                 @default(now())
   updated_at               DateTime                 @updatedAt
+  google_uid               String?                  @unique
   profile                  Profile[]
+  bank_accounts            BankAccount?
   bookings                 Booking[]
   agentConversations       Conversation[]           @relation("AgentConversations")
   conversations            Conversation[]
@@ -28,8 +30,6 @@ model User {
   properties               Property[]
   reviews                  Review[]
   wishlists                Wishlist[]
-  bank_accounts            BankAccount[]
-  google_uid               String?                  @unique
 
   @@map("users")
 }
@@ -49,14 +49,14 @@ model Property {
   created_at      DateTime       @default(now())
   updated_at      DateTime       @updatedAt
   max_guests      Int?
+  utility_bill    String?
   Availability    Availability[]
   bookings        Booking[]
   host            User           @relation(fields: [host_id], references: [id])
   reviews         Review[]
   wishlists       Wishlist[]
-  utility_bill    String?
 
-  @@index([location,amenities,title])
+  @@index([location, amenities, title])
   @@index([price_per_night])
   @@map("properties")
 }
@@ -97,9 +97,8 @@ model Booking {
 model Payment {
   id                     String   @id @default(uuid())
   booking_id             String   @unique
-  email                  String?
   amount                 Float
-  currency               String   @default("USD")
+  currency               String   @default("NGN")
   payment_method         String
   status                 String   @default("pending")
   payment_intent_id      String?
@@ -109,9 +108,10 @@ model Payment {
   created_at             DateTime @default(now())
   updated_at             DateTime @updatedAt
   reference              String   @unique
-  booking                Booking  @relation(fields: [booking_id], references: [id])
+  email                  String?
   disbursed              Boolean  @default(false)
   recipientCode          String?
+  booking                Booking  @relation(fields: [booking_id], references: [id])
 
   @@map("payments")
 }
@@ -122,9 +122,9 @@ model BankAccount {
   account_name   String
   account_number String
   bank_name      String
-  bank_code      String?
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
+  bank_code      String?
   user           User     @relation(fields: [user_id], references: [id])
 
   @@map("bank_accounts")

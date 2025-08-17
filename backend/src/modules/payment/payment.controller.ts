@@ -58,11 +58,32 @@ export class PaymentController {
   );
   public handleWebHook = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     const event = req.body;
-
-    // Basic logging for debugging
     console.log('Received webhook event:', event.event);
+    if(event.event = "charge.failed"){
+      console.log("Charge failed",event.data)
+      const reference  = event.data.reference
+      console.log(reference)
 
-    if (event.event === 'charge.success') {
+      const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`, {
+        headers: {
+           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        },
+      });
+
+      const paymentData = verifyResponse.data?.data;
+
+      if (paymentData.status === 'failed') {
+        await this.paymentServices.updateStatus({
+          reference,
+          status: 'failed',
+        });
+        
+
+        console.log('✅ Payment unverified and marked as failed');
+
+
+    }}
+    else if (event.event === 'charge.success') {
       
       const reference = event.data.reference;
       console.log(reference)
@@ -96,8 +117,38 @@ export class PaymentController {
           status:"abandoned"
         })
       }
-    }
+    } 
+    else if (event.event === "charge.abandoned"){
+      const reference = event.data.reference;
+      console.log(reference)
 
+      const verifyResponse = await axios.get(`https://api.paystack.co/transaction/verify/${reference}`, {
+        headers: {
+           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        },
+      });
+      const paymentData = verifyResponse.data?.data;
+      if (paymentData.status === 'success') {
+        await this.paymentServices.updateStatus({
+          reference,
+          status: 'completed',
+        });
+        
+
+        console.log('✅ Payment verified and marked as completed');
+      } else if(paymentData.status === "failed") {
+        await this.paymentServices.updateStatus({
+          reference,
+          status:"failed"
+        })
+        console.warn('⚠️ Payment not successful on verification:', paymentData);
+      } else if (paymentData.status === "abandoned"){
+        await this.paymentServices.updateStatus({
+          reference,
+          status:"abandoned"
+        })
+      }
+    }
     // Always respond with 200 to prevent Paystack from retrying
     res.status(200).send('Webhook received');
   })
