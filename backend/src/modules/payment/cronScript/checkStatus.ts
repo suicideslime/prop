@@ -51,6 +51,11 @@ import cron from "node-cron";
                 data: { status: "abandoned" },
               });
               console.log(`⚠️ Payment ${reference} marked as abandoned`);
+              await prisma.booking.delete({
+                where:{
+                  id:payment.booking_id
+                }
+              })
             }
           }catch(err:any){
             console.log(err.message,err.status)
