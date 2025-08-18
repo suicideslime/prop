@@ -21,7 +21,7 @@ import cron from "node-cron";
                 Authorization:`Bearer ${process.env.PAYSTACK_SECRET_KEY}`
               }
             })
-            const paymentData = verifyResponse.data?.paymentData
+            const paymentData = verifyResponse.data?.data
             console.log(`Verified ${reference}:${paymentData?.status}`)
             if(paymentData?.status ==="success"){
               await prisma .payment.update({
