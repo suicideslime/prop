@@ -3,7 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import morgan from "morgan";
 import { createServer } from "http";
-
+import "./modules/payment/cronScript.ts/checkStatus";
 import propertyRoutes from "./modules/properties/properties.route";
 import authRoutes from "./modules/auth/auth.route";
 import bookingRoutes from "./modules/bookings/booking.routes";
