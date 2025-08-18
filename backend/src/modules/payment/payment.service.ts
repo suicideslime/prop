@@ -7,6 +7,8 @@ import { disburseFundsInput } from './../../schemas/payment.schema';
 import { CheckStatus } from "../../schemas/payment.schema";
 import { AppError } from "../../middleware/errorHandler"
 import { Prisma } from "@prisma/client";
+import cron from "node-cron"
+import { profileService } from "../profile/profile.module";
 export class PaymentService {
   public async create(data: paymentCreate) {
     const {email,amount,reference,status,booking_id,payment_method} = data
@@ -158,6 +160,17 @@ public async getStatus(data:CheckStatus){
   }
    
    return statusObject
+}
+
+public async DeleteBooking(data:CheckStatus){
+  const {reference} = data
+  const bookingId = await prisma.payment.findUnique({
+    where:{reference},
+    select:{booking_id:true} 
+  })
+  await prisma.booking.delete({
+    where:{id:bookingId?.booking_id}
+  })
 }
 
 }
