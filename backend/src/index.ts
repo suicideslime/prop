@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import morgan from "morgan";
 import { createServer } from "http";
+import helmet from "helmet";
 
 import propertyRoutes from "./modules/properties/properties.route";
 import authRoutes from "./modules/auth/auth.route";
@@ -33,10 +34,9 @@ app.use(
 );
 
 app.use(morgan("dev"));
+app.use(helmet());
 
 app.use(express.json());
-
-
 
 app.use("/api/messages", messageRoute);
 app.use("/api/auth", authRoutes);
