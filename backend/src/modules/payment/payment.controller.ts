@@ -110,6 +110,17 @@ export class PaymentController {
           await this.paymentServices.updateStatus({ reference, status: "abandoned" });
           console.log("⚠️ Payment abandoned, marked abandoned");
         }
+        if (event.event === "transfer.success" && event.data.status === "success") {
+          const reference = event.data.reference;
+        
+          await this.paymentServices.updateDisbursedStatus({
+            reference,
+            disbursement:true
+            // ema
+          });
+        
+          console.log("✅ Transfer successful, funds disbursed");
+        }
       });
     }
   );
