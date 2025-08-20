@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import morgan from "morgan";
 import { createServer } from "http";
+import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 
 import propertyRoutes from "./modules/properties/properties.route";
@@ -25,6 +26,21 @@ socketService.init(server);
 
 // const socket =
 const port = process.env.PORT || 3001;
+
+// Apply rate limit to all requests
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per window
+  message: {
+    status: 429,
+    message: "Too many requests, please try again later.",
+  },
+  standardHeaders: true, // Return rate limit info in the RateLimit-* headers
+  legacyHeaders: false,  // Disable the X-RateLimit-* headers
+});
+
+app.use(limiter);
+
 
 app.use(
     cors({
