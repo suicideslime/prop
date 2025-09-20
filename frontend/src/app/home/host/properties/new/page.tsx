@@ -138,7 +138,7 @@ export default function NewPropertyPage() {
       const previews = filesArray.map(file => URL.createObjectURL(file));
       setPreviewImages(prev => [...prev, ...previews]);
     }
-  };
+  };  
 
   const handleRemoveImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index));
