@@ -4,6 +4,7 @@ import { prisma } from "../../config/prisma";
 import { paymentCreate } from "../../schemas/payment.schema";
 import {paymentUpdate} from "../../schemas/payment.schema"
 import { disburseFundsInput } from './../../schemas/payment.schema';
+import { checkDisbursementStatus } from "../../schemas/payment.schema";
 import { CheckStatus } from "../../schemas/payment.schema";
 import { AppError } from "../../middleware/errorHandler"
 import { Prisma } from "@prisma/client";
@@ -45,6 +46,16 @@ export class PaymentService {
 
     return payment 
 
+  }
+  public async updateDisbursedStatus(data:checkDisbursementStatus){
+    const {reference,disbursement} = data
+    const disbursed = disbursement
+    await prisma.payment.update({
+      where:{reference},
+      data:{
+        disbursed
+      }
+    })
   }
   public async disburseFunds(data:disburseFundsInput) {
     const { reference } = data;
