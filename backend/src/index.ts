@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import { createServer } from "http";
 import rateLimit from "express-rate-limit";
+import "./modules/payment/cronScript/checkStatus";
 import helmet from "helmet";
 
 import propertyRoutes from "./modules/properties/properties.route";

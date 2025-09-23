@@ -4,9 +4,12 @@ import { prisma } from "../../config/prisma";
 import { paymentCreate } from "../../schemas/payment.schema";
 import {paymentUpdate} from "../../schemas/payment.schema"
 import { disburseFundsInput } from './../../schemas/payment.schema';
+import { checkDisbursementStatus } from "../../schemas/payment.schema";
 import { CheckStatus } from "../../schemas/payment.schema";
 import { AppError } from "../../middleware/errorHandler"
 import { Prisma } from "@prisma/client";
+import cron from "node-cron"
+import { profileService } from "../profile/profile.module";
 export class PaymentService {
   public async create(data: paymentCreate) {
     const {email,amount,reference,status,booking_id,payment_method} = data
@@ -43,6 +46,16 @@ export class PaymentService {
 
     return payment 
 
+  }
+  public async updateDisbursedStatus(data:checkDisbursementStatus){
+    const {reference,disbursement} = data
+    const disbursed = disbursement
+    await prisma.payment.update({
+      where:{reference},
+      data:{
+        disbursed
+      }
+    })
   }
   public async disburseFunds(data:disburseFundsInput) {
     const { reference } = data;
@@ -102,8 +115,10 @@ export class PaymentService {
   if(!recipientWithBank){
     throw new AppError("User has not added bank details",404);
   }
-  const recipientBank = recipientWithBank.bank_accounts?.[0];
- 
+  const recipientBank = recipientWithBank?.bank_accounts;
+ if(!recipientBank){
+  throw new AppError("no reciepient bank given",400)
+ }
   const payload1 ={
     type: "nuban",
     name: recipientBank.account_name,
@@ -156,6 +171,17 @@ public async getStatus(data:CheckStatus){
   }
    
    return statusObject
+}
+
+public async DeleteBooking(data:CheckStatus){
+  const {reference} = data
+  const bookingId = await prisma.payment.findUnique({
+    where:{reference},
+    select:{booking_id:true} 
+  })
+  await prisma.booking.delete({
+    where:{id:bookingId?.booking_id}
+  })
 }
 
 }

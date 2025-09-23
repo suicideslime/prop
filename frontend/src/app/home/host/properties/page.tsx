@@ -203,6 +203,7 @@ export default function HostPropertiesPage() {
                 </div>
               </div>
             ))}
+           
           </div>
         )}
       </div>

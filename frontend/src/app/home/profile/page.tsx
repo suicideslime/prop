@@ -154,7 +154,7 @@ export default function ProfilePage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700">Full Name</label>
-            <div className="mt-1 text-sm text-gray-900">{formData.name || 'Not provided'}</div>
+            <div className="mt-1 text-sm text-gray-900">{user?.name || 'Not provided'}</div>
           </div>
 
           <div>
@@ -162,10 +162,7 @@ export default function ProfilePage() {
             <div className="mt-1 text-sm text-gray-900">{formData.email || 'Not provided'}</div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
-            <div className="mt-1 text-sm text-gray-900">{formData.phone || 'Not provided'}</div>
-          </div>
+         
         </div>
 
         {/* Profile Picture Upload */}
