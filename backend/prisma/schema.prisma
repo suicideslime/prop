@@ -112,7 +112,6 @@ model Payment {
   disbursed              Boolean  @default(false)
   recipientCode          String?
   booking                Booking  @relation(fields: [booking_id], references: [id])
-
   @@map("payments")
 }
 
@@ -215,6 +214,7 @@ model NotificationPreferences {
 enum Role {
   HOST
   USER
+  ADMIN
 }
 
 enum UserRole {

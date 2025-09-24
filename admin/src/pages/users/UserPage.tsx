@@ -27,46 +27,46 @@ export default function UserPage() {
   useEffect(() => {
     // Sample data - replace with your API call
     setData([
-      { 
-        id: "1", 
-        name: "John Doe", 
-        email: "john@example.com", 
-        role: "admin", 
+      {
+        id: "1",
+        name: "John Doe",
+        email: "john@example.com",
+        role: "admin",
         status: "active",
         createdAt: "2025-09-20",
         lastLogin: "2025-09-20"
       },
-      { 
-        id: "2", 
-        name: "Jane Smith", 
-        email: "jane@example.com", 
-        role: "user", 
+      {
+        id: "2",
+        name: "Jane Smith",
+        email: "jane@example.com",
+        role: "user",
         status: "active",
         createdAt: "2025-09-19",
         lastLogin: "2025-09-19"
       },
-      { 
-        id: "3", 
-        name: "Mike Johnson", 
-        email: "mike@example.com", 
-        role: "moderator", 
+      {
+        id: "3",
+        name: "Mike Johnson",
+        email: "mike@example.com",
+        role: "moderator",
         status: "pending",
         createdAt: "2025-09-18"
       },
-      { 
-        id: "4", 
-        name: "Sarah Wilson", 
-        email: "sarah@example.com", 
-        role: "user", 
+      {
+        id: "4",
+        name: "Sarah Wilson",
+        email: "sarah@example.com",
+        role: "user",
         status: "inactive",
         createdAt: "2025-09-17",
         lastLogin: "2025-09-17"
       },
-      { 
-        id: "5", 
-        name: "David Brown", 
-        email: "david@example.com", 
-        role: "admin", 
+      {
+        id: "5",
+        name: "David Brown",
+        email: "david@example.com",
+        role: "admin",
         status: "active",
         createdAt: "2025-09-16",
         lastLogin: "2025-09-20"
@@ -76,11 +76,11 @@ export default function UserPage() {
 
   const handleSort = (key: keyof User) => {
     let direction: 'asc' | 'desc' = 'asc'
-    
+
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
       direction = 'desc'
     }
-    
+
     setSortConfig({ key, direction })
   }
 
@@ -322,7 +322,7 @@ export default function UserPage() {
               Showing {sortedAndFilteredData.length} of {data.length} users
             </span>
             <span>
-              {sortedAndFilteredData.length > 0 && 
+              {sortedAndFilteredData.length > 0 &&
                 `Page 1 of 1`
               }
             </span>

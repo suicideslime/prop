@@ -9,40 +9,42 @@ const prisma = new PrismaClient();
 
 // Pass the transaction reference as a command-line argument
 
- export async function verifyAndUpdatePayment(ref: string) {
-  try {
-    console.log(`🔍 Verifying payment for reference: ${ref}...`);
+export async function verifyAndUpdatePayment(ref: string) {
+    try {
+        console.log(`🔍 Verifying payment for reference: ${ref}...`);
 
-    // Step 1: Verify with Paystack
-    const res = await axios.get(
-      `https://api.paystack.co/transaction/verify/${ref}`,
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, // SECRET key
-        },
-      }
-    );
+        // Step 1: Verify with Paystack
+        const res = await axios.get(
+            `https://api.paystack.co/transaction/verify/${ref}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, // SECRET key
+                },
+            }
+        );
 
-    const paymentData = res.data.data;
+        const paymentData = res.data.data;
 
-    if (paymentData.status === "success") {
-      console.log("✅ Payment confirmed as success. Updating database...");
+        if (paymentData.status === "success") {
+            console.log(
+                "✅ Payment confirmed as success. Updating database..."
+            );
 
-      // Step 2: Update the database
-      await prisma.payment.update({
-        where: { reference: ref },
-        data: { status: "success" },
-      });
+            // Step 2: Update the database
+            await prisma.payment.update({
+                where: { reference: ref },
+                data: { status: "success" },
+            });
 
-      console.log("🎉 Database updated successfully!");
-    } else {
-      console.log(`⚠ Payment status is: ${paymentData.status}. No update done.`);
+            console.log("🎉 Database updated successfully!");
+        } else {
+            console.log(
+                `⚠ Payment status is: ${paymentData.status}. No update done.`
+            );
+        }
+    } catch (err: any) {
+        console.error("❌ Error:", err.response?.data || err.message);
+    } finally {
+        await prisma.$disconnect();
     }
-  } catch (err: any) {
-    console.error("❌ Error:", err.response?.data || err.message);
-  } finally {
-    await prisma.$disconnect();
-  }
 }
-
-

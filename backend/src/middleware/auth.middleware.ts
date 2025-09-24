@@ -50,6 +50,9 @@ export const restrictTo = (...roles: string[]) => {
                 throw new AppError("Not authorized to access this route", 403);
             }
 
+            if (!roles.includes(req.user.role)) {
+                throw new AppError("Not authorized to access this route", 403);
+            }
             next();
         } catch (error) {
             next(error);
