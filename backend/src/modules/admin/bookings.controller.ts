@@ -1,10 +1,10 @@
 // src/routes/admin/users.ts
-import express from "express";
+import express, { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
 const router = express.Router();
 
 // PATCH /admin/bookings/:id/status
-router.patch("/bookings/:id/status", async (req, res) => {
+export const editBooking = async (req: Request, res: Response) => {
     const id = req.params.id;
     const { status } = req.body;
     // validate status in ["pending","confirmed","cancelled","completed","refunded"]
@@ -57,4 +57,4 @@ router.patch("/bookings/:id/status", async (req, res) => {
         });
         return res.json({ data: updated, error: null });
     }
-});
+};

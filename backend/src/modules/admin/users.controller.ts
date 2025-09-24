@@ -1,12 +1,12 @@
 // src/routes/admin/users.ts
-import express from "express";
+import express, { Request, Response } from "express";
 
 import { parsePagination } from "../../utils/pagination";
 import { prisma } from "../../config/prisma";
 const router = express.Router();
 
 // GET /admin/users
-router.get("/", async (req, res) => {
+export const getUsers = async (req: Request, res: Response) => {
     const { page, limit, skip } = parsePagination(req.query);
     const q = req.query.q?.toString();
     const role = req.query.role?.toString();
@@ -43,6 +43,6 @@ router.get("/", async (req, res) => {
         meta: { page, limit, total, pages: Math.ceil(total / limit) },
         error: null,
     });
-});
+};
 
 export default router;

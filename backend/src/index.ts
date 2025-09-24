@@ -17,6 +17,8 @@ import paymentRoutes from "./modules/payment/payment.route";
 
 import { catchError } from "./middleware/error.middleware";
 import socketService from "./modules/socket/socket";
+import { protect, restrictTo } from "./middleware/auth.middleware";
+import route from "./modules/admin/route/admin.route";
 
 dotenv.config();
 
@@ -30,18 +32,17 @@ const port = process.env.PORT || 3001;
 
 // Apply rate limit to all requests
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per window
-  message: {
-    status: 429,
-    message: "Too many requests, please try again later.",
-  },
-  standardHeaders: true, // Return rate limit info in the RateLimit-* headers
-  legacyHeaders: false,  // Disable the X-RateLimit-* headers
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limit each IP to 100 requests per window
+    message: {
+        status: 429,
+        message: "Too many requests, please try again later.",
+    },
+    standardHeaders: true, // Return rate limit info in the RateLimit-* headers
+    legacyHeaders: false, // Disable the X-RateLimit-* headers
 });
 
 app.use(limiter);
-
 
 app.use(
     cors({
@@ -62,6 +63,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/escrow", escrowRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/payment", paymentRoutes);
+app.use("/api/admin", protect, restrictTo("ADMIN"), route);
 
 app.get("/health", (_req, res) => {
     res.json({

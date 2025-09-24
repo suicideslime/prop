@@ -1,11 +1,11 @@
 // src/routes/admin/users.ts
-import express from "express";
+import express, { Request, Response } from "express";
 
 import { parsePagination } from "../../utils/pagination";
 import { prisma } from "../../config/prisma";
 const router = express.Router();
 
-router.get("/properties", async (req, res) => {
+export const properties = async (req: Request, res: Response) => {
     const { page, limit, skip } = parsePagination(req.query);
     const q = req.query.q?.toString();
     const minPrice = parseFloat((req.query.min_price as string) || "0");
@@ -38,4 +38,4 @@ router.get("/properties", async (req, res) => {
         meta: { page, limit, total, pages: Math.ceil(total / limit) },
         error: null,
     });
-});
+};

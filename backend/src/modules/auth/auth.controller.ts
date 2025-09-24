@@ -10,8 +10,8 @@ import { AuthService } from "./auth.services";
 // import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email';
 
 // Generate JWT token
-const generateToken = (userId: string): string => {
-    return jwt.sign({ id: userId }, process.env.JWT_SECRET as string, {
+const generateToken = (userId: string, role: string | null = ""): string => {
+    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET as string, {
         expiresIn: 24 * 60 * 60, // 24 hours
     });
 };
@@ -24,7 +24,7 @@ export class AuthController {
             try {
                 const validatedData = registerSchema.parse(req.body);
                 const data = await this.authService.createUser(validatedData);
-                const token = generateToken(data.id);
+                const token = generateToken(data.id, data.role);
                 res.status(201).json({
                     status: "success",
                     data: {
@@ -45,7 +45,7 @@ export class AuthController {
                 const validatedData = loginSchema.parse(req.body);
                 // Check if user exists
                 const user = await this.authService.login(validatedData);
-                const token = generateToken(user.id);
+                const token = generateToken(user.id,user.role);
 
                 res.status(200).json({
                     status: "success",
@@ -100,7 +100,7 @@ export class AuthController {
                 }
 
                 // ✅ Generate JWT (same logic as your normal login)
-                const token = generateToken(user.id);
+                const token = generateToken(user.id, user.role);
 
                 res.status(200).json({
                     status: "success",

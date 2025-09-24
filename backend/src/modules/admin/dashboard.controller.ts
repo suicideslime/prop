@@ -1,11 +1,11 @@
 // src/routes/admin/users.ts
-import express from "express";
+import express, { Request, Response } from "express";
 
 import { parsePagination } from "../../utils/pagination";
 import { prisma } from "../../config/prisma";
 const router = express.Router();
 
-router.get("/dashboard/metrics", async (req, res) => {
+export const metrics = async (req: Request, res: Response) => {
     const from = req.query.from
         ? new Date(req.query.from as string)
         : new Date(Date.now() - 30 * 24 * 3600 * 1000);
@@ -35,4 +35,4 @@ router.get("/dashboard/metrics", async (req, res) => {
         },
         error: null,
     });
-});
+};
