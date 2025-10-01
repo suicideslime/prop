@@ -9,12 +9,13 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   signup: (name: string, email: string, password: string, role: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: { name?: string; avatar?: string }) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
-  googleSignIn: ({ email, name, picture, uid }) => Promise<void>
+  googleSignIn: ({ email, name, picture, uid }) => Promise<void>;
+  token:string |null
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -24,6 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [token,setToken]= useState<string|null>(null)
   const router = useRouter();
 
   useEffect(() => {
@@ -60,7 +62,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const response = await authService.login(email, password);
       setUser(response.user);
+      setToken(response.token)
       setIsLoggedIn(true);
+      return response.user
+    
     } catch (error: any) {
       console.error('Login error:', error);
       const errorMessage = error.response?.data?.message || error.message || 'Login failed. Please try again.';
@@ -138,7 +143,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         changePassword,
         isLoggedIn,
-        googleSignIn
+        googleSignIn,
+        token
       }}
     >
       {children}

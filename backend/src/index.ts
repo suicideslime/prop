@@ -43,10 +43,15 @@ const limiter = rateLimit({
 });
 
 app.use(limiter);
+console.log("Allowed Origins:", process.env.FRONTEND_URL, process.env.ADMIN_URL);
+const allowedOrigins =[
+    process.env.FRONTEND_URL || "",
+    process.env.ADMIN_URL || ""
+]
 
 app.use(
     cors({
-        origin: process.env.FRONTEND_URL || "*",
+        origin:allowedOrigins ,
         credentials: true,
     })
 );

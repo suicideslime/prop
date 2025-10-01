@@ -26,9 +26,18 @@ export default function LoginPage() {
     e.preventDefault();
     setIsPending(true);
     try {
-      await login(formData.email, formData.password);
+      const user = await login(formData.email, formData.password);
+      console.log(user)
+      if(user?.role === "ADMIN"){
+       const token =localStorage.getItem("token")
+        // console.log(token)
+        window.location.href=`${process.env.NEXT_PUBLIC_ADMIN_URL_LINK}?token=${token}`
+      }else{
+        router.push("/home")
+      }
       toast.success("User verified");
-      router.push("/home");
+
+   
     } catch (err: any) {
       console.log(err, "rr");
       toast.error(err?.message);
