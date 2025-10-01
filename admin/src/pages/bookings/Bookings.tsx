@@ -500,9 +500,7 @@ export default function BookingsPage() {
                 <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
                   Status
                 </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-24">
-                  Source
-                </th>
+               
                 <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
                   Actions
                 </th>
@@ -588,12 +586,7 @@ export default function BookingsPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="p-4 whitespace-nowrap text-center">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getSourceStyles(booking.source)}`}>
-                        {booking.source === 'booking_com' ? 'Booking.com' : 
-                         booking.source.charAt(0).toUpperCase() + booking.source.slice(1).replace('_', ' ')}
-                      </span>
-                    </td>
+                   
                     <td className="p-4 whitespace-nowrap">
                       <div className="flex items-center justify-center gap-2">
                         <button className="p-1 hover:bg-gray-100 rounded">
