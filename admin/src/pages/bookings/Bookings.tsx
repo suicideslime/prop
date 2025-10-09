@@ -5,20 +5,16 @@ import {
   ChevronUp,
   ChevronDown,
   Search,
-  Plus,
-  Filter,
   Calendar,
-  Users,
-  Clock,
   CheckCircle,
   XCircle,
+  Clock,
   Eye,
   Edit,
   Trash2,
   MoreHorizontal,
 } from "lucide-react"
-import {useBookings} from "@/hooks/useBookings"
-import axios from "axios"
+import { useBookings } from "@/hooks/useBookings"
 
 // Booking type (matches UI needs)
 export type Booking = {
@@ -40,17 +36,74 @@ export type Booking = {
 
 type SortConfig = { key: keyof Booking; direction: "asc" | "desc" } | null
 
-// Fetch bookings from backend
-
+// Mock data for demonstration
+const mockBookingsData = {
+  data: [
+    {
+      id: "BK001",
+      user: { full_name: "John Doe", email: "john@example.com" },
+      property: {
+        title: "Luxury Villa",
+        location: "Lagos, Nigeria",
+        images: [
+          "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=400",
+        ],
+      },
+      check_in: "2025-10-15",
+      check_out: "2025-10-20",
+      total_price: 450000,
+      payment: { amount: 450000, status: "successful" },
+      status: "confirmed",
+      created_at: "2025-10-01",
+    },
+    {
+      id: "BK002",
+      user: { full_name: "Jane Smith", email: "jane@example.com" },
+      property: {
+        title: "Beach House",
+        location: "Abuja, Nigeria",
+        images: [
+          "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400",
+        ],
+      },
+      check_in: "2025-10-12",
+      check_out: "2025-10-14",
+      total_price: 180000,
+      payment: { amount: 90000, status: "partial" },
+      status: "pending",
+      created_at: "2025-10-03",
+    },
+    {
+      id: "BK003",
+      user: { full_name: "Mike Johnson", email: "mike@example.com" },
+      property: {
+        title: "City Apartment",
+        location: "Port Harcourt, Nigeria",
+        images: [
+          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400",
+        ],
+      },
+      check_in: "2025-10-10",
+      check_out: "2025-10-12",
+      total_price: 120000,
+      payment: { amount: 120000, status: "successful" },
+      status: "checked_in",
+      created_at: "2025-09-28",
+    },
+  ],
+}
 
 export default function BookingsPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [sortConfig, setSortConfig] = useState<SortConfig>(null)
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [currentPage, setCurrentPage] = useState(1)
   const {bookings:data,isLoading,isError}= useBookings()
-  console.log(data)
+  const pageSize = 7
 
-
+  // Simulating hook data - replace with your actual useBookings hook
+  // const data = mockBookingsData
+  // const isLoading = false
 
   // Map backend → Booking type
   const mappedData: Booking[] = useMemo(() => {
@@ -60,13 +113,10 @@ export default function BookingsPage() {
         (new Date(b.check_out).getTime() - new Date(b.check_in).getTime()) /
         (1000 * 60 * 60 * 24)
 
-      // map payment status
       let paymentStatus: Booking["paymentStatus"] = "pending"
       if (b.payment?.status === "successful") paymentStatus = "paid"
       else if (b.payment?.status === "partial") paymentStatus = "partial"
-      else paymentStatus = "pending"
 
-      // map booking status
       let status: Booking["status"] = "pending"
       switch (b.status) {
         case "confirmed":
@@ -104,27 +154,39 @@ export default function BookingsPage() {
     })
   }, [data])
 
+  // Stats
+  const stats = useMemo(
+    () => ({
+      total: mappedData.length,
+      confirmed: mappedData.filter((b) => b.status === "confirmed").length,
+      checkedIn: mappedData.filter((b) => b.status === "checked_in").length,
+      pending: mappedData.filter((b) => b.status === "pending").length,
+    }),
+    [mappedData]
+  )
+
   // Sorting + Filtering + Searching
   const sortedAndFilteredData = useMemo(() => {
     let filteredData = mappedData
 
-    // search
     if (searchTerm) {
       filteredData = filteredData.filter(
         (booking) =>
-          booking.guestName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          booking.guestName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
           booking.property.toLowerCase().includes(searchTerm.toLowerCase()) ||
           booking.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
           booking.id.toLowerCase().includes(searchTerm.toLowerCase())
       )
     }
 
-    // status filter
     if (statusFilter !== "all") {
-      filteredData = filteredData.filter((booking) => booking.status === statusFilter)
+      filteredData = filteredData.filter(
+        (booking) => booking.status === statusFilter
+      )
     }
 
-    // sorting
     if (sortConfig) {
       filteredData = [...filteredData].sort((a, b) => {
         const aValue = a[sortConfig.key]
@@ -138,6 +200,13 @@ export default function BookingsPage() {
     return filteredData
   }, [mappedData, searchTerm, sortConfig, statusFilter])
 
+  // Pagination
+  const totalPages = Math.ceil(sortedAndFilteredData.length / pageSize)
+  const paginatedData = sortedAndFilteredData.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  )
+
   const handleSort = (key: keyof Booking) => {
     let direction: "asc" | "desc" = "asc"
     if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
@@ -146,24 +215,38 @@ export default function BookingsPage() {
     setSortConfig({ key, direction })
   }
 
-  if (isLoading) return <p>Loading bookings...</p>
-  if (isError) return <p>Failed to load bookings.</p>
+  if (isLoading) return <div>Loading bookings...</div>
+  if (isError) return <div>Error loading bookings</div>
 
   return (
-    <div className="p-4">
-      {/* 🔍 Search + Filter */}
-      <div className="flex items-center gap-2 mb-4">
-        <Search className="w-4 h-4" />
+    <div className="p-4 space-y-6">
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Total Bookings" value={stats.total} icon={<Calendar />} />
+        <StatCard label="Confirmed" value={stats.confirmed} icon={<CheckCircle />} />
+        <StatCard label="Checked In" value={stats.checkedIn} icon={<Clock />} />
+        <StatCard label="Pending" value={stats.pending} icon={<XCircle />} />
+      </div>
+
+      {/* Search & Filter */}
+      <div className="flex items-center gap-2">
+        <Search className="w-4 h-4 text-gray-500" />
         <input
           type="text"
           placeholder="Search bookings..."
+          className="border p-2 rounded flex-1"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="border rounded p-2 flex-1"
+          onChange={(e) => {
+            setSearchTerm(e.target.value)
+            setCurrentPage(1)
+          }}
         />
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value)
+            setCurrentPage(1)
+          }}
           className="border rounded p-2"
         >
           <option value="all">All Statuses</option>
@@ -175,53 +258,180 @@ export default function BookingsPage() {
         </select>
       </div>
 
-      {/* 📊 Table */}
-      <table className="w-full border-collapse">
-        <thead>
-          <tr>
-            <th onClick={() => handleSort("guestName")} className="cursor-pointer">
-              Guest{" "}
-              {sortConfig?.key === "guestName" &&
-                (sortConfig.direction === "asc" ? (
-                  <ChevronUp className="inline w-3 h-3" />
-                ) : (
-                  <ChevronDown className="inline w-3 h-3" />
-                ))}
-            </th>
-            <th>Property</th>
-            <th>Check-in</th>
-            <th>Check-out</th>
-            <th>Status</th>
-            <th>Total</th>
-            <th>Paid</th>
-            <th>Payment</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortedAndFilteredData.map((b) => (
-            <tr key={b.id} className="border-t">
-              <td>{b.guestName}</td>
-              <td className="flex items-center gap-2">
-                {b.image && <img src={b.image} alt={b.property} className="w-10 h-10 rounded" />}
-                {b.property}
-              </td>
-              <td>{new Date(b.checkIn).toLocaleDateString()}</td>
-              <td>{new Date(b.checkOut).toLocaleDateString()}</td>
-              <td>{b.status}</td>
-              <td>₦{b.totalAmount.toLocaleString()}</td>
-              <td>₦{b.amountPaid.toLocaleString()}</td>
-              <td>{b.paymentStatus}</td>
-              <td className="flex gap-2">
-                <Eye className="w-4 h-4 cursor-pointer" />
-                <Edit className="w-4 h-4 cursor-pointer" />
-                <Trash2 className="w-4 h-4 cursor-pointer text-red-500" />
-                <MoreHorizontal className="w-4 h-4 cursor-pointer" />
-              </td>
+      {/* Table */}
+      <div className="overflow-x-auto border rounded-lg">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-50 border-b">
+              <Th label="Guest" sortKey="guestName" requestSort={handleSort} sortConfig={sortConfig} />
+              <th className="text-left p-3">Property</th>
+              <Th label="Check-in" sortKey="checkIn" requestSort={handleSort} sortConfig={sortConfig} />
+              <Th label="Check-out" sortKey="checkOut" requestSort={handleSort} sortConfig={sortConfig} />
+              <Th label="Status" sortKey="status" requestSort={handleSort} sortConfig={sortConfig} />
+              <Th label="Total" sortKey="totalAmount" requestSort={handleSort} sortConfig={sortConfig} />
+              <Th label="Payment" sortKey="paymentStatus" requestSort={handleSort} sortConfig={sortConfig} />
+              <th className="text-left p-3">Actions</th>
             </tr>
+          </thead>
+          <tbody>
+            {paginatedData.map((booking) => (
+              <tr key={booking.id} className="border-b hover:bg-gray-50 text-left">
+                <td className="p-3">
+                  <div>
+                    <div className="font-medium">{booking.guestName}</div>
+                    <div className="text-xs text-gray-500">{booking.email}</div>
+                  </div>
+                </td>
+                <td className="p-3">
+                  <div className="flex items-center gap-2">
+                    {booking.image && (
+                      <img
+                        src={booking.image}
+                        alt={booking.property}
+                        className="w-10 h-10 rounded object-cover"
+                      />
+                    )}
+                    <div>
+                      <div className="font-medium">{booking.property}</div>
+                      <div className="text-xs text-gray-500">{booking.propertyAddress}</div>
+                    </div>
+                  </div>
+                </td>
+                <td className="p-3">{new Date(booking.checkIn).toLocaleDateString()}</td>
+                <td className="p-3">{new Date(booking.checkOut).toLocaleDateString()}</td>
+                <td className="p-3">
+                  <span
+                    className={`px-2 py-1 rounded text-xs ${
+                      booking.status === "confirmed"
+                        ? "bg-blue-100 text-blue-800"
+                        : booking.status === "checked_in"
+                        ? "bg-green-100 text-green-800"
+                        : booking.status === "checked_out"
+                        ? "bg-gray-100 text-gray-800"
+                        : booking.status === "cancelled"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-yellow-100 text-yellow-800"
+                    }`}
+                  >
+                    {booking.status.replace("_", " ")}
+                  </span>
+                </td>
+                <td className="p-3">₦{booking.totalAmount.toLocaleString()}</td>
+                <td className="p-3">
+                  <span
+                    className={`px-2 py-1 rounded text-xs ${
+                      booking.paymentStatus === "paid"
+                        ? "bg-green-100 text-green-800"
+                        : booking.paymentStatus === "partial"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {booking.paymentStatus}
+                  </span>
+                </td>
+                <td className="p-3 flex items-center gap-2">
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Eye className="w-4 h-4" />
+                  </button>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {paginatedData.length === 0 && (
+          <div className="text-center p-4 text-gray-500">No bookings found</div>
+        )}
+      </div>
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-4">
+          <button
+            className="px-3 py-1 border rounded disabled:opacity-50"
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+          >
+            Previous
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => (
+            <button
+              key={i}
+              className={`px-3 py-1 border rounded ${
+                currentPage === i + 1 ? "bg-blue-500 text-white" : ""
+              }`}
+              onClick={() => setCurrentPage(i + 1)}
+            >
+              {i + 1}
+            </button>
           ))}
-        </tbody>
-      </table>
+
+          <button
+            className="px-3 py-1 border rounded disabled:opacity-50"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   )
 }
+
+// 📊 Small UI Components
+const StatCard = ({
+  label,
+  value,
+  icon,
+}: {
+  label: string
+  value: number
+  icon: React.ReactNode
+}) => (
+  <div className="bg-white p-4 rounded-lg shadow flex items-center gap-3">
+    <div className="p-2 bg-gray-100 rounded">{icon}</div>
+    <div>
+      <div className="text-sm text-gray-500">{label}</div>
+      <div className="text-xl font-semibold">{value}</div>
+    </div>
+  </div>
+)
+
+const Th = ({
+  label,
+  sortKey,
+  requestSort,
+  sortConfig,
+}: {
+  label: string
+  sortKey: keyof Booking
+  requestSort: (key: keyof Booking) => void
+  sortConfig: { key: keyof Booking; direction: "asc" | "desc" } | null
+}) => (
+  <th
+    className="text-left p-3 cursor-pointer select-none"
+    onClick={() => requestSort(sortKey)}
+  >
+    <div className="flex items-center gap-1">
+      {label}
+      {sortConfig?.key === sortKey &&
+        (sortConfig.direction === "asc" ? (
+          <ChevronUp className="w-4 h-4" />
+        ) : (
+          <ChevronDown className="w-4 h-4" />
+        ))}
+    </div>
+  </th>
+)
