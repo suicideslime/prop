@@ -136,12 +136,12 @@ export const Navigation = () => {
                   >
                     {picture ? (
                       <div className="w-8 h-8 relative rounded-full overflow-hidden border">
-                        <Image
+                        {/* <Image
                           src={picture || '/default-avatar.png'}
                           alt="Profile"
                           fill
                           className="object-cover"
-                        />
+                        /> */}
                       </div>
 
                     ) : (

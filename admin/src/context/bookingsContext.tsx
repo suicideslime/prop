@@ -8,12 +8,12 @@ import type { BookingsPropsType } from "@/types/bookings";
   BookingsPropsType | undefined
 >(undefined);
 export const BookingsProvider = ({ children }: { children: ReactNode }) => {
-  const { data: bookings, isLoading } = useQuery({
+  const { data: bookings, isLoading,isError } = useQuery({
     queryKey: ["bookings"],
     queryFn: async () => getAllBookings(),
   });
   return (
-    <BookingsContext.Provider value={{ bookings, isLoading }}>
+    <BookingsContext.Provider value={{ bookings, isLoading,isError }}>
       {children}
     </BookingsContext.Provider>
   );

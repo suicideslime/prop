@@ -10,6 +10,7 @@ import { PaymentsProvider } from "./context/paymentsContext"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { QueryClient } from "@tanstack/react-query"
 import { PropertyProvider } from "./context/PropertyContext"
+import {AnalyticsProvider} from "./context/analyticContext"
 const queryClient =new QueryClient()
 const params = new URLSearchParams(window.location.search)
 const token = params.get("token")
@@ -22,6 +23,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <UsersProvider>
+          <AnalyticsProvider>
           <PropertyProvider>
           <BookingsProvider>
             <PaymentsProvider>
@@ -29,6 +31,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
    </PaymentsProvider>
    </BookingsProvider>
    </PropertyProvider>
+   </AnalyticsProvider>
    </UsersProvider>
    </AuthProvider>
    </QueryClientProvider>

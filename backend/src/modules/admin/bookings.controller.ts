@@ -58,3 +58,10 @@ export const editBooking = async (req: Request, res: Response) => {
         return res.json({ data: updated, error: null });
     }
 };
+
+export const getBookings = async (req: Request, res: Response) => {
+    const bookings = await prisma.booking.findMany({
+        include: { property: true, user: true, payment: true },
+    });
+    return res.json({ data: bookings, error: null });
+}

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useAnalytics } from "@/hooks/useAnalytics"
 import { 
   BarChart,
   Bar,
@@ -46,6 +47,10 @@ import {
 
 export default function ReportsPage() {
   const [dateRange, setDateRange] = useState<string>("this_month")
+  const {analyticsData} = useAnalytics()
+
+
+  console.log(analyticsData)
   const [reportType, setReportType] = useState<string>("overview")
   const [loading, setLoading] = useState(false)
   const [selectedMetric, setSelectedMetric] = useState<string>("revenue")
@@ -337,7 +342,7 @@ export default function ReportsPage() {
                   <Star className="w-4 h-4 text-yellow-600" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Avg Rating</p>
+                  <p className="text-sm text-gray-600">New Customers</p>
                   <p className="text-lg font-bold text-yellow-600">{stats.avgRating}</p>
                   <p className="text-xs text-gray-500">245 reviews</p>
                 </div>

@@ -88,7 +88,7 @@ export default function PropertyPage() {
       )
     }
 
-    if (sortConfig) {
+    if (sortConfig) { 
       filteredData = [...filteredData].sort((a, b) => {
         const aValue = a[sortConfig.key]
         const bValue = b[sortConfig.key]
