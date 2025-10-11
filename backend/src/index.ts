@@ -27,31 +27,29 @@ export const server = createServer(app);
 
 socketService.init(server);
 
-// const socket =
 const port = process.env.PORT || 3001;
 
-// Apply rate limit to all requests
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per window
+    windowMs: 15 * 60 * 1000,
+    max: 100,
     message: {
         status: 429,
         message: "Too many requests, please try again later.",
     },
-    standardHeaders: true, // Return rate limit info in the RateLimit-* headers
-    legacyHeaders: false, // Disable the X-RateLimit-* headers
+    standardHeaders: true,
+    legacyHeaders: false,
 });
 
 app.use(limiter);
-console.log("Allowed Origins:", process.env.FRONTEND_URL, process.env.ADMIN_URL);
-const allowedOrigins =[
+
+const allowedOrigins = [
     process.env.FRONTEND_URL || "",
-    process.env.ADMIN_URL || ""
-]
+    process.env.ADMIN_URL || "",
+];
 
 app.use(
     cors({
-        origin:allowedOrigins ,
+        origin: "*",
         credentials: true,
     })
 );
