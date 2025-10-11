@@ -2,7 +2,7 @@ export interface User {
     id: string;
     full_name?: string;
     email: string;
-    role: "user" | "host";
+    role: "USER" | "ADMIN";
     phone?: string;
     bio?: string;
     createdAt: string;

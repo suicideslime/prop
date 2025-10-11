@@ -1,334 +1,239 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useMemo } from "react"
-import { ChevronUp, ChevronDown, Search, UserPlus, Edit, Trash2, MoreHorizontal, Shield, User } from "lucide-react"
+import React, { useState, useMemo } from "react";
+import {
+  ChevronUp,
+  ChevronDown,
+  Search,
+  UserPlus,
+  Edit,
+  Trash2,
+  MoreHorizontal,
+  Shield,
+  User,
+} from "lucide-react";
+import { useUsers } from "@/hooks/useUsers";
+import { useAuth } from "@/hooks/useAuth";
 
-// User type definition
-export type User = {
-  id: string
-  name: string
-  email: string
-  role: "admin" | "user" | "moderator"
-  status: "active" | "inactive" | "pending"
-  createdAt: string
-  lastLogin?: string
-}
+type UserType = {
+  id: string;
+  full_name: string;
+  email: string;
+  role: string;
+  is_active: boolean;
+};
 
-type SortConfig = {
-  key: keyof User
-  direction: 'asc' | 'desc'
-} | null
+const UserPage = () => {
+  const { allUsers, isLoading: usersLoading, error } = useUsers();
+  const { user } = useAuth();
 
-export default function UserPage() {
-  const [data, setData] = useState<User[]>([])
-  const [searchTerm, setSearchTerm] = useState("")
-  const [sortConfig, setSortConfig] = useState<SortConfig>(null)
+  // ✅ Normalize into array
+  const usersArray: UserType[] = Array.isArray(allUsers)
+    ? allUsers
+    : Array.isArray(allUsers?.data)
+    ? allUsers.data
+    : [];
 
-  useEffect(() => {
-    // Sample data - replace with your API call
-    setData([
-      { 
-        id: "1", 
-        name: "John Doe", 
-        email: "john@example.com", 
-        role: "admin", 
-        status: "active",
-        createdAt: "2025-09-20",
-        lastLogin: "2025-09-20"
-      },
-      { 
-        id: "2", 
-        name: "Jane Smith", 
-        email: "jane@example.com", 
-        role: "user", 
-        status: "active",
-        createdAt: "2025-09-19",
-        lastLogin: "2025-09-19"
-      },
-      { 
-        id: "3", 
-        name: "Mike Johnson", 
-        email: "mike@example.com", 
-        role: "moderator", 
-        status: "pending",
-        createdAt: "2025-09-18"
-      },
-      { 
-        id: "4", 
-        name: "Sarah Wilson", 
-        email: "sarah@example.com", 
-        role: "user", 
-        status: "inactive",
-        createdAt: "2025-09-17",
-        lastLogin: "2025-09-17"
-      },
-      { 
-        id: "5", 
-        name: "David Brown", 
-        email: "david@example.com", 
-        role: "admin", 
-        status: "active",
-        createdAt: "2025-09-16",
-        lastLogin: "2025-09-20"
-      },
-    ])
-  }, [])
+  const [sortConfig, setSortConfig] = useState<{ key: keyof UserType; direction: "asc" | "desc" } | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 7; // 👈 change page size as needed
 
-  const handleSort = (key: keyof User) => {
-    let direction: 'asc' | 'desc' = 'asc'
-    
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc'
-    }
-    
-    setSortConfig({ key, direction })
-  }
-
-  const sortedAndFilteredData = useMemo(() => {
-    let filteredData = data
-
-    // Filter by search term
-    if (searchTerm) {
-      filteredData = data.filter(user =>
-        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.status.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    }
-
-    // Sort data
-    if (sortConfig) {
-      filteredData = [...filteredData].sort((a, b) => {
-        const aValue = a[sortConfig.key]
-        const bValue = b[sortConfig.key]
-
-        if (aValue < bValue) {
-          return sortConfig.direction === 'asc' ? -1 : 1
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'asc' ? 1 : -1
-        }
-        return 0
-      })
-    }
-
-    return filteredData
-  }, [data, searchTerm, sortConfig])
-
+  // Stats
   const stats = {
-    total: data.length,
-    active: data.filter(user => user.status === "active").length,
-    pending: data.filter(user => user.status === "pending").length,
-    admins: data.filter(user => user.role === "admin").length,
-  }
+    total: usersArray.length,
+    active: usersArray.filter((u) => u.is_active).length,
+    inactive: usersArray.filter((u) => !u.is_active).length,
+    admins: usersArray.filter((u) => u.role === "ADMIN").length,
+  };
 
-  const getSortIcon = (columnKey: keyof User) => {
-    if (!sortConfig || sortConfig.key !== columnKey) {
-      return null
-    }
-    return sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
-  }
+  // Filter + Sort
+  const sortedAndFilteredData = useMemo(() => {
+    let filteredData = [...usersArray];
 
-  const getRoleStyles = (role: string) => {
-    const styles = {
-      admin: "bg-red-100 text-red-800 border-red-200",
-      moderator: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      user: "bg-green-100 text-green-800 border-green-200"
+    if (searchTerm) {
+      filteredData = filteredData.filter(
+        (user) =>
+          user.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (user.is_active ? "active" : "inactive")
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())
+      );
     }
-    return styles[role as keyof typeof styles]
-  }
 
-  const getStatusStyles = (status: string) => {
-    const styles = {
-      active: "bg-green-100 text-green-800",
-      inactive: "bg-gray-100 text-gray-800",
-      pending: "bg-yellow-100 text-yellow-800"
+    if (sortConfig) {
+      filteredData.sort((a, b) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
     }
-    return styles[status as keyof typeof styles]
-  }
+
+    return filteredData;
+  }, [usersArray, searchTerm, sortConfig]);
+
+  // ✅ Pagination
+  const totalPages = Math.ceil(sortedAndFilteredData.length / pageSize);
+  const paginatedData = sortedAndFilteredData.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const requestSort = (key: keyof UserType) => {
+    let direction: "asc" | "desc" = "asc";
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    setSortConfig({ key, direction });
+  };
+
+  if (usersLoading) return <div>Loading users...</div>;
+  if (error) return <div>Error loading users</div>;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Users</h1>
-          <p className="text-gray-600 mt-1">Manage your application users</p>
-        </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors">
-          <UserPlus className="w-4 h-4" />
-          Add User
-        </button>
+    <div className="p-4 space-y-6">
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Total Users" value={stats.total} icon={<User />} />
+        <StatCard label="Active Users" value={stats.active} icon={<ChevronUp />} />
+        <StatCard label="Inactive Users" value={stats.inactive} icon={<ChevronDown />} />
+        <StatCard label="Admins" value={stats.admins} icon={<Shield />} />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <User className="w-4 h-4 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Total Users</p>
-              <p className="text-2xl font-bold">{stats.total}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-              <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold">{stats.active}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-              <div className="w-2 h-2 bg-yellow-600 rounded-full"></div>
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Pending</p>
-              <p className="text-2xl font-bold">{stats.pending}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
-              <Shield className="w-4 h-4 text-red-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Admins</p>
-              <p className="text-2xl font-bold">{stats.admins}</p>
-            </div>
-          </div>
-        </div>
+      {/* Search */}
+      <div className="flex items-center gap-2">
+        <Search className="w-4 h-4 text-gray-500" />
+        <input
+          type="text"
+          placeholder="Search users..."
+          className="border p-2 rounded w-full"
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1); // reset to first page when searching
+          }}
+        />
       </div>
 
-      {/* Search and Filters */}
-      <div className="bg-white rounded-lg border shadow-sm">
-        <div className="p-4 border-b">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border rounded-lg w-full max-w-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Search users..."
-            />
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b bg-gray-50">
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  <button
-                    className="flex items-center gap-1 hover:text-blue-600"
-                    onClick={() => handleSort('name')}
+      {/* Table */}
+      <div className="overflow-x-auto border rounded-lg">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-50 border-b">
+              <Th label="Name" sortKey="full_name" requestSort={requestSort} sortConfig={sortConfig} />
+              <Th label="Email" sortKey="email" requestSort={requestSort} sortConfig={sortConfig} />
+              <Th label="Role" sortKey="role" requestSort={requestSort} sortConfig={sortConfig} />
+              <Th label="Status" sortKey="is_active" requestSort={requestSort} sortConfig={sortConfig} />
+              <th className="text-left p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedData.map((user) => (
+              <tr key={user.id} className="border-b hover:bg-gray-50 text-left">
+                <td className="p-3">{user.full_name}</td>
+                <td className="p-3">{user.email}</td>
+                <td className="p-3">{user.role}</td>
+                <td className="p-3">
+                  <span
+                    className={`px-2 py-1 rounded text-xs ${
+                      user.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                    }`}
                   >
-                    Name
-                    {getSortIcon('name')}
+                    {user.is_active ? "Active" : "Inactive"}
+                  </span>
+                </td>
+                <td className="p-3 flex items-center gap-2">
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Edit className="w-4 h-4" />
                   </button>
-                </th>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  Email
-                </th>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  Role
-                </th>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  Status
-                </th>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  <button
-                    className="flex items-center gap-1 hover:text-blue-600"
-                    onClick={() => handleSort('createdAt')}
-                  >
-                    Created
-                    {getSortIcon('createdAt')}
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <Trash2 className="w-4 h-4" />
                   </button>
-                </th>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900">
-                  Actions
-                </th>
+                  <button className="p-1 hover:bg-gray-100 rounded">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {sortedAndFilteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-8 text-center text-gray-500">
-                    No users found
-                  </td>
-                </tr>
-              ) : (
-                sortedAndFilteredData.map((user) => (
-                  <tr key={user.id} className="border-b hover:bg-gray-50 transition-colors">
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                          <User className="w-4 h-4 text-blue-600" />
-                        </div>
-                        <span className="font-medium">{user.name}</span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <span className="text-gray-600">{user.email}</span>
-                    </td>
-                    <td className="p-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleStyles(user.role)}`}>
-                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                      </span>
-                    </td>
-                    <td className="p-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusStyles(user.status)}`}>
-                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-                      </span>
-                    </td>
-                    <td className="p-4">
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-2">
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <Edit className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <MoreHorizontal className="w-4 h-4 text-gray-600" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
 
-        {/* Footer */}
-        <div className="p-4 border-t bg-gray-50">
-          <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>
-              Showing {sortedAndFilteredData.length} of {data.length} users
-            </span>
-            <span>
-              {sortedAndFilteredData.length > 0 && 
-                `Page 1 of 1`
-              }
-            </span>
-          </div>
-        </div>
+        {paginatedData.length === 0 && (
+          <div className="text-center p-4 text-gray-500">No users found</div>
+        )}
       </div>
+
+      {/* ✅ Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-4">
+          <button
+            className="px-3 py-1 border rounded disabled:opacity-50"
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+          >
+            Previous
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => (
+            <button
+              key={i}
+              className={`px-3 py-1 border rounded ${
+                currentPage === i + 1 ? "bg-blue-500 text-white" : ""
+              }`}
+              onClick={() => setCurrentPage(i + 1)}
+            >
+              {i + 1}
+            </button>
+          ))}
+
+          <button
+            className="px-3 py-1 border rounded disabled:opacity-50"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
+
+const StatCard = ({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) => (
+  <div className="bg-white p-4 rounded-lg shadow flex items-center gap-3">
+    <div className="p-2 bg-gray-100 rounded">{icon}</div>
+    <div>
+      <div className="text-sm text-gray-500">{label}</div>
+      <div className="text-xl font-semibold">{value}</div>
+    </div>
+  </div>
+);
+
+const Th = ({
+  label,
+  sortKey,
+  requestSort,
+  sortConfig,
+}: {
+  label: string;
+  sortKey: keyof UserType;
+  requestSort: (key: keyof UserType) => void;
+  sortConfig: { key: keyof UserType; direction: "asc" | "desc" } | null;
+}) => (
+  <th
+    className="text-left p-3 cursor-pointer select-none"
+    onClick={() => requestSort(sortKey)}
+  >
+    <div className="flex items-center gap-1">
+      {label}
+      {sortConfig?.key === sortKey &&
+        (sortConfig.direction === "asc" ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />)}
+    </div>
+  </th>
+);
+
+export default UserPage;

@@ -107,7 +107,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       const response = await api.post('/login', { email, password });
       const { user, token,status,message } = response.data || response;
-
+        console.log
       
       console.log('Login response:', response);
       
@@ -115,7 +115,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error(message || 'Login failed');
       }
       
-      
+    
       if (!token || !user) {
         throw new Error('Invalid login response - missing token or user data');
       }

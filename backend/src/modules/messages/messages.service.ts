@@ -35,7 +35,6 @@ export default class MessageService {
                 last_message_at: new Date(),
             },
         });
-
         const message = await prisma.message.create({
             data: {
                 conversation_id: conversation.id,

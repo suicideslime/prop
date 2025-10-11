@@ -1,292 +1,318 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useMemo } from "react"
-import { 
-  ChevronUp, 
-  ChevronDown, 
-  Search, 
-  Plus, 
-  Download, 
+import { useState, useMemo } from "react";
+import { usePayment } from "@/hooks/usePayment";
+import {
+  ChevronUp,
+  ChevronDown,
+  Search,
   Filter,
-  Calendar,
-  DollarSign,
-  CreditCard,
-  TrendingUp,
   CheckCircle,
   AlertCircle,
-  Clock,
-  XCircle,
-  Eye,
+  Clock,Plus,
+  DollarSign,TrendingUp,  XCircle,
+  Eye,CreditCard,
+  Calendar,
   MoreHorizontal,
-  ArrowUpRight,
-  ArrowDownRight
-} from "lucide-react"
+  Download
+} from "lucide-react";
 
-// Payment type definition
+// Backend Response Type
+export type BackendPayment = {
+  id: string;
+  booking_id: string;
+  amount: number;
+  currency: string;
+  payment_method: string;
+  status: string;
+  payment_intent_id: string | null;
+  payment_method_details: string | null;
+  refund_amount: number | null;
+  refund_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  reference: string;
+  email: string;
+  disbursed: boolean;
+  recipientCode: string | null;
+};
+
+// UI Payment Type
 export type Payment = {
-  id: string
-  tenant: string
-  property: string
-  propertyAddress: string
-  amount: number
-  dueDate: string
-  paidDate?: string
-  status: "paid" | "pending" | "overdue" | "cancelled"
-  type: "rent" | "deposit" | "utilities" | "maintenance" | "late_fee"
-  paymentMethod?: "bank_transfer" | "credit_card" | "cash" | "check"
-  transactionId?: string
-  createdAt: string
-  notes?: string
-}
+  id: string;
+  tenant: string;
+  property: string;
+  propertyAddress: string;
+  amount: number;
+  dueDate: string;
+  paidDate?: string;
+  status: "paid" | "pending" | "overdue" | "cancelled";
+  type: "rent" | "deposit" | "utilities" | "maintenance" | "late_fee";
+  paymentMethod?: "bank_transfer" | "credit_card" | "cash" | "check" | "paystack";
+  transactionId?: string;
+  createdAt: string;
+  notes?: string;
+};
 
 type SortConfig = {
-  key: keyof Payment
-  direction: 'asc' | 'desc'
-} | null
+  key: keyof Payment;
+  direction: "asc" | "desc";
+} | null;
 
 export default function PaymentsPage() {
-  const [data, setData] = useState<Payment[]>([])
-  const [searchTerm, setSearchTerm] = useState("")
-  const [sortConfig, setSortConfig] = useState<SortConfig>(null)
-  const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [typeFilter, setTypeFilter] = useState<string>("all")
-  const [dateRange, setDateRange] = useState<string>("this_month")
+  const { allPayments, isLoading } = usePayment();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState("this_month");
+  const [sortConfig, setSortConfig] = useState<SortConfig>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
 
-  useEffect(() => {
-    // Sample data - replace with your API call
-    setData([
-      {
-        id: "1",
-        tenant: "John Smith",
-        property: "Modern Downtown Apartment",
-        propertyAddress: "123 Main St, New York, NY",
-        amount: 2500,
-        dueDate: "2025-09-01",
-        paidDate: "2025-09-01",
-        status: "paid",
-        type: "rent",
-        paymentMethod: "bank_transfer",
-        transactionId: "TXN001234",
-        createdAt: "2025-08-15"
-      },
-      {
-        id: "2",
-        tenant: "Sarah Johnson",
-        property: "Luxury Family House",
-        propertyAddress: "456 Oak Ave, Los Angeles, CA",
-        amount: 4200,
-        dueDate: "2025-09-01",
-        paidDate: "2025-08-30",
-        status: "paid",
-        type: "rent",
-        paymentMethod: "credit_card",
-        transactionId: "TXN001235",
-        createdAt: "2025-08-20"
-      },
-      {
-        id: "3",
-        tenant: "Mike Davis",
-        property: "Cozy Studio Condo",
-        propertyAddress: "321 Park Lane, Miami, FL",
-        amount: 1800,
-        dueDate: "2025-09-01",
-        status: "pending",
-        type: "rent",
-        createdAt: "2025-08-25"
-      },
-      {
-        id: "4",
-        tenant: "Emily Chen",
-        property: "Downtown Office Space",
-        propertyAddress: "789 Business Blvd, Chicago, IL",
-        amount: 5500,
-        dueDate: "2025-08-15",
-        status: "overdue",
-        type: "rent",
-        createdAt: "2025-08-01",
-        notes: "Multiple follow-ups sent"
-      },
-      {
-        id: "5",
-        tenant: "Robert Wilson",
-        property: "Suburban Family Home",
-        propertyAddress: "555 Maple St, Austin, TX",
-        amount: 500,
-        dueDate: "2025-09-10",
-        paidDate: "2025-09-10",
-        status: "paid",
-        type: "utilities",
-        paymentMethod: "check",
-        transactionId: "CHK9876",
-        createdAt: "2025-09-05"
-      },
-      {
-        id: "6",
-        tenant: "Lisa Martinez",
-        property: "City Center Loft",
-        propertyAddress: "100 Urban Way, Seattle, WA",
-        amount: 3000,
-        dueDate: "2025-09-01",
-        status: "cancelled",
-        type: "deposit",
-        createdAt: "2025-08-28",
-        notes: "Lease cancelled before move-in"
-      },
-      {
-        id: "7",
-        tenant: "David Brown",
-        property: "Garden Apartment",
-        propertyAddress: "200 Green St, Portland, OR",
-        amount: 150,
-        dueDate: "2025-09-05",
-        status: "overdue",
-        type: "late_fee",
-        createdAt: "2025-09-01"
-      },
-      {
-        id: "8",
-        tenant: "Amanda Taylor",
-        property: "Riverside Condo",
-        propertyAddress: "300 River Dr, Denver, CO",
-        amount: 800,
-        dueDate: "2025-09-15",
-        paidDate: "2025-09-14",
-        status: "paid",
-        type: "maintenance",
-        paymentMethod: "bank_transfer",
-        transactionId: "TXN001240",
-        createdAt: "2025-09-10"
-      }
-    ])
-  }, [])
+  // ✅ Transform payments from context once
+  const transformedPayments = useMemo<Payment[]>(() => {
+    if (!allPayments) return [];
+    return allPayments.map((p: BackendPayment) => ({
+      id: p.id,
+      tenant: p.email || "Unknown User",
+      property: "Property Booking",
+      propertyAddress: "N/A",
+      amount: p.amount,
+      dueDate: p.created_at,
+      paidDate: p.status === "successful" ? p.updated_at : undefined,
+      status:
+        p.status === "successful"
+          ? "paid"
+          : p.status === "pending"
+          ? "pending"
+          : p.status === "abandoned"
+          ? "cancelled"
+          : "overdue",
+      type: "rent",
+      paymentMethod:
+        (p.payment_method as
+          | "bank_transfer"
+          | "credit_card"
+          | "cash"
+          | "check"
+          | "paystack") || undefined,
+      transactionId: p.reference,
+      createdAt: p.created_at,
+      notes: p.disbursed ? "Funds disbursed" : "Pending disbursement",
+    }));
+  }, [allPayments]);
 
+  // ✅ Handle sorting
   const handleSort = (key: keyof Payment) => {
-    let direction: 'asc' | 'desc' = 'asc'
-    
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc'
+    let direction: "asc" | "desc" = "asc";
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
-    
-    setSortConfig({ key, direction })
-  }
+    setSortConfig({ key, direction });
+  };
 
+  // ✅ Filtering + Sorting Logic
   const sortedAndFilteredData = useMemo(() => {
-    let filteredData = data
+    let filteredData = [...transformedPayments];
 
-    // Filter by search term
+    // Search
     if (searchTerm) {
-      filteredData = data.filter(payment =>
-        payment.tenant.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        payment.property.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        payment.propertyAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        payment.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        payment.transactionId?.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+      filteredData = filteredData.filter(
+        (payment) =>
+          payment.tenant.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          payment.property.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          payment.transactionId?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
 
-    // Filter by status
+    // Status filter
     if (statusFilter !== "all") {
-      filteredData = filteredData.filter(payment => payment.status === statusFilter)
+      filteredData = filteredData.filter(
+        (payment) => payment.status === statusFilter
+      );
     }
 
-    // Filter by type
+    // Type filter
     if (typeFilter !== "all") {
-      filteredData = filteredData.filter(payment => payment.type === typeFilter)
+      filteredData = filteredData.filter(
+        (payment) => payment.type === typeFilter
+      );
     }
 
-    // Sort data
+    // Sorting
     if (sortConfig) {
-      filteredData = [...filteredData].sort((a, b) => {
-        const aValue = a[sortConfig.key]
-        const bValue = b[sortConfig.key]
-
-        if (aValue < bValue) {
-          return sortConfig.direction === 'asc' ? -1 : 1
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'asc' ? 1 : -1
-        }
-        return 0
-      })
+      filteredData.sort((a, b) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
     }
 
-    return filteredData
-  }, [data, searchTerm, sortConfig, statusFilter, typeFilter])
+    return filteredData;
+  }, [transformedPayments, searchTerm, sortConfig, statusFilter, typeFilter]);
 
-  const stats = {
-    totalPayments: data.length,
-    totalAmount: data.reduce((sum, payment) => sum + payment.amount, 0),
-    paidAmount: data.filter(p => p.status === 'paid').reduce((sum, payment) => sum + payment.amount, 0),
-    pendingAmount: data.filter(p => p.status === 'pending').reduce((sum, payment) => sum + payment.amount, 0),
-    overdueAmount: data.filter(p => p.status === 'overdue').reduce((sum, payment) => sum + payment.amount, 0),
-    paidCount: data.filter(p => p.status === 'paid').length,
-    pendingCount: data.filter(p => p.status === 'pending').length,
-    overdueCount: data.filter(p => p.status === 'overdue').length
-  }
+  // ✅ Stats computation
+  const stats = useMemo(
+    () => ({
+      totalPayments: transformedPayments.length,
+      totalAmount: transformedPayments.reduce((sum, p) => sum + p.amount, 0),
+      paidAmount: transformedPayments
+        .filter((p) => p.status === "paid")
+        .reduce((sum, p) => sum + p.amount, 0),
+      pendingAmount: transformedPayments
+        .filter((p) => p.status === "pending")
+        .reduce((sum, p) => sum + p.amount, 0),
+      overdueAmount: transformedPayments
+        .filter((p) => p.status === "overdue")
+        .reduce((sum, p) => sum + p.amount, 0),
+    }),
+    [transformedPayments]
+  );
 
-  const getSortIcon = (columnKey: keyof Payment) => {
-    if (!sortConfig || sortConfig.key !== columnKey) {
-      return null
-    }
-    return sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
-  }
+  // ✅ Helper UI functions
+  const getSortIcon = (key: keyof Payment) =>
+    !sortConfig || sortConfig.key !== key ? null : sortConfig.direction === "asc" ? (
+      <ChevronUp className="w-4 h-4" />
+    ) : (
+      <ChevronDown className="w-4 h-4" />
+    );
 
   const getStatusStyles = (status: string) => {
     const styles = {
       paid: "bg-green-100 text-green-800 border-green-200",
       pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
       overdue: "bg-red-100 text-red-800 border-red-200",
-      cancelled: "bg-gray-100 text-gray-800 border-gray-200"
-    }
-    return styles[status as keyof typeof styles]
-  }
+      cancelled: "bg-gray-100 text-gray-800 border-gray-200",
+    };
+    return styles[status as keyof typeof styles];
+  };
 
   const getStatusIcon = (status: string) => {
     const icons = {
       paid: <CheckCircle className="w-4 h-4 text-green-600" />,
       pending: <Clock className="w-4 h-4 text-yellow-600" />,
       overdue: <AlertCircle className="w-4 h-4 text-red-600" />,
-      cancelled: <XCircle className="w-4 h-4 text-gray-600" />
+      cancelled: <XCircle className="w-4 h-4 text-gray-600" />,
+    };
+    return icons[status as keyof typeof icons];
+  };
+
+  const formatPrice = (price: number) =>
+    new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(price);
+
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+  // ✅ Render
+  if (isLoading) return <p className="text-center mt-6">Loading payments...</p>;
+
+  function getTypeStyles(type: string) {
+    const styles: Record<string, string> = {
+      rent: "bg-blue-100 text-blue-800 border-blue-200",
+      deposit: "bg-green-100 text-green-800 border-green-200",
+      utilities: "bg-yellow-100 text-yellow-800 border-yellow-200",
+      maintenance: "bg-purple-100 text-purple-800 border-purple-200",
+      late_fee: "bg-red-100 text-red-800 border-red-200",
+    };
+    return styles[type] || "bg-gray-100 text-gray-800 border-gray-200";
+  }
+
+  function getPaymentMethodIcon(paymentMethod: string): import("react").ReactNode {
+    switch (paymentMethod) {
+      case "bank_transfer":
+        return <DollarSign className="w-4 h-4 text-blue-600" />;
+      case "credit_card":
+        return <CreditCard className="w-4 h-4 text-indigo-600" />;
+      case "cash":
+        return <DollarSign className="w-4 h-4 text-green-600" />;
+      case "check":
+        return <CheckCircle className="w-4 h-4 text-gray-600" />;
+      case "paystack":
+        return <TrendingUp className="w-4 h-4 text-purple-600" />;
+      default:
+        return <DollarSign className="w-4 h-4 text-gray-400" />;
     }
-    return icons[status as keyof typeof icons]
   }
 
-  const getTypeStyles = (type: string) => {
-    const styles = {
-      rent: "bg-blue-100 text-blue-800",
-      deposit: "bg-purple-100 text-purple-800",
-      utilities: "bg-orange-100 text-orange-800",
-      maintenance: "bg-indigo-100 text-indigo-800",
-      late_fee: "bg-red-100 text-red-800"
-    }
-    return styles[type as keyof typeof styles]
-  }
+  // return (
+  //   <div className="p-6">
+  //     {/* 🔍 Search and Filters */}
+  //     <div className="flex items-center justify-between mb-4">
+  //       <input
+  //         type="text"
+  //         placeholder="Search payments..."
+  //         className="border px-3 py-2 rounded-md w-1/3"
+  //         value={searchTerm}
+  //         onChange={(e) => setSearchTerm(e.target.value)}
+  //       />
+  //       <div className="flex items-center gap-3">
+  //         <select
+  //           className="border px-2 py-1 rounded-md"
+  //           value={statusFilter}
+  //           onChange={(e) => setStatusFilter(e.target.value)}
+  //         >
+  //           <option value="all">All Statuses</option>
+  //           <option value="paid">Paid</option>
+  //           <option value="pending">Pending</option>
+  //           <option value="overdue">Overdue</option>
+  //           <option value="cancelled">Cancelled</option>
+  //         </select>
+  //         <select
+  //           className="border px-2 py-1 rounded-md"
+  //           value={typeFilter}
+  //           onChange={(e) => setTypeFilter(e.target.value)}
+  //         >
+  //           <option value="all">All Types</option>
+  //           <option value="rent">Rent</option>
+  //           <option value="deposit">Deposit</option>
+  //           <option value="utilities">Utilities</option>
+  //           <option value="maintenance">Maintenance</option>
+  //           <option value="late_fee">Late Fee</option>
+  //         </select>
+  //       </div>
+  //     </div>
 
-  const getPaymentMethodIcon = (method?: string) => {
-    const icons = {
-      bank_transfer: <ArrowUpRight className="w-3 h-3" />,
-      credit_card: <CreditCard className="w-3 h-3" />,
-      cash: <DollarSign className="w-3 h-3" />,
-      check: <Calendar className="w-3 h-3" />
-    }
-    return method ? icons[method as keyof typeof icons] : null
-  }
+  //     {/* 💸 Payment Table */}
+  //     <table className="w-full border-collapse border text-sm">
+  //       <thead>
+  //         <tr className="bg-gray-50 text-left">
+  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("tenant")}>
+  //             Tenant {getSortIcon("tenant")}
+  //           </th>
+  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("amount")}>
+  //             Amount {getSortIcon("amount")}
+  //           </th>
+  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("status")}>
+  //             Status {getSortIcon("status")}
+  //           </th>
+  //           <th className="p-2">Transaction ID</th>
+  //           <th className="p-2">Date</th>
+  //         </tr>
+  //       </thead>
+  //       <tbody>
+  //         {sortedAndFilteredData.map((payment) => (
+  //           <tr key={payment.id} className="border-t hover:bg-gray-50">
+  //             <td className="p-2">{payment.tenant}</td>
+  //             <td className="p-2">{formatPrice(payment.amount)}</td>
+  //             <td className={`p-2 flex items-center gap-1 ${getStatusStyles(payment.status)}`}>
+  //               {getStatusIcon(payment.status)}
+  //               {payment.status}
+  //             </td>
+  //             <td className="p-2">{payment.transactionId}</td>
+  //             <td className="p-2">{formatDate(payment.createdAt)}</td>
+  //           </tr>
+  //         ))}
+  //       </tbody>
+  //     </table>
+  //   </div>
+  // );
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0
-    }).format(price)
-  }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    })
-  }
+
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-gray-50">
@@ -579,5 +605,4 @@ export default function PaymentsPage() {
         </div>
       </div>
     </div>
-  )
-}
+  )}

@@ -2,6 +2,8 @@ generator client {
   provider = "prisma-client-js"
 }
 
+
+
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
@@ -112,7 +114,6 @@ model Payment {
   disbursed              Boolean  @default(false)
   recipientCode          String?
   booking                Booking  @relation(fields: [booking_id], references: [id])
-
   @@map("payments")
 }
 
@@ -215,6 +216,7 @@ model NotificationPreferences {
 enum Role {
   HOST
   USER
+  ADMIN
 }
 
 enum UserRole {

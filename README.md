@@ -1,3 +1,6 @@
+
+
+
 # Propitious Home Finder Naija
 
 **An intuitive app helping users in Nigeria find their perfect homes.**
