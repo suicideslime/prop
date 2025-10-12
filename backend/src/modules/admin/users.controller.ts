@@ -71,7 +71,6 @@ export const updateUser = async (req: Request, res: Response) => {
             return res.status(403).json({ error: "Forbidden" });
         }
 
-
         if (!isAdmin) {
             delete data.role;
             delete data.is_active;
