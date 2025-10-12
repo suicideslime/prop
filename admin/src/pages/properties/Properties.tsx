@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo } from "react"
+import React,{ useState, useEffect, useMemo } from "react"
 import {
   ChevronUp,
   ChevronDown,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { useSidebar } from "@/components/ui/sidebar"
 import { useProperties } from "@/hooks/useProperties"
+import { Outlet,useNavigate } from "react-router-dom"
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 
+import DeleteModal from "@/components/deleteModal"
 type APIProperty = {
   id: string
   title: string
@@ -49,12 +51,24 @@ type SortConfig = {
 } | null
 
 export default function PropertyPage() {
-  const { allProperty: propertiesData } = useProperties()
+  const navigate = useNavigate()
+  const { allProperty: propertiesData,deletePropertyMutation } = useProperties()
   const [data, setData] = useState<APIProperty[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [sortConfig, setSortConfig] = useState<SortConfig>(null)
   const { state } = useSidebar()
   const isCollapsed = state === "collapsed"
+   const [selectedUser,setSelectedUser ]= React.useState<{ id: string; name: string } | null>(null);
+    const handleDelete = ({id,name}:{id:string,name:string})=>{
+        setSelectedUser({id,name})
+    }
+    const confirmDelete = async () => {
+      if (selectedUser) {
+        deletePropertyMutation.mutate(selectedUser.id, {
+          onSuccess: () => setSelectedUser(null),
+        });
+      } 
+    }; 
 
   // Modal state
   const [selectedProperty, setSelectedProperty] = useState<APIProperty | null>(null)
@@ -130,10 +144,10 @@ export default function PropertyPage() {
             <h1 className="text-3xl font-bold text-gray-900">Properties</h1>
             <p className="text-gray-600 mt-1">Manage your property portfolio</p>
           </div>
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700">
+          {/* <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700">
             <Plus className="w-4 h-4" />
             Add Property
-          </button>
+          </button> */}
         </div>
 
         {/* Stats */}
@@ -153,6 +167,14 @@ export default function PropertyPage() {
         </div>
       </div>
 
+       <DeleteModal
+              open={!!selectedUser}
+              onClose={() => setSelectedUser(null)}
+              onConfirm={confirmDelete}
+              userName={selectedUser?.name}
+              isLoading={deletePropertyMutation.isPending}
+              name="Property"
+            />
       {/* Table */}
       <div className="w-full bg-white mt-4">
         <div
@@ -201,13 +223,13 @@ export default function PropertyPage() {
                     <td className="p-4">{p.host.full_name}</td>
                     <td className="p-4 text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <button className="p-1 hover:bg-gray-100 rounded">
+                        <button className="p-1 hover:bg-gray-100 rounded" onClick={()=> navigate(`/properties/${p.id}`)}>
                           <Eye className="w-4 h-4" />
                         </button>
                         <button className="p-1 hover:bg-gray-100 rounded">
                           <Edit className="w-4 h-4" />
                         </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
+                        <button className="p-1 hover:bg-gray-100 rounded"onClick={()=>handleDelete({id:p.id,name:p.title})} >
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </button>
 
@@ -271,5 +293,6 @@ export default function PropertyPage() {
         </DialogContent>
       </Dialog>
     </div>
+       
   )
 }

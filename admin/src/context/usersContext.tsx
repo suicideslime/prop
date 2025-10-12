@@ -1,25 +1,40 @@
+import type {ReactNode} from 'react'
+import React from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getAllUsers, deleteUser as deleteUserService } from "@/services/userService/user";
+import type { UsersContextPropsType } from "@/types/user";
 
-import React from "react"
-import type {ReactNode} from "react"
-import { useQuery } from "@tanstack/react-query"
-import { getAllUsers } from "@/services/userService/user"
-import type { UsersContextPropsType } from "@/types/user"
+const UsersContext = React.createContext<UsersContextPropsType | undefined>(undefined);
 
+export const UsersProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
 
+  // Fetch all users
+  const { data: allUsers, isLoading } = useQuery({
+    queryKey: ["users"],
+    queryFn: getAllUsers,
+    retry: false,
+  });
 
- const UsersContext = React.createContext<UsersContextPropsType|undefined>(undefined)
-export const UsersProvider = ({children}:{children:ReactNode}) => {
-    const {data:allUsers,isLoading} = useQuery({
-        queryKey:["users"],
-        queryFn:async ()=> getAllUsers(),
-        retry:false
-    })
-    
-    return <UsersContext.Provider value={{
-        allUsers,isLoading
-    }}>
-        {children}
-    </UsersContext.Provider>     
+  // Delete user mutation
+  const deleteUserMutation = useMutation({
+    mutationFn: (id: string) => deleteUserService(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
 
-}
-export default UsersContext
+  return (
+    <UsersContext.Provider
+      value={{
+        allUsers,
+        isLoading,
+        deleteUserMutation, // expose this so components can call deleteUserMutation.mutate(id)
+      }}
+    >
+      {children}
+    </UsersContext.Provider>
+  );
+};
+
+export default UsersContext;

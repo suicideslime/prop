@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useUsers } from "@/hooks/useUsers";
 import { useAuth } from "@/hooks/useAuth";
-
+import DeleteModal from "@/components/deleteModal";
 type UserType = {
   id: string;
   full_name: string;
@@ -24,9 +24,19 @@ type UserType = {
 };
 
 const UserPage = () => {
-  const { allUsers, isLoading: usersLoading, error } = useUsers();
+  const { allUsers, isLoading: usersLoading, error,deleteUserMutation } = useUsers();
   const { user } = useAuth();
-
+  const [selectedUser,setSelectedUser ]= React.useState<{ id: string; name: string } | null>(null);
+  const handleDelete = ({id,name}:{id:string,name:string})=>{
+      setSelectedUser({id,name})
+  }
+  const confirmDelete = async () => {
+    if (selectedUser) {
+      deleteUserMutation.mutate(selectedUser.id, {
+        onSuccess: () => setSelectedUser(null),
+      });
+    } 
+  }; 
   // ✅ Normalize into array
   const usersArray: UserType[] = Array.isArray(allUsers)
     ? allUsers
@@ -118,6 +128,13 @@ const UserPage = () => {
           }}
         />
       </div>
+           <DeleteModal
+        open={!!selectedUser}
+        onClose={() => setSelectedUser(null)}
+        onConfirm={confirmDelete}
+        userName={selectedUser?.name}
+        isLoading={deleteUserMutation.isPending}
+      />
 
       {/* Table */}
       <div className="overflow-x-auto border rounded-lg">
@@ -150,7 +167,7 @@ const UserPage = () => {
                   <button className="p-1 hover:bg-gray-100 rounded">
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button className="p-1 hover:bg-gray-100 rounded">
+                  <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>handleDelete({id:user.id,name:user.full_name})} >
                     <Trash2 className="w-4 h-4" />
                   </button>
                   <button className="p-1 hover:bg-gray-100 rounded">

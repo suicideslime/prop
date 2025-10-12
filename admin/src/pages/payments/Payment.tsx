@@ -68,24 +68,50 @@ export default function PaymentsPage() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
   // ✅ Transform payments from context once
-  const transformedPayments = useMemo<Payment[]>(() => {
-    if (!allPayments) return [];
-    return allPayments.map((p: BackendPayment) => ({
+  // ✅ Transform and normalize payments once
+const transformedPayments = useMemo<Payment[]>(() => {
+  if (!allPayments) return [];
+
+  return allPayments.map((p: BackendPayment) => {
+    let status: Payment["status"];
+
+    // More reliable payment status mapping
+    switch (p.status?.toLowerCase()) {
+      case "successful":
+      case "completed":
+      case "paid":
+        status = "paid";
+        break;
+      case "pending":
+      case "processing":
+        status = "pending";
+        break;
+      case "abandoned":
+      case "cancelled":
+      case "failed":
+      case "refunded":
+        status = "cancelled";
+        break;
+      default:
+        status = "overdue";
+        break;
+    }
+
+    // If a refund happened, mark status cancelled and reduce amount
+    const effectiveAmount =
+      p.refund_amount && p.refund_amount > 0
+        ? Math.max(p.amount - p.refund_amount, 0)
+        : p.amount;
+
+    return {
       id: p.id,
       tenant: p.email || "Unknown User",
       property: "Property Booking",
       propertyAddress: "N/A",
-      amount: p.amount,
+      amount: effectiveAmount,
       dueDate: p.created_at,
-      paidDate: p.status === "successful" ? p.updated_at : undefined,
-      status:
-        p.status === "successful"
-          ? "paid"
-          : p.status === "pending"
-          ? "pending"
-          : p.status === "abandoned"
-          ? "cancelled"
-          : "overdue",
+      paidDate: status === "paid" ? p.updated_at : undefined,
+      status,
       type: "rent",
       paymentMethod:
         (p.payment_method as
@@ -96,9 +122,43 @@ export default function PaymentsPage() {
           | "paystack") || undefined,
       transactionId: p.reference,
       createdAt: p.created_at,
-      notes: p.disbursed ? "Funds disbursed" : "Pending disbursement",
-    }));
-  }, [allPayments]);
+      notes:
+        p.disbursed && status === "paid"
+          ? "Funds disbursed"
+          : status === "cancelled"
+          ? p.refund_reason
+            ? `Refunded: ${p.refund_reason}`
+            : "Payment cancelled"
+          : "Pending disbursement",
+    };
+  });
+}, [allPayments]);
+
+// ✅ Accurate stats computation
+const stats = useMemo(() => {
+  // Consider only active (non-cancelled) payments for total
+  const activePayments = transformedPayments.filter(
+    (p) => p.status !== "cancelled"
+  );
+
+  const paidPayments = transformedPayments.filter((p) => p.status === "paid");
+  const pendingPayments = transformedPayments.filter((p) => p.status === "pending");
+  const overduePayments = transformedPayments.filter((p) => p.status === "overdue");
+
+  const totalAmount = activePayments.reduce((sum, p) => sum + p.amount, 0);
+  const paidAmount = paidPayments.reduce((sum, p) => sum + p.amount, 0);
+  const pendingAmount = pendingPayments.reduce((sum, p) => sum + p.amount, 0);
+  const overdueAmount = overduePayments.reduce((sum, p) => sum + p.amount, 0);
+
+  return {
+    totalPayments: transformedPayments.length,
+    totalAmount,
+    paidAmount,
+    pendingAmount,
+    overdueAmount,
+  };
+}, [transformedPayments]);
+
 
   // ✅ Handle sorting
   const handleSort = (key: keyof Payment) => {
@@ -150,24 +210,6 @@ export default function PaymentsPage() {
 
     return filteredData;
   }, [transformedPayments, searchTerm, sortConfig, statusFilter, typeFilter]);
-
-  // ✅ Stats computation
-  const stats = useMemo(
-    () => ({
-      totalPayments: transformedPayments.length,
-      totalAmount: transformedPayments.reduce((sum, p) => sum + p.amount, 0),
-      paidAmount: transformedPayments
-        .filter((p) => p.status === "paid")
-        .reduce((sum, p) => sum + p.amount, 0),
-      pendingAmount: transformedPayments
-        .filter((p) => p.status === "pending")
-        .reduce((sum, p) => sum + p.amount, 0),
-      overdueAmount: transformedPayments
-        .filter((p) => p.status === "overdue")
-        .reduce((sum, p) => sum + p.amount, 0),
-    }),
-    [transformedPayments]
-  );
 
   // ✅ Helper UI functions
   const getSortIcon = (key: keyof Payment) =>
@@ -238,79 +280,7 @@ export default function PaymentsPage() {
     }
   }
 
-  // return (
-  //   <div className="p-6">
-  //     {/* 🔍 Search and Filters */}
-  //     <div className="flex items-center justify-between mb-4">
-  //       <input
-  //         type="text"
-  //         placeholder="Search payments..."
-  //         className="border px-3 py-2 rounded-md w-1/3"
-  //         value={searchTerm}
-  //         onChange={(e) => setSearchTerm(e.target.value)}
-  //       />
-  //       <div className="flex items-center gap-3">
-  //         <select
-  //           className="border px-2 py-1 rounded-md"
-  //           value={statusFilter}
-  //           onChange={(e) => setStatusFilter(e.target.value)}
-  //         >
-  //           <option value="all">All Statuses</option>
-  //           <option value="paid">Paid</option>
-  //           <option value="pending">Pending</option>
-  //           <option value="overdue">Overdue</option>
-  //           <option value="cancelled">Cancelled</option>
-  //         </select>
-  //         <select
-  //           className="border px-2 py-1 rounded-md"
-  //           value={typeFilter}
-  //           onChange={(e) => setTypeFilter(e.target.value)}
-  //         >
-  //           <option value="all">All Types</option>
-  //           <option value="rent">Rent</option>
-  //           <option value="deposit">Deposit</option>
-  //           <option value="utilities">Utilities</option>
-  //           <option value="maintenance">Maintenance</option>
-  //           <option value="late_fee">Late Fee</option>
-  //         </select>
-  //       </div>
-  //     </div>
-
-  //     {/* 💸 Payment Table */}
-  //     <table className="w-full border-collapse border text-sm">
-  //       <thead>
-  //         <tr className="bg-gray-50 text-left">
-  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("tenant")}>
-  //             Tenant {getSortIcon("tenant")}
-  //           </th>
-  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("amount")}>
-  //             Amount {getSortIcon("amount")}
-  //           </th>
-  //           <th className="p-2 cursor-pointer" onClick={() => handleSort("status")}>
-  //             Status {getSortIcon("status")}
-  //           </th>
-  //           <th className="p-2">Transaction ID</th>
-  //           <th className="p-2">Date</th>
-  //         </tr>
-  //       </thead>
-  //       <tbody>
-  //         {sortedAndFilteredData.map((payment) => (
-  //           <tr key={payment.id} className="border-t hover:bg-gray-50">
-  //             <td className="p-2">{payment.tenant}</td>
-  //             <td className="p-2">{formatPrice(payment.amount)}</td>
-  //             <td className={`p-2 flex items-center gap-1 ${getStatusStyles(payment.status)}`}>
-  //               {getStatusIcon(payment.status)}
-  //               {payment.status}
-  //             </td>
-  //             <td className="p-2">{payment.transactionId}</td>
-  //             <td className="p-2">{formatDate(payment.createdAt)}</td>
-  //           </tr>
-  //         ))}
-  //       </tbody>
-  //     </table>
-  //   </div>
-  // );
-
+ 
 
 
 
@@ -390,7 +360,7 @@ export default function PaymentsPage() {
                 <div className="min-w-0">
                   <p className="text-sm text-gray-600">Collection Rate</p>
                   <p className="text-xl font-bold">
-                    {Math.round((stats.paidAmount / stats.totalAmount) * 100)}%
+                    {Math.round((stats.paidAmount / stats.totalAmount) * 100) || 0}% 
                   </p>
                 </div>
               </div>

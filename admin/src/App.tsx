@@ -4,7 +4,6 @@ import './App.css'
 import Page from './app/dashboard/page'
 // import UserPage from './pages/users/userPage'
 import { SectionCards } from './components/section-cards'
-import { ChartAreaInteractive } from './components/chart-area-interactive'
 import { DataTable } from './components/data-table'
 import data from "../src/app/dashboard/data.json"
 import PropertyPage from './pages/properties/Properties'
@@ -12,6 +11,9 @@ import PaymentsPage from './pages/payments/Payment'
 import BookingsPage from './pages/bookings/Bookings'
 import ReportsPage from './pages/reports/Report'
 import UserPage from './pages/users/UserPage'
+import PropertyDetails from './pages/properties/propertyPage.tsx/propertyDetail'
+import BookingDetails from './pages/bookings/BookingDetails'
+import OverviewQuickActions from './components/QuickAction'
 
 const route = createBrowserRouter([
   {
@@ -22,18 +24,21 @@ const route = createBrowserRouter([
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
               <SectionCards />
               <div className="px-4 lg:px-6">
-                <ChartAreaInteractive />
+               <OverviewQuickActions/>
               </div>
-              <DataTable data={data} />
             </div>
           </div>
         </div>
       },
       { path: "users", element: <UserPage /> },
-      { path: "properties", element: <PropertyPage /> },
+      { path: "properties", element: <PropertyPage />, 
+       
+      },
+       { path: "properties/:id", element: <PropertyDetails/> },
       { path: "payments", element: <PaymentsPage /> },
 
       { path: "bookings", element: <BookingsPage /> },
+      { path:"bookings/:id",element:<BookingDetails/>},
       { path: "reports", element: <ReportsPage /> }
     ]
   }

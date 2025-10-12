@@ -65,3 +65,21 @@ export const getBookings = async (req: Request, res: Response) => {
     });
     return res.json({ data: bookings, error: null });
 }
+export const getBookingsById = async (req:Request, res:Response) => {
+  const { id } = req.params;
+
+  try {
+    const booking = await prisma.booking.findUnique({
+      where:{id}
+    });
+
+    if (!booking) {
+      return res.status(404).json({ success: false, message: "Booking not found" });
+    }
+
+   return  res.status(200).json({ success: true,data:booking });
+  } catch (error) {
+    console.error("Error fetching booking:", error);
+     return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
