@@ -36,7 +36,7 @@ export class PropertyService {
 
     public async delete(data: PropertyDeleteSchema) {
         await prisma.property.delete({
-            where: { ...data },
+            where: { id: data.id },
         });
     }
 }
