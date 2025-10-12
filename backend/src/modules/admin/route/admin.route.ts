@@ -7,6 +7,7 @@ import { metrics } from "../dashboard.controller";
 import { getAllPayments } from "../payments.controller";
 import { propertyController } from "../../properties/properties.module";
 import { getBookingsById } from "../bookings.controller";
+import { getProperty } from "../properties.controller";
 import { restrictTo } from "../../../middleware/auth.middleware";
 import { catchAsync } from "../../../lib/handlers";
 const route = Router();
@@ -19,10 +20,11 @@ route.patch("/users/:id", catchAsync(updateUser));
 // ======Properties======
 route
     .get("/properties", catchAsync(properties))
+    .get("/properties/:id", catchAsync(getProperty))
     .delete("/properties/:id", catchAsync(propertyController.delete))
     .patch("/properties/:id", catchAsync(editProperties));
 
-route.patch("/bookings", catchAsync(editBooking));
+route.patch("/bookings/:id", catchAsync(editBooking));
 route.get("/bookings", catchAsync(getBookings));
 route.get("/bookings/:id", catchAsync(getBookingsById));
 

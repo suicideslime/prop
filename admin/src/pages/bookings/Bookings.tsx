@@ -270,7 +270,7 @@ export default function BookingsPage() {
               <Th label="Check-out" sortKey="checkOut" requestSort={handleSort} sortConfig={sortConfig} />
               <Th label="Status" sortKey="status" requestSort={handleSort} sortConfig={sortConfig} />
               <Th label="Total" sortKey="totalAmount" requestSort={handleSort} sortConfig={sortConfig} />
-              <Th label="Payment" sortKey="paymentStatus" requestSort={handleSort} sortConfig={sortConfig} />
+              <Th label="Payment-Status" sortKey="paymentStatus" requestSort={handleSort} sortConfig={sortConfig} />
               <th className="text-left p-3">Actions</th>
             </tr>
           </thead>
@@ -328,14 +328,14 @@ export default function BookingsPage() {
                         : "bg-red-100 text-red-800"
                     }`}
                   >
-                    {booking.paymentStatus}
+                    {booking.status}
                   </span>
                 </td>
                 <td className="p-3 flex items-center gap-2">
                   <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>navigate(`/bookings/${booking.id}`)}>  
                     <Eye className="w-4 h-4" />
                   </button>
-                  <button className="p-1 hover:bg-gray-100 rounded">
+                  <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>navigate(`/bookings/edit/${booking.id}`)}>
                     <Edit className="w-4 h-4" />
                   </button>
                   <button className="p-1 hover:bg-gray-100 rounded">
