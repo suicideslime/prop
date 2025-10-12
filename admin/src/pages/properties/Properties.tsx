@@ -226,7 +226,7 @@ export default function PropertyPage() {
                         <button className="p-1 hover:bg-gray-100 rounded" onClick={()=> navigate(`/properties/${p.id}`)}>
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
+                        <button className="p-1 hover:bg-gray-100 rounded" onClick={()=> navigate(`/properties/edit/${p.id}`)}>
                           <Edit className="w-4 h-4" />
                         </button>
                         <button className="p-1 hover:bg-gray-100 rounded"onClick={()=>handleDelete({id:p.id,name:p.title})} >

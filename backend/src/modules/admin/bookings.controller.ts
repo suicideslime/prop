@@ -7,6 +7,7 @@ const router = express.Router();
 export const editBooking = async (req: Request, res: Response) => {
     const id = req.params.id;
     const { status } = req.body;
+    
     // validate status in ["pending","confirmed","cancelled","completed","refunded"]
     const valid = [
         "pending",

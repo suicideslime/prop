@@ -37,6 +37,10 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const handleLogout=()=>{
+    localStorage.removeItem("token")
+      window.location.href = import.meta.env.VITE_FRONTEND_URL;   
+  }
 
   return (
     <SidebarMenu>
@@ -82,21 +86,11 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <IconUserCircle />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconCreditCard />
-                Billing
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconNotification />
-                Notifications
-              </DropdownMenuItem>
+            
+           
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={()=>handleLogout()}>
               <IconLogout />
               Log out
             </DropdownMenuItem>
