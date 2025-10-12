@@ -29,6 +29,9 @@ export default defineConfig({
         ],
     },
     preview: {
-        allowedHosts: ["propitious-home-finder-naija-2.onrender.com"],
+        allowedHosts: [
+            "propitious-home-finder-naija-2.onrender.com",
+            "admin.propitioushouseagent.com",
+        ],
     },
 });
