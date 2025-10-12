@@ -6,26 +6,27 @@ import { editBooking, getBookings } from "../bookings.controller";
 import { metrics } from "../dashboard.controller";
 import { getAllPayments } from "../payments.controller";
 import { propertyController } from "../../properties/properties.module";
-import {getBookingsById} from "../bookings.controller"
+import { getBookingsById } from "../bookings.controller";
 import { restrictTo } from "../../../middleware/auth.middleware";
+import { catchAsync } from "../../../lib/handlers";
 const route = Router();
 
-route.get("/analytics", getAdminAnalytics);
-route.get("/users", getUsers);
-route.delete("/users/:id", deleteUser);
-route.patch("/users/:id", updateUser);
+route.get("/analytics", catchAsync(getAdminAnalytics));
+route.get("/users", catchAsync(getUsers));
+route.delete("/users/:id", catchAsync(deleteUser));
+route.patch("/users/:id", catchAsync(updateUser));
 
 // ======Properties======
 route
-    .get("/properties", properties)
-    .delete("/properties", propertyController.delete)
-    .patch("/properties", editProperties);
+    .get("/properties", catchAsync(properties))
+    .delete("/properties", catchAsync(propertyController.delete))
+    .patch("/properties", catchAsync(editProperties));
 
-route.patch("/bookings", editBooking);
-route.get("/bookings", getBookings);
-route.get("/bookings/:id", getBookingsById);
+route.patch("/bookings", catchAsync(editBooking));
+route.get("/bookings", catchAsync(getBookings));
+route.get("/bookings/:id", catchAsync(getBookingsById));
 
-route.get("/metrics", metrics);
-route.get("/payments", getAllPayments);
+route.get("/metrics", catchAsync(metrics));
+route.get("/payments", catchAsync(getAllPayments));
 
 export default route;
