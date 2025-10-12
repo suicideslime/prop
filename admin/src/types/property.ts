@@ -1,4 +1,5 @@
 export interface PropertyPropType{
     allProperty:any,
-    isLoading:boolean
+    isLoading:boolean,
+    deletePropertyMutation:any
 }

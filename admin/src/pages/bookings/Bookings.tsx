@@ -15,7 +15,7 @@ import {
   MoreHorizontal,
 } from "lucide-react"
 import { useBookings } from "@/hooks/useBookings"
-
+import { useNavigate } from "react-router-dom"
 // Booking type (matches UI needs)
 export type Booking = {
   id: string
@@ -94,6 +94,7 @@ const mockBookingsData = {
 }
 
 export default function BookingsPage() {
+  const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = useState("")
   const [sortConfig, setSortConfig] = useState<SortConfig>(null)
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -331,7 +332,7 @@ export default function BookingsPage() {
                   </span>
                 </td>
                 <td className="p-3 flex items-center gap-2">
-                  <button className="p-1 hover:bg-gray-100 rounded">
+                  <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>navigate(`/bookings/${booking.id}`)}>  
                     <Eye className="w-4 h-4" />
                   </button>
                   <button className="p-1 hover:bg-gray-100 rounded">

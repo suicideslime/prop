@@ -6,6 +6,7 @@ import { editBooking, getBookings } from "../bookings.controller";
 import { metrics } from "../dashboard.controller";
 import { getAllPayments } from "../payments.controller";
 import { propertyController } from "../../properties/properties.module";
+import {getBookingsById} from "../bookings.controller"
 import { restrictTo } from "../../../middleware/auth.middleware";
 const route = Router();
 
@@ -22,6 +23,7 @@ route
 
 route.patch("/bookings", editBooking);
 route.get("/bookings", getBookings);
+route.get("/bookings/:id", getBookingsById);
 
 route.get("/metrics", metrics);
 route.get("/payments", getAllPayments);

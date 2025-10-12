@@ -6,3 +6,9 @@ export const getAllUsers = async () => {
     );
     return res.data;
 };
+export const deleteUser = async (id:string) => {
+    const res = await api.delete(
+        `${import.meta.env.VITE_PUBLIC_ENDPOINT}/admin/users/${id}`
+    );
+    return res.data;
+}

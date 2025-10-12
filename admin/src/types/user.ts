@@ -11,5 +11,6 @@ export interface User {
 }
 export interface UsersContextPropsType{
     allUsers:any,
-    isLoading:boolean
+    isLoading:boolean,
+     deleteUserMutation:any
 }

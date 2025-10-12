@@ -1,6 +1,7 @@
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react"
+"use client";
 
-import { Badge } from "@/components/ui/badge"
+import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,
@@ -8,95 +9,118 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
+import { getAnalytics } from "@/services/analyticsService/analytics";
 
 export function SectionCards() {
+  const today = new Date();
+  const priorDate = new Date().setDate(today.getDate() - 30);
+  const from = new Date(priorDate).toISOString().split("T")[0];
+  const to = today.toISOString().split("T")[0];
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["analytics"],
+    queryFn:()=> getAnalytics(from,to),
+  });
+
+  if (isLoading)
+    return <div className="p-4 text-center text-muted-foreground">Loading stats...</div>;
+  if (isError)
+    return <div className="p-4 text-center text-red-500">Failed to load analytics</div>;
+
+  const stats = data?.data || {
+    totalRevenue: 0,
+    netProfit: 0,
+    avgOccupancy: 0,
+    totalBookings: 0,
+    newCustomers: [],
+  };
+
   return (
-    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-      <Card className="@container/card">
+    <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      {/* Total Revenue */}
+      <Card>
         <CardHeader>
           <CardDescription>Total Revenue</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            $1,250.00
+          <CardTitle className="text-2xl font-semibold tabular-nums">
+            ₦{stats.totalRevenue.toLocaleString()}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
-              <IconTrendingUp />
-              +12.5%
+              <IconTrendingUp /> +12.5%
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
+          <div className="flex gap-2 font-medium">
             Trending up this month <IconTrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">
-            Visitors for the last 6 months
-          </div>
+          <div className="text-muted-foreground">Revenue trend overview</div>
         </CardFooter>
       </Card>
-      <Card className="@container/card">
+
+      {/* Total Bookings */}
+      <Card>
         <CardHeader>
-          <CardDescription>New Customers</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            1,234
+          <CardDescription>Total Bookings</CardDescription>
+          <CardTitle className="text-2xl font-semibold tabular-nums">
+            {stats.totalBookings}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
-              <IconTrendingDown />
-              -20%
+              <IconTrendingUp /> +8%
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Down 20% this period <IconTrendingDown className="size-4" />
+          <div className="flex gap-2 font-medium">
+            More bookings this period <IconTrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">
-            Acquisition needs attention
-          </div>
+          <div className="text-muted-foreground">Stable growth observed</div>
         </CardFooter>
       </Card>
-      <Card className="@container/card">
+
+      {/* Average Occupancy */}
+      <Card>
         <CardHeader>
-          <CardDescription>Active Accounts</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            45,678
+          <CardDescription>Average Occupancy</CardDescription>
+          <CardTitle className="text-2xl font-semibold tabular-nums">
+            {stats.avgOccupancy}%
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
-              <IconTrendingUp />
-              +12.5%
+              <IconTrendingDown /> -2%
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Strong user retention <IconTrendingUp className="size-4" />
+          <div className="flex gap-2 font-medium">
+            Slight dip this period <IconTrendingDown className="size-4" />
           </div>
-          <div className="text-muted-foreground">Engagement exceed targets</div>
+          <div className="text-muted-foreground">Monitor property utilization</div>
         </CardFooter>
       </Card>
-      <Card className="@container/card">
+
+      {/* Net Profit */}
+      <Card>
         <CardHeader>
-          <CardDescription>Growth Rate</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            4.5%
+          <CardDescription>Net Profit</CardDescription>
+          <CardTitle className="text-2xl font-semibold tabular-nums">
+            ₦{stats.netProfit.toLocaleString()}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
-              <IconTrendingUp />
-              +4.5%
+              <IconTrendingUp /> +4.5%
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Steady performance increase <IconTrendingUp className="size-4" />
+          <div className="flex gap-2 font-medium">
+            Profits increasing steadily <IconTrendingUp className="size-4" />
           </div>
-          <div className="text-muted-foreground">Meets growth projections</div>
+          <div className="text-muted-foreground">Healthy margin growth</div>
         </CardFooter>
       </Card>
     </div>
-  )
+  );
 }
