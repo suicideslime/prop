@@ -341,9 +341,9 @@ export default function BookingsPage() {
                   <button className="p-1 hover:bg-gray-100 rounded">
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <button className="p-1 hover:bg-gray-100 rounded">
+                  {/* <button className="p-1 hover:bg-gray-100 rounded">
                     <MoreHorizontal className="w-4 h-4" />
-                  </button>
+                  </button> */}
                 </td>
               </tr>
             ))}
