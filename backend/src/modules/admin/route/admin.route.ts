@@ -19,8 +19,8 @@ route.patch("/users/:id", catchAsync(updateUser));
 // ======Properties======
 route
     .get("/properties", catchAsync(properties))
-    .delete("/properties", catchAsync(propertyController.delete))
-    .patch("/properties", catchAsync(editProperties));
+    .delete("/properties/:id", catchAsync(propertyController.delete))
+    .patch("/properties/:id", catchAsync(editProperties));
 
 route.patch("/bookings", catchAsync(editBooking));
 route.get("/bookings", catchAsync(getBookings));
