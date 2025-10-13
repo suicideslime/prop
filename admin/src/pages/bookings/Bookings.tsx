@@ -12,10 +12,11 @@ import {
   Eye,
   Edit,
   Trash2,
-  MoreHorizontal,
 } from "lucide-react"
 import { useBookings } from "@/hooks/useBookings"
 import { useNavigate } from "react-router-dom"
+import DeleteModal from "@/components/deleteModal"
+
 // Booking type (matches UI needs)
 export type Booking = {
   id: string
@@ -37,70 +38,26 @@ export type Booking = {
 type SortConfig = { key: keyof Booking; direction: "asc" | "desc" } | null
 
 // Mock data for demonstration
-const mockBookingsData = {
-  data: [
-    {
-      id: "BK001",
-      user: { full_name: "John Doe", email: "john@example.com" },
-      property: {
-        title: "Luxury Villa",
-        location: "Lagos, Nigeria",
-        images: [
-          "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=400",
-        ],
-      },
-      check_in: "2025-10-15",
-      check_out: "2025-10-20",
-      total_price: 450000,
-      payment: { amount: 450000, status: "successful" },
-      status: "confirmed",
-      created_at: "2025-10-01",
-    },
-    {
-      id: "BK002",
-      user: { full_name: "Jane Smith", email: "jane@example.com" },
-      property: {
-        title: "Beach House",
-        location: "Abuja, Nigeria",
-        images: [
-          "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400",
-        ],
-      },
-      check_in: "2025-10-12",
-      check_out: "2025-10-14",
-      total_price: 180000,
-      payment: { amount: 90000, status: "partial" },
-      status: "pending",
-      created_at: "2025-10-03",
-    },
-    {
-      id: "BK003",
-      user: { full_name: "Mike Johnson", email: "mike@example.com" },
-      property: {
-        title: "City Apartment",
-        location: "Port Harcourt, Nigeria",
-        images: [
-          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400",
-        ],
-      },
-      check_in: "2025-10-10",
-      check_out: "2025-10-12",
-      total_price: 120000,
-      payment: { amount: 120000, status: "successful" },
-      status: "checked_in",
-      created_at: "2025-09-28",
-    },
-  ],
-}
-
 export default function BookingsPage() {
   const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = useState("")
   const [sortConfig, setSortConfig] = useState<SortConfig>(null)
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [currentPage, setCurrentPage] = useState(1)
-  const {bookings:data,isLoading,isError}= useBookings()
+  const {bookings:data,isLoading,isError,deleteBookingsMutation}= useBookings()
   const pageSize = 7
+  const [selectedUser, setSelectedUser] = useState<{id:string,name:string} | null>(null)
+   const handleDelete = ({id,name}:{id:string,name:string})=>{
+        setSelectedUser({id,name})
+    }
+    const confirmDelete = async () => {
+      if (selectedUser) {
+        deleteBookingsMutation.mutate(selectedUser.id, {
+          onSuccess: () => setSelectedUser(null),
+        });
+      } 
+    }; 
+
 
   // Simulating hook data - replace with your actual useBookings hook
   // const data = mockBookingsData
@@ -258,7 +215,14 @@ export default function BookingsPage() {
           <option value="cancelled">Cancelled</option>
         </select>
       </div>
-
+            <DeleteModal
+              open={!!selectedUser}
+              onClose={() => setSelectedUser(null)}
+              onConfirm={confirmDelete}
+              userName={selectedUser?.name}
+              isLoading={deleteBookingsMutation.isPending}
+              name="Property"
+            />
       {/* Table */}
       <div className="overflow-x-auto border rounded-lg">
         <table className="w-full border-collapse">
@@ -338,13 +302,13 @@ export default function BookingsPage() {
                   <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>navigate(`/bookings/edit/${booking.id}`)}>
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button className="p-1 hover:bg-gray-100 rounded">
+                  <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>handleDelete({id:booking.id,name:booking.guestName})}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                   {/* <button className="p-1 hover:bg-gray-100 rounded">
                     <MoreHorizontal className="w-4 h-4" />
                   </button> */}
-                </td>
+                </td> 
               </tr>
             ))}
           </tbody>
@@ -390,7 +354,7 @@ export default function BookingsPage() {
     </div>
   )
 }
-
+ 
 // 📊 Small UI Components
 const StatCard = ({
   label,

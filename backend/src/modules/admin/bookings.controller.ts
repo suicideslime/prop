@@ -1,8 +1,6 @@
 // src/routes/admin/users.ts
 import express, { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
-const router = express.Router();
-
 // PATCH /admin/bookings/:id/status
 export const editBooking = async (req: Request, res: Response) => {
     const id = req.params.id;
@@ -84,3 +82,11 @@ export const getBookingsById = async (req:Request, res:Response) => {
      return res.status(500).json({ success: false, message: "Server error" });
   }
 };
+export const deleteBookings = async(req:Request,res:Response)=>{
+   
+     const { id } = req.params as { id: string };
+        const bookings = await prisma.booking.delete({ where: { id } });
+    
+        return res.status(200).json({ message: "Bookings deleted" });
+
+}

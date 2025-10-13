@@ -7,3 +7,7 @@ export const getAllBookings = async () =>{
     return response.data    
    
 }
+export const deleteBookings = async(id:string)=>{
+    const response  = await api.delete(`${import.meta.env.VITE_PUBLIC_ENDPOINT}/admin/bookings/${id}`)
+    return response.data
+}
