@@ -7,6 +7,7 @@ import { metrics } from "../dashboard.controller";
 import { getAllPayments } from "../payments.controller";
 import { propertyController } from "../../properties/properties.module";
 import { getBookingsById } from "../bookings.controller";
+import {deleteBookings} from "../bookings.controller"
 import { getProperty } from "../properties.controller";
 import { restrictTo } from "../../../middleware/auth.middleware";
 import { catchAsync } from "../../../lib/handlers";
@@ -27,6 +28,9 @@ route
 route.patch("/bookings/:id", catchAsync(editBooking));
 route.get("/bookings", catchAsync(getBookings));
 route.get("/bookings/:id", catchAsync(getBookingsById));
+route.delete("/bookings/:id", catchAsync(deleteBookings
+));
+
 
 route.get("/metrics", catchAsync(metrics));
 route.get("/payments", catchAsync(getAllPayments));
