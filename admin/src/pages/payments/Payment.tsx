@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo,useEffect } from "react";
 import { usePayment } from "@/hooks/usePayment";
+import { useNavigate } from "react-router-dom";
 import {
   ChevronUp,
   ChevronDown,
@@ -9,9 +10,12 @@ import {
   Filter,
   CheckCircle,
   AlertCircle,
-  Clock,Plus,
-  DollarSign,TrendingUp,  XCircle,
-  Eye,CreditCard,
+  Clock,
+  DollarSign,
+  TrendingUp,
+  XCircle,
+  Eye,
+  CreditCard,
   Calendar,
   MoreHorizontal,
   Download
@@ -59,108 +63,151 @@ type SortConfig = {
   direction: "asc" | "desc";
 } | null;
 
+// Skeleton component
+const Skeleton = ({ className = "" }) => (
+  <div className={`bg-gray-200 animate-pulse rounded ${className}`} />
+);
+
+// Stats skeleton
+const StatsSkeleton = () => (
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+    {[...Array(6)].map((_, i) => (
+      <div key={i} className="bg-white p-4 rounded-lg border shadow-sm">
+        <div className="flex items-center gap-2">
+          <Skeleton className="w-8 h-8 rounded-lg" />
+          <div className="flex-1 min-w-0">
+            <Skeleton className="h-3 w-20 mb-2" />
+            <Skeleton className="h-6 w-24" />
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+// Payment card skeleton
+const PaymentCardSkeleton = () => (
+  <div className="bg-white rounded-lg border border-gray-200 p-6">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex-1">
+        <Skeleton className="h-5 w-32 mb-2" />
+        <Skeleton className="h-4 w-40" />
+      </div>
+      <div className="flex gap-3">
+        <Skeleton className="h-6 w-20 rounded-full" />
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+    </div>
+  </div>
+);
+
+// Payments list skeleton
+const PaymentsListSkeleton = () => (
+  <div className="space-y-4">
+    {[...Array(8)].map((_, i) => (
+      <PaymentCardSkeleton key={i} />
+    ))}
+  </div>
+);
+
 export default function PaymentsPage() {
-  const { allPayments, isLoading } = usePayment();
+  const navigate = useNavigate()
+  const { allPayments, isLoading,error } = usePayment();
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("this_month");
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
-  // ✅ Transform payments from context once
-  // ✅ Transform and normalize payments once
-const transformedPayments = useMemo<Payment[]>(() => {
-  if (!allPayments) return [];
+  // Transform payments from context
+  const transformedPayments = useMemo<Payment[]>(() => {
+    if (!allPayments) return [];
 
-  return allPayments.map((p: BackendPayment) => {
-    let status: Payment["status"];
+    return allPayments.map((p: BackendPayment) => {
+      let status: Payment["status"];
 
-    // More reliable payment status mapping
-    switch (p.status?.toLowerCase()) {
-      case "successful":
-      case "completed":
-      case "paid":
-        status = "paid";
-        break;
-      case "pending":
-      case "processing":
-        status = "pending";
-        break;
-      case "abandoned":
-      case "cancelled":
-      case "failed":
-      case "refunded":
-        status = "cancelled";
-        break;
-      default:
-        status = "overdue";
-        break;
-    }
+      switch (p.status?.toLowerCase()) {
+        case "successful":
+        case "completed":
+        case "paid":
+          status = "paid";
+          break;
+        case "pending":
+        case "processing":
+          status = "pending";
+          break;
+        case "abandoned":
+        case "cancelled":
+        case "failed":
+        case "refunded":
+          status = "cancelled";
+          break;
+        default:
+          status = "overdue";
+          break;
+      }
 
-    // If a refund happened, mark status cancelled and reduce amount
-    const effectiveAmount =
-      p.refund_amount && p.refund_amount > 0
-        ? Math.max(p.amount - p.refund_amount, 0)
-        : p.amount;
+      const effectiveAmount =
+        p.refund_amount && p.refund_amount > 0
+          ? Math.max(p.amount - p.refund_amount, 0)
+          : p.amount;
+
+      return {
+        id: p.id,
+        tenant: p.email || "Unknown User",
+        property: "Property Booking",
+        propertyAddress: "N/A",
+        amount: effectiveAmount,
+        dueDate: p.created_at,
+        paidDate: status === "paid" ? p.updated_at : undefined,
+        status,
+        type: "rent",
+        paymentMethod:
+          (p.payment_method as
+            | "bank_transfer"
+            | "credit_card"
+            | "cash"
+            | "check"
+            | "paystack") || undefined,
+        transactionId: p.reference,
+        createdAt: p.created_at,
+        notes:
+          p.disbursed && status === "paid"
+            ? "Funds disbursed"
+            : status === "cancelled"
+            ? p.refund_reason
+              ? `Refunded: ${p.refund_reason}`
+              : "Payment cancelled"
+            : "Pending disbursement",
+      };
+    });
+  }, [allPayments]);
+
+  // Stats computation
+  const stats = useMemo(() => {
+    const activePayments = transformedPayments.filter(
+      (p) => p.status !== "cancelled"
+    );
+
+    const paidPayments = transformedPayments.filter((p) => p.status === "paid");
+    const pendingPayments = transformedPayments.filter((p) => p.status === "pending");
+    const overduePayments = transformedPayments.filter((p) => p.status === "overdue");
+
+    const totalAmount = activePayments.reduce((sum, p) => sum + p.amount, 0);
+    const paidAmount = paidPayments.reduce((sum, p) => sum + p.amount, 0);
+    const pendingAmount = pendingPayments.reduce((sum, p) => sum + p.amount, 0);
+    const overdueAmount = overduePayments.reduce((sum, p) => sum + p.amount, 0);
 
     return {
-      id: p.id,
-      tenant: p.email || "Unknown User",
-      property: "Property Booking",
-      propertyAddress: "N/A",
-      amount: effectiveAmount,
-      dueDate: p.created_at,
-      paidDate: status === "paid" ? p.updated_at : undefined,
-      status,
-      type: "rent",
-      paymentMethod:
-        (p.payment_method as
-          | "bank_transfer"
-          | "credit_card"
-          | "cash"
-          | "check"
-          | "paystack") || undefined,
-      transactionId: p.reference,
-      createdAt: p.created_at,
-      notes:
-        p.disbursed && status === "paid"
-          ? "Funds disbursed"
-          : status === "cancelled"
-          ? p.refund_reason
-            ? `Refunded: ${p.refund_reason}`
-            : "Payment cancelled"
-          : "Pending disbursement",
+      totalPayments: transformedPayments.length,
+      totalAmount,
+      paidAmount,
+      pendingAmount,
+      overdueAmount,
     };
-  });
-}, [allPayments]);
+  }, [transformedPayments]);
 
-// ✅ Accurate stats computation
-const stats = useMemo(() => {
-  // Consider only active (non-cancelled) payments for total
-  const activePayments = transformedPayments.filter(
-    (p) => p.status !== "cancelled"
-  );
-
-  const paidPayments = transformedPayments.filter((p) => p.status === "paid");
-  const pendingPayments = transformedPayments.filter((p) => p.status === "pending");
-  const overduePayments = transformedPayments.filter((p) => p.status === "overdue");
-
-  const totalAmount = activePayments.reduce((sum, p) => sum + p.amount, 0);
-  const paidAmount = paidPayments.reduce((sum, p) => sum + p.amount, 0);
-  const pendingAmount = pendingPayments.reduce((sum, p) => sum + p.amount, 0);
-  const overdueAmount = overduePayments.reduce((sum, p) => sum + p.amount, 0);
-
-  return {
-    totalPayments: transformedPayments.length,
-    totalAmount,
-    paidAmount,
-    pendingAmount,
-    overdueAmount,
-  };
-}, [transformedPayments]);
-
-
-  // ✅ Handle sorting
+  // Handle sorting
   const handleSort = (key: keyof Payment) => {
     let direction: "asc" | "desc" = "asc";
     if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
@@ -169,11 +216,10 @@ const stats = useMemo(() => {
     setSortConfig({ key, direction });
   };
 
-  // ✅ Filtering + Sorting Logic
+  // Filtering + Sorting Logic
   const sortedAndFilteredData = useMemo(() => {
     let filteredData = [...transformedPayments];
 
-    // Search
     if (searchTerm) {
       filteredData = filteredData.filter(
         (payment) =>
@@ -183,27 +229,24 @@ const stats = useMemo(() => {
       );
     }
 
-    // Status filter
     if (statusFilter !== "all") {
       filteredData = filteredData.filter(
         (payment) => payment.status === statusFilter
       );
     }
 
-    // Type filter
     if (typeFilter !== "all") {
       filteredData = filteredData.filter(
         (payment) => payment.type === typeFilter
       );
     }
 
-    // Sorting
     if (sortConfig) {
       filteredData.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
-        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
-        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+        if (aValue!! < bValue!!) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aValue!! > bValue!!) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
       });
     }
@@ -211,7 +254,7 @@ const stats = useMemo(() => {
     return filteredData;
   }, [transformedPayments, searchTerm, sortConfig, statusFilter, typeFilter]);
 
-  // ✅ Helper UI functions
+  // Helper functions
   const getSortIcon = (key: keyof Payment) =>
     !sortConfig || sortConfig.key !== key ? null : sortConfig.direction === "asc" ? (
       <ChevronUp className="w-4 h-4" />
@@ -249,9 +292,6 @@ const stats = useMemo(() => {
       year: "numeric",
     });
 
-  // ✅ Render
-  if (isLoading) return <p className="text-center mt-6">Loading payments...</p>;
-
   function getTypeStyles(type: string) {
     const styles: Record<string, string> = {
       rent: "bg-blue-100 text-blue-800 border-blue-200",
@@ -279,109 +319,115 @@ const stats = useMemo(() => {
         return <DollarSign className="w-4 h-4 text-gray-400" />;
     }
   }
-
- 
-
-
+   if (error) {
+              useEffect(()=>{
+                  const timeout = setTimeout(()=>{
+                       window.location.href = `${import.meta.env.VITE_FRONTEND_URL}/login`
+                  },5000)
+                  return ()=>clearTimeout(timeout)
+              },[navigate])
+      return (
+        <div className=" flex justify-center items-center w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen   p-4">
+          <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+            <p className="text-red-900 font-semibold">Error loading Page Redirecting to login...</p>
+            <p></p>
+          </div>
+        </div>
+      );
+    }
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-gray-50">
       {/* Fixed Header */}
-      <div className="w-full p-4 sm:p-6 bg-white border-b shadow-sm">
+      <div className="w-full p-4 sm:p-6 bg-white border-b shadow-sm  sticky top-0 z-10">
         <div className="max-w-full">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-6 gap-4">
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Payments</h1>
               <p className="text-gray-600 mt-1">Track and manage all rental payments</p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-200 transition-colors">
-                <Download className="w-4 h-4" />
-                Export
-              </button>
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition-colors">
-                <Plus className="w-4 h-4" />
-                Record Payment
-              </button>
-            </div>
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <DollarSign className="w-4 h-4 text-blue-600" />
+          {isLoading ? (
+            <StatsSkeleton />
+          ) : (
+            <div className=" w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh]  grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center ">
+                    <DollarSign className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">Total Revenue</p>
+                    <p className="text-xl font-bold">{formatPrice(stats.totalAmount)}</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Total Revenue</p>
-                  <p className="text-xl font-bold">{formatPrice(stats.totalAmount)}</p>
+              </div>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-4 h-4 text-green-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">Paid Amount</p>
+                    <p className="text-xl font-bold text-green-600">{formatPrice(stats.paidAmount)}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Clock className="w-4 h-4 text-yellow-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">Pending</p>
+                    <p className="text-xl font-bold text-yellow-600">{formatPrice(stats.pendingAmount)}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <AlertCircle className="w-4 h-4 text-red-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">Overdue</p>
+                    <p className="text-xl font-bold text-red-600">{formatPrice(stats.overdueAmount)}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <TrendingUp className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">Collection Rate</p>
+                    <p className="text-xl font-bold">
+                      {Math.round((stats.paidAmount / stats.totalAmount) * 100) || 0}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Calendar className="w-4 h-4 text-indigo-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-600">This Month</p>
+                    <p className="text-xl font-bold">{stats.totalPayments}</p>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle className="w-4 h-4 text-green-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Paid Amount</p>
-                  <p className="text-xl font-bold text-green-600">{formatPrice(stats.paidAmount)}</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Clock className="w-4 h-4 text-yellow-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Pending</p>
-                  <p className="text-xl font-bold text-yellow-600">{formatPrice(stats.pendingAmount)}</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <AlertCircle className="w-4 h-4 text-red-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Overdue</p>
-                  <p className="text-xl font-bold text-red-600">{formatPrice(stats.overdueAmount)}</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="w-4 h-4 text-purple-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">Collection Rate</p>
-                  <p className="text-xl font-bold">
-                    {Math.round((stats.paidAmount / stats.totalAmount) * 100) || 0}% 
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Calendar className="w-4 h-4 text-indigo-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-600">This Month</p>
-                  <p className="text-xl font-bold">{stats.totalPayments}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Fixed Filters */}
-      <div className="w-full bg-white border-b shadow-sm">
+      <div className="w-full bg-white border-b shadow-sm flex-shrink-0 sticky top-24 z-10">
         <div className="p-4 max-w-full">
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
@@ -394,7 +440,7 @@ const stats = useMemo(() => {
                 placeholder="Search payments, tenants, properties..."
               />
             </div>
-            
+
             <div className="flex flex-col sm:flex-row gap-2 lg:gap-4">
               {/* Date Range */}
               <select
@@ -443,136 +489,94 @@ const stats = useMemo(() => {
         </div>
       </div>
 
-      {/* Scrollable Table Container */}
-      <div className="flex-1 w-full bg-white">
-        <div className="w-full h-full overflow-auto">
-          <table className="w-full min-w-max">
-            <thead className="sticky top-0 bg-gray-50 border-b z-10">
-              <tr>
-                <th className="p-4 text-left text-sm font-semibold text-gray-900 whitespace-nowrap min-w-64">
-                  <button
-                    className="flex items-center gap-1 hover:text-blue-600"
-                    onClick={() => handleSort('tenant')}
-                  >
-                    Tenant & Property
-                    {getSortIcon('tenant')}
-                  </button>
-                </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-24">
-                  Type
-                </th>
-                <th className="p-4 text-right text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
-                  <button
-                    className="flex items-center gap-1 ml-auto hover:text-blue-600"
-                    onClick={() => handleSort('amount')}
-                  >
-                    Amount
-                    {getSortIcon('amount')}
-                  </button>
-                </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
-                  <button
-                    className="flex items-center gap-1 mx-auto hover:text-blue-600"
-                    onClick={() => handleSort('dueDate')}
-                  >
-                    Due Date
-                    {getSortIcon('dueDate')}
-                  </button>
-                </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
-                  Status
-                </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-40">
-                  Payment Details
-                </th>
-                <th className="p-4 text-center text-sm font-semibold text-gray-900 whitespace-nowrap min-w-32">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedAndFilteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-500">
-                    No payments found
-                  </td>
-                </tr>
-              ) : (
-                sortedAndFilteredData.map((payment) => (
-                  <tr key={payment.id} className="border-b hover:bg-gray-50 transition-colors">
-                    <td className="p-4 whitespace-nowrap">
-                      <div className="max-w-64">
-                        <p className="font-medium text-gray-900 truncate">{payment.tenant}</p>
-                        <p className="text-sm text-gray-600 truncate">{payment.property}</p>
-                        <p className="text-xs text-gray-500 truncate">{payment.propertyAddress}</p>
-                      </div>
-                    </td>
-                    <td className="p-4 whitespace-nowrap text-center">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeStyles(payment.type)}`}>
-                        {payment.type.replace('_', ' ').split(' ').map(word => 
+      {/* Content Section */}
+      <div className="flex-1 overflow-auto w-full">
+        <div className="bg-slate-50 p-6">
+          {isLoading ? (
+            <PaymentsListSkeleton />
+          ) : sortedAndFilteredData.length === 0 ? (
+            <div className="flex flex-col  items-center justify-center h-96">
+              <DollarSign className="w-12 h-12 text-gray-300 mb-3" />
+              <p className="text-gray-500 text-lg font-medium">No payments found</p>
+              <p className="text-gray-400 text-sm mt-1">Try adjusting your search or filter criteria</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {sortedAndFilteredData.map((payment) => (
+                <div
+                  key={payment.id}
+                  className="bg-white rounded-lg border-1 border-gray-200 hover:border-blue-400 hover:shadow-md transition-all p-6 cursor-pointer"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
+                    {/* Tenant & Property Info */}
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase mb-2">Tenant & Property</p>
+                      <p className="font-semibold text-gray-900">{payment.tenant}</p>
+                      <p className="text-xs text-gray-600 mt-1">{payment.property}</p>
+                      {payment.transactionId && (
+                        <p className="text-xs text-gray-500 mt-1">Ref: {payment.transactionId}</p>
+                      )}
+                    </div>
+
+                    {/* Type & Amount */}
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase mb-2">Type</p>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold inline-block ${getTypeStyles(payment.type)}`}>
+                        {payment.type.replace('_', ' ').split(' ').map(word =>
                           word.charAt(0).toUpperCase() + word.slice(1)
                         ).join(' ')}
                       </span>
-                    </td>
-                    <td className="p-4 whitespace-nowrap text-right">
-                      <span className="font-semibold text-gray-900">
-                        {formatPrice(payment.amount)}
-                      </span>
-                    </td>
-                    <td className="p-4 whitespace-nowrap text-center">
-                      <span className="text-sm text-gray-600">
-                        {formatDate(payment.dueDate)}
-                      </span>
-                    </td>
-                    <td className="p-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-2">
+                      <p className="text-lg font-bold text-gray-900 mt-3">{formatPrice(payment.amount)}</p>
+                    </div>
+
+                    {/* Dates */}
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase mb-2">Dates</p>
+                      <p className="text-sm font-medium text-gray-900">{formatDate(payment.dueDate)}</p>
+                      {payment.paidDate && (
+                        <p className="text-xs text-gray-600 mt-1">Paid: {formatDate(payment.paidDate)}</p>
+                      )}
+                    </div>
+
+                    {/* Status & Payment Method */}
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase mb-2">Status</p>
+                      <div className="flex items-center gap-2 mb-2">
                         {getStatusIcon(payment.status)}
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusStyles(payment.status)}`}>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border inline-block ${getStatusStyles(payment.status)}`}>
                           {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
                         </span>
                       </div>
-                    </td>
-                    <td className="p-4 whitespace-nowrap text-center">
-                      <div className="text-sm">
-                        {payment.paidDate ? (
-                          <div>
-                            <span className="text-gray-600 block">Paid: {formatDate(payment.paidDate)}</span>
-                            {payment.paymentMethod && (
-                              <div className="flex items-center justify-center gap-1 text-xs text-gray-500 mt-1">
-                                {getPaymentMethodIcon(payment.paymentMethod)}
-                                <span>{payment.paymentMethod.replace('_', ' ')}</span>
-                              </div>
-                            )}
-                            {payment.transactionId && (
-                              <span className="text-xs text-gray-400 block mt-1">
-                                {payment.transactionId}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-gray-500">-</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="p-4 whitespace-nowrap">
-                      <div className="flex items-center justify-center gap-2">
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                      {payment.paymentMethod && (
+                        <div className="flex items-center gap-1 text-xs text-gray-600 mt-2">
+                          {getPaymentMethodIcon(payment.paymentMethod)}
+                          <span>{payment.paymentMethod.replace('_', ' ')}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Actions */}
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase mb-2">Actions</p>
+                      <div className="flex items-center justify-start lg:justify-center gap-2">
+                        <button className="p-2 hover:bg-blue-100 rounded-lg transition-colors text-blue-600" title="View">
+                          <Eye className="w-4 h-4" />
                         </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <Download className="w-4 h-4 text-gray-600" />
+                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600" title="Download">
+                          <Download className="w-4 h-4" />
                         </button>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <MoreHorizontal className="w-4 h-4 text-gray-600" />
+                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600" title="More">
+                          <MoreHorizontal className="w-4 h-4" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
-  )}
+  );
+}

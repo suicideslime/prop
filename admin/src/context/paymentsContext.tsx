@@ -9,14 +9,14 @@ import type {PaymentPropsType}  from "@/types/payment"
 
  const PaymentsContext = React.createContext<PaymentPropsType| undefined>(undefined)
 export const PaymentsProvider = ({children}:{children:ReactNode}) => {
-    const {data:allPayments,isLoading} = useQuery({
+    const {data:allPayments,isLoading,error} = useQuery({
         queryKey:["payments"],
         queryFn:async ()=> getAllPayments(),
         retry:false
     })
     
     return <PaymentsContext.Provider value={{
-        allPayments,isLoading
+        allPayments,isLoading,error
     }}>
         {children}
     </PaymentsContext.Provider>     

@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
  const PropertyContext = React.createContext<PropertyPropType|undefined>(undefined)
 export const PropertyProvider = ({children}:{children:ReactNode}) => {
     const queryClient = useQueryClient();
-    const { data: allProperty, isLoading } = useQuery({
+    const { data: allProperty, isLoading,error } = useQuery({
         queryKey: ["property"],
         queryFn: async () => getAllProperty(),
       });
@@ -21,7 +21,7 @@ export const PropertyProvider = ({children}:{children:ReactNode}) => {
     },
   });
     return <PropertyContext.Provider value={{
-        allProperty,isLoading,deletePropertyMutation
+        allProperty,isLoading,deletePropertyMutation,error
     }}>
         {children}
     </PropertyContext.Provider>     

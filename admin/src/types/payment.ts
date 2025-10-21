@@ -1,4 +1,5 @@
 export interface PaymentPropsType{
     allPayments:any,
-    isLoading:boolean
+    isLoading:boolean,
+    error:any
 }

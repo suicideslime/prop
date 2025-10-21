@@ -46,21 +46,18 @@ export default function EditPropertyPage() {
   const { user } = useAuth();
 
   // Fetch property details
-  const { data, isLoading } = useQuery({
+  const { data, isLoading,error } = useQuery({
     queryKey: ["property", id],
     queryFn: () => getPropertyById(id!),
     enabled: !!id,
   });
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorMessage, setError] = useState<string | null>(null);
 
   // 🧩 Image + File States
   const [newImages, setNewImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState<string[]>([]);
-  const [previewNewImages, setPreviewNewImages] = useState<string[]>([]);
-  const [utilityBill, setUtilityBill] = useState<File | null>(null);
-  const [previewUtilityImage, setPreviewUtilityImage] = useState<string>("");
 
   // 🧾 Form State
   const [formData, setFormData] = useState<FormState>({
@@ -93,7 +90,6 @@ export default function EditPropertyPage() {
         host_id: p.host_id || "",
       });
       setExistingImages(p.images || []);
-      setPreviewUtilityImage(p.utility_bill || "");
     }
   }, [data]);
 
@@ -115,23 +111,10 @@ export default function EditPropertyPage() {
   };
 
   // 🖼️ Handle image uploads
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const filesArray = Array.from(e.target.files);
-      setNewImages((prev) => [...prev, ...filesArray]);
-      const previews = filesArray.map((file) => URL.createObjectURL(file));
-      setPreviewNewImages((prev) => [...prev, ...previews]);
-    }
-  };
+
 
   // 🧾 Handle utility bill upload
-  const handleUtilityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setUtilityBill(file);
-      setPreviewUtilityImage(URL.createObjectURL(file));
-    }
-  };
+
 
   // ❌ Remove existing image
   const removeExistingImage = (index: number) => {
@@ -141,7 +124,7 @@ export default function EditPropertyPage() {
   // ❌ Remove newly added image
   const removeNewImage = (index: number) => {
     setNewImages((prev) => prev.filter((_, i) => i !== index));
-    setPreviewNewImages((prev) => prev.filter((_, i) => i !== index));
+   
   };
 
   // 🧠 Handle submit
@@ -158,18 +141,17 @@ const handleSubmit = async (e: React.FormEvent) => {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onload = () => resolve(reader.result as string);
-        reader.onerror = (error) => reject(error);
+        reader.onerror = (error) => reject(errorMessage);
       });
 
     const newImagesBase64 = await Promise.all(newImages.map(convertToBase64));
-    const utilityBillBase64 = utilityBill ? await convertToBase64(utilityBill) : null;
+   
 
     const payload = {
       ...formData,
       existingImages,            // keep previous image URLs
       newImages: newImagesBase64, // Base64 strings for new images
-      utility_bill: utilityBillBase64, // Base64 string if exists
-    };
+         };
 
     const res = await api.patch(`/admin/properties/${id}`, payload, {
       headers: { "Content-Type": "application/json" },
@@ -187,17 +169,37 @@ const handleSubmit = async (e: React.FormEvent) => {
     setLoading(false);
   }
 };
+ useEffect(() => {
+  if (error) {
+    const timeout = setTimeout(() => {
+      window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`;
+    }, 5000);
 
+    return () => clearTimeout(timeout);
+  }
+}, [error]);
+
+if (error) {
+  return (
+    <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+      <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+        <p className="text-red-900 font-semibold">
+          Error loading Page Redirecting to login...
+        </p>
+      </div>
+    </div>
+  );
+}
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-screen text-gray-500">
+      <div className="flex justify-center items-center jsu h-screen text-gray-500">
         Loading property details...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
+    <div className="min-h-screen   bg-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-6 bg-white rounded-lg shadow-md p-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Property</h1>
 
@@ -273,126 +275,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             </div>
           )}
 
-          {/* New Images */}
-          {/* 🖼️ New Images Upload */}
-{/* <div>
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Add New Images
-  </label>
-  <div
-    onClick={() =>
-      document.getElementById("newImageUpload")?.click()
-    }
-    className="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:border-indigo-500 hover:text-indigo-600 transition"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-10 w-10 mb-2 text-gray-400"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 4v16m8-8H4"
-      />
-    </svg>
-    <span className="text-sm">Click or drag to upload property images</span>
-    <input
-      id="newImageUpload"
-      type="file"
-      multiple
-      accept="image/*"
-      onChange={handleImageChange}
-      className="hidden"
-    />
-  </div>
-
-  {previewNewImages.length > 0 && (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-      {previewNewImages.map((src, i) => (
-        <div
-          key={i}
-          className="relative group rounded-lg overflow-hidden border shadow-sm hover:shadow-md transition"
-        >
-          <img
-            src={src}
-            alt={`Preview ${i}`}
-            className="w-full h-32 object-cover rounded-md"
-          />
-          <button
-            type="button"
-            onClick={() => removeNewImage(i)}
-            className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
-          >
-            ✕
-          </button>
-        </div>
-      ))}
-    </div>
-  )}
-</div>
-
-{/* 🧾 Utility Bill Upload */}
-{/* <div>
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Upload Utility Bill
-  </label>
-
-  <div
-    onClick={() =>
-      document.getElementById("utilityBillUpload")?.click()
-    }
-    className="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:border-indigo-500 hover:text-indigo-600 transition"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-10 w-10 mb-2 text-gray-400"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 4v16m8-8H4"
-      />
-    </svg>
-    <span className="text-sm">
-      Click or drag to upload your utility bill
-    </span>
-    <input
-      id="utilityBillUpload"
-      type="file"
-      accept="image/*"
-      onChange={handleUtilityChange}
-      className="hidden"
-    />
-  </div>
-
-  {previewUtilityImage && (
-    <div className="mt-4 relative group w-40">
-      <img
-        src={previewUtilityImage}
-        alt="Utility Bill"
-        className="w-40 h-40 object-cover rounded-lg border shadow-sm"
-      />
-      <button
-        type="button"
-        onClick={() => {
-          setUtilityBill(null);
-          setPreviewUtilityImage("");
-        }}
-        className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
-      >
-        ✕
-      </button>
-    </div>
-  )}
-</div>  */}
+ 
 
 
           {/* Buttons */}

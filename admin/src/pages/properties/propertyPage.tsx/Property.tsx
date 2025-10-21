@@ -1,6 +1,12 @@
 import PropertyDetails from './propertyDetail';
 
 export default function PropertyPageD() {
-  return <PropertyDetails />;
+
+  return(
+     <main className='w-174vh'>
+      <PropertyDetails />;
+  </main>
+  )
+  
 }
 

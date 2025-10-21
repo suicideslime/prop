@@ -1,55 +1,131 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo,useEffect } from "react";
 import {
-  ChevronUp,
-  ChevronDown,
   Search,
-  UserPlus,
-  Edit,
   Trash2,
-  MoreHorizontal,
+  Eye,
+  Users as UsersIcon,
+  CheckCircle,
+  AlertCircle,
   Shield,
   User,
 } from "lucide-react";
 import { useUsers } from "@/hooks/useUsers";
 import { useAuth } from "@/hooks/useAuth";
 import DeleteModal from "@/components/deleteModal";
+import { useNavigate } from "react-router-dom";
+
 type UserType = {
   id: string;
   full_name: string;
   email: string;
   role: string;
   is_active: boolean;
+  avatar_url:string
 };
 
+// Skeleton component
+const Skeleton = ({ className = "" }) => (
+  <div className={`bg-gray-200 animate-pulse rounded ${className}`} />
+);
+
+// Stats skeleton
+const StatsSkeleton = () => (
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {[...Array(4)].map((_, i) => (
+      <div key={i} className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+        <div className="flex items-center gap-3">
+          <Skeleton className="w-10 h-10 rounded-lg" />
+          <div className="flex-1">
+            <Skeleton className="h-3 w-24 mb-2" />
+            <Skeleton className="h-6 w-16" />
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+// User card skeleton
+const UserCardSkeleton = () => (
+  <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+    <div className="flex items-start justify-between">
+      <div className="flex-1">
+        <Skeleton className="h-5 w-32 mb-2" />
+        <Skeleton className="h-4 w-40" />
+      </div>
+      <div className="flex gap-2">
+        {[...Array(3)].map((_, i) => (
+          <Skeleton key={i} className="w-9 h-9 rounded-lg" />
+        ))}
+      </div>
+    </div>
+    <div className="flex gap-3">
+      <Skeleton className="h-6 w-20 rounded-full" />
+      <Skeleton className="h-6 w-20 rounded-full" />
+    </div>
+  </div>
+);
+
+// Users list skeleton
+const UsersListSkeleton = () => (
+  <div className="space-y-4">
+    {[...Array(7)].map((_, i) => (
+      <UserCardSkeleton key={i} />
+    ))}
+  </div>
+);
+
+// Enhanced Stat Card Component
+const StatCard = ({ label, value, icon: Icon, bgGradient, iconBg }) => (
+  <div className="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-gray-200 transition-all duration-300 p-6 overflow-hidden relative">
+    {/* Gradient background on hover */}
+    <div className={`absolute inset-0 bg-gradient-to-br ${bgGradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
+
+    {/* Top accent line */}
+    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${bgGradient}`} />
+
+    <div className="relative z-10 flex items-center gap-4">
+      <div className={`p-3 rounded-lg ${iconBg} group-hover:scale-110 transition-transform duration-300`}>
+        <Icon className="w-6 h-6 text-white" />
+      </div>
+      <div className="flex-1">
+        <p className="text-sm font-medium text-gray-600">{label}</p>
+        <p className="text-2xl font-bold text-gray-900">{value}</p>
+      </div>
+    </div>
+  </div>
+);
+
 const UserPage = () => {
-  const { allUsers, isLoading: usersLoading, error,deleteUserMutation } = useUsers();
+  const { allUsers, isLoading: usersLoading,error , deleteUserMutation } = useUsers();
+  const navigate = useNavigate()
   const { user } = useAuth();
-  const [selectedUser,setSelectedUser ]= React.useState<{ id: string; name: string } | null>(null);
-  const handleDelete = ({id,name}:{id:string,name:string})=>{
-      setSelectedUser({id,name})
-  }
+  const [selectedUser, setSelectedUser] = React.useState<{ id: string; name: string } | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortConfig, setSortConfig] = useState<{ key: keyof UserType; direction: "asc" | "desc" } | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 4;
+
+  const handleDelete = ({ id, name }: { id: string; name: string }) => {
+    setSelectedUser({ id, name });
+  };
+
   const confirmDelete = async () => {
     if (selectedUser) {
       deleteUserMutation.mutate(selectedUser.id, {
         onSuccess: () => setSelectedUser(null),
       });
-    } 
-  }; 
-  // ✅ Normalize into array
+    }
+  };
+
   const usersArray: UserType[] = Array.isArray(allUsers)
     ? allUsers
     : Array.isArray(allUsers?.data)
     ? allUsers.data
     : [];
 
-  const [sortConfig, setSortConfig] = useState<{ key: keyof UserType; direction: "asc" | "desc" } | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 7; // 👈 change page size as needed
-
-  // Stats
   const stats = {
     total: usersArray.length,
     active: usersArray.filter((u) => u.is_active).length,
@@ -57,17 +133,16 @@ const UserPage = () => {
     admins: usersArray.filter((u) => u.role === "ADMIN").length,
   };
 
-  // Filter + Sort
   const sortedAndFilteredData = useMemo(() => {
     let filteredData = [...usersArray];
 
     if (searchTerm) {
       filteredData = filteredData.filter(
-        (user) =>
-          user.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (user.is_active ? "active" : "inactive")
+        (userItem) =>
+          userItem.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          userItem.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          userItem.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (userItem.is_active ? "active" : "inactive")
             .toLowerCase()
             .includes(searchTerm.toLowerCase())
       );
@@ -86,7 +161,6 @@ const UserPage = () => {
     return filteredData;
   }, [usersArray, searchTerm, sortConfig]);
 
-  // ✅ Pagination
   const totalPages = Math.ceil(sortedAndFilteredData.length / pageSize);
   const paginatedData = sortedAndFilteredData.slice(
     (currentPage - 1) * pageSize,
@@ -101,34 +175,96 @@ const UserPage = () => {
     setSortConfig({ key, direction });
   };
 
-  if (usersLoading) return <div>Loading users...</div>;
-  if (error) return <div>Error loading users</div>;
+  if (usersLoading) {
+    return (
+      <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh]  p-4 space-y-6">
+        <StatsSkeleton />
+        <div className="bg-white rounded-xl border border-gray-100 p-4">
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <UsersListSkeleton />
+      </div>
+    );
+  }
+
+  useEffect(() => {
+  if (error) {
+    const timeout = setTimeout(() => {
+      window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`;
+    }, 5000);
+
+    return () => clearTimeout(timeout);
+  }
+}, [error]);
+
+if (error) {
+  return (
+    <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+      <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+        <p className="text-red-900 font-semibold">
+          Error loading Page Redirecting to login...
+        </p>
+      </div>
+    </div>
+  );
+}
+
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] p-4 my-4">
+      <div>
+        <h1 className="font-bold text-black mb-2 text-3xl">Users</h1>
+      </div>
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Total Users" value={stats.total} icon={<User />} />
-        <StatCard label="Active Users" value={stats.active} icon={<ChevronUp />} />
-        <StatCard label="Inactive Users" value={stats.inactive} icon={<ChevronDown />} />
-        <StatCard label="Admins" value={stats.admins} icon={<Shield />} />
+        <StatCard 
+          label="Total Users" 
+          value={stats.total} 
+          icon={UsersIcon}
+          bgGradient="from-blue-500 to-cyan-500"
+          iconBg="bg-gradient-to-br from-blue-500 to-cyan-600"
+        />
+        <StatCard 
+          label="Active Users" 
+          value={stats.active} 
+          icon={CheckCircle}
+          bgGradient="from-green-500 to-emerald-500"
+          iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
+        />
+        <StatCard 
+          label="Inactive Users" 
+          value={stats.inactive} 
+          icon={AlertCircle}
+          bgGradient="from-yellow-500 to-orange-500"
+          iconBg="bg-gradient-to-br from-yellow-500 to-orange-600"
+        />
+        <StatCard 
+          label="Admins" 
+          value={stats.admins} 
+          icon={Shield}
+          bgGradient="from-purple-500 to-pink-500"
+          iconBg="bg-gradient-to-br from-purple-500 to-pink-600"
+        />
       </div>
 
       {/* Search */}
-      <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-gray-500" />
-        <input
-          type="text"
-          placeholder="Search users..."
-          className="border p-2 rounded w-full"
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1); // reset to first page when searching
-          }}
-        />
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+        <div className="flex items-center gap-3">
+          <Search className="w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search users..."
+            className="flex-1 outline-none focus:ring-0 bg-transparent text-gray-900"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
       </div>
-           <DeleteModal
+
+      <DeleteModal
         open={!!selectedUser}
         onClose={() => setSelectedUser(null)}
         onConfirm={confirmDelete}
@@ -136,55 +272,96 @@ const UserPage = () => {
         isLoading={deleteUserMutation.isPending}
       />
 
-      {/* Table */}
-      <div className="overflow-x-auto border rounded-lg">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-gray-50 border-b">
-              <Th label="Name" sortKey="full_name" requestSort={requestSort} sortConfig={sortConfig} />
-              <Th label="Email" sortKey="email" requestSort={requestSort} sortConfig={sortConfig} />
-              <Th label="Role" sortKey="role" requestSort={requestSort} sortConfig={sortConfig} />
-              <Th label="Status" sortKey="is_active" requestSort={requestSort} sortConfig={sortConfig} />
-              <th className="text-left p-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedData.map((user) => (
-              <tr key={user.id} className="border-b hover:bg-gray-50 text-left">
-                <td className="p-3">{user.full_name}</td>
-                <td className="p-3">{user.email}</td>
-                <td className="p-3">{user.role}</td>
-                <td className="p-3">
+      {/* User Cards */}
+      <div className="space-y-4">
+        {paginatedData.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-96 bg-white rounded-lg border border-gray-200">
+            <UsersIcon className="w-12 h-12 text-gray-300 mb-3" />
+            <p className="text-gray-500 text-lg font-medium">No users found</p>
+            <p className="text-gray-400 text-sm mt-1">Try adjusting your search criteria</p>
+          </div>
+        ) : (
+          paginatedData.map((userItem) => (
+            <div
+              key={userItem.id}
+              className="bg-white rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-400 hover:shadow-md transition-all p-6 cursor-pointer"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                {/* User Info */}
+                <div className="flex items-center gap-3 flex-1 ">
+
+                   {userItem.avatar_url ? (
+                                   <img
+                                     src={userItem.avatar_url}
+                                     alt={userItem.full_name}
+                                     className="w-12 h-12  object-cover"
+                                   />
+                                 ) : (
+                                   <User className="w-12 h-12 text-blue" />
+                                 )}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-gray-900">{userItem.full_name}</p>
+                    <p className="text-xs text-gray-600 truncate">{userItem.email}</p>
+                  </div>
+                </div>
+
+                {/* Role & Status Badges */}
+                <div className="flex items-center gap-2">
                   <span
-                    className={`px-2 py-1 rounded text-xs ${
-                      user.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      userItem.role === "ADMIN"
+                        ? "bg-purple-100 text-purple-800 border border-purple-200"
+                        : "bg-blue-100 text-blue-800 border border-blue-200"
                     }`}
                   >
-                    {user.is_active ? "Active" : "Inactive"}
+                    {userItem.role}
                   </span>
-                </td>
-                <td className="p-3 flex items-center gap-2">
-                 
-                  <button className="p-1 hover:bg-gray-100 rounded" onClick={()=>handleDelete({id:user.id,name:user.full_name})} >
-                    <Trash2 className="w-4 h-4" />
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 ${
+                      userItem.is_active
+                        ? "bg-green-100 text-green-800 border border-green-200"
+                        : "bg-red-100 text-red-800 border border-red-200"
+                    }`}
+                  >
+                    {userItem.is_active ? (
+                      <>
+                        <CheckCircle className="w-3 h-3" />
+                        Active
+                      </>
+                    ) : (
+                      <>
+                        <AlertCircle className="w-3 h-3" />
+                        Inactive
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2">
+                  <button className="p-2 hover:bg-blue-100 rounded-lg transition-colors text-blue-600" title="View" onClick={()=>navigate(`/user/${userItem.id}`)}>
+                    <Eye className="w-4 h-4" />
                   </button>
                  
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {paginatedData.length === 0 && (
-          <div className="text-center p-4 text-gray-500">No users found</div>
+                  <button
+                    className="p-2 hover:bg-red-100 rounded-lg transition-colors text-red-600"
+                    onClick={() => handleDelete({ id: userItem.id, name: userItem.full_name })}
+                    title="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
         )}
       </div>
 
-      {/* ✅ Pagination Controls */}
+      {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex justify-center items-center gap-2 mt-4">
+        <div className="flex justify-center items-center gap-2 mt-4 flex-wrap">
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50"
+            className="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors font-medium text-sm"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
           >
@@ -194,8 +371,10 @@ const UserPage = () => {
           {Array.from({ length: totalPages }, (_, i) => (
             <button
               key={i}
-              className={`px-3 py-1 border rounded ${
-                currentPage === i + 1 ? "bg-blue-500 text-white" : ""
+              className={`px-3 py-2 border rounded-lg transition-all font-medium text-sm ${
+                currentPage === i + 1
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "border-gray-300 hover:bg-gray-50"
               }`}
               onClick={() => setCurrentPage(i + 1)}
             >
@@ -204,7 +383,7 @@ const UserPage = () => {
           ))}
 
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50"
+            className="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors font-medium text-sm"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           >
@@ -215,38 +394,5 @@ const UserPage = () => {
     </div>
   );
 };
-
-const StatCard = ({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) => (
-  <div className="bg-white p-4 rounded-lg shadow flex items-center gap-3">
-    <div className="p-2 bg-gray-100 rounded">{icon}</div>
-    <div>
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="text-xl font-semibold">{value}</div>
-    </div>
-  </div>
-);
-
-const Th = ({
-  label,
-  sortKey,
-  requestSort,
-  sortConfig,
-}: {
-  label: string;
-  sortKey: keyof UserType;
-  requestSort: (key: keyof UserType) => void;
-  sortConfig: { key: keyof UserType; direction: "asc" | "desc" } | null;
-}) => (
-  <th
-    className="text-left p-3 cursor-pointer select-none"
-    onClick={() => requestSort(sortKey)}
-  >
-    <div className="flex items-center gap-1">
-      {label}
-      {sortConfig?.key === sortKey &&
-        (sortConfig.direction === "asc" ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />)}
-    </div>
-  </th>
-);
 
 export default UserPage;

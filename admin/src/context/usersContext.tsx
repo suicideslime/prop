@@ -10,7 +10,7 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
 
   // Fetch all users
-  const { data: allUsers, isLoading } = useQuery({
+  const { data: allUsers, isLoading,error } = useQuery({
     queryKey: ["users"],
     queryFn: getAllUsers,
     retry: false,
@@ -29,7 +29,8 @@ export const UsersProvider = ({ children }: { children: ReactNode }) => {
       value={{
         allUsers,
         isLoading,
-        deleteUserMutation, // expose this so components can call deleteUserMutation.mutate(id)
+        deleteUserMutation,
+        error // expose this so components can call deleteUserMutation.mutate(id)
       }}
     >
       {children}
