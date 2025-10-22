@@ -20,6 +20,7 @@ import {
   MoreHorizontal,
   Download
 } from "lucide-react";
+import { useSidebar } from "@/context/sideBarContext";
 
 // Backend Response Type
 export type BackendPayment = {
@@ -113,6 +114,7 @@ const PaymentsListSkeleton = () => (
 export default function PaymentsPage() {
   const navigate = useNavigate()
   const { allPayments, isLoading,error } = usePayment();
+  const {isCollapsedDesktop} = useSidebar()
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("this_month");
   const [sortConfig, setSortConfig] = useState<SortConfig>(null);
@@ -337,9 +339,15 @@ export default function PaymentsPage() {
     }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-gray-50">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4 overflow-x-hidden
+    ${
+      isCollapsedDesktop
+        ? 'w-[170vh] sm:w-[120vh] md:w-[140vh] lg:w-[270vh] xl:w-[190vh] 2xl:w-[190vh] '
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       {/* Fixed Header */}
-      <div className="w-full p-4 sm:p-6 bg-white border-b shadow-sm  sticky top-0 z-10">
+      <div className=" w- fit p-4 sm:p-6 bg-white border-b shadow-sm  sticky top-0 z-10">
         <div className="max-w-full">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-6 gap-4">
             <div className="min-w-0">
@@ -352,7 +360,7 @@ export default function PaymentsPage() {
           {isLoading ? (
             <StatsSkeleton />
           ) : (
-            <div className=" w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh]  grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            <div className=" w-full  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh]  grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
               <div className="bg-white p-4 rounded-lg border shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center ">

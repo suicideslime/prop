@@ -17,7 +17,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import DeleteModal from "@/components/deleteModal"
-
+import { useSidebar } from "@/context/sideBarContext"
 type APIProperty = {
   id: string
   title: string
@@ -140,6 +140,7 @@ const HeaderSkeleton = () => (
 )
 
 export default function PropertyPage() {
+  const {isCollapsedDesktop}= useSidebar()
   const navigate = useNavigate()
   const { allProperty: propertiesData, deletePropertyMutation,error } = useProperties()
   const [data, setData] = useState<APIProperty[]>([])
@@ -236,7 +237,16 @@ export default function PropertyPage() {
   
   if (error) {
     return (
-      <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+     <div
+  className={`flex justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}
+>
+
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
           <p className="text-red-900 font-semibold">
             Error loading Page Redirecting to login...
@@ -247,9 +257,15 @@ export default function PropertyPage() {
   }
 
   return (
-    <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] flex flex-col h-screen">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       {/* Header Section */}
-      <div className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
+      <div className="bg-white w-full border-b border-gray-200 shadow-sm sticky top-0 z-10">
         {isLoading ? (
           <HeaderSkeleton />
         ) : (

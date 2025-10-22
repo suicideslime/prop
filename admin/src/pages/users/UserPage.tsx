@@ -15,6 +15,7 @@ import { useUsers } from "@/hooks/useUsers";
 import { useAuth } from "@/hooks/useAuth";
 import DeleteModal from "@/components/deleteModal";
 import { useNavigate } from "react-router-dom";
+import { useSidebar } from "@/context/sideBarContext";
 
 type UserType = {
   id: string;
@@ -101,6 +102,7 @@ const StatCard = ({ label, value, icon: Icon, bgGradient, iconBg }) => (
 const UserPage = () => {
   const { allUsers, isLoading: usersLoading,error , deleteUserMutation } = useUsers();
   const navigate = useNavigate()
+  const {isCollapsedDesktop} = useSidebar()
   const { user } = useAuth();
   const [selectedUser, setSelectedUser] = React.useState<{ id: string; name: string } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -199,7 +201,13 @@ const UserPage = () => {
 
 if (error) {
   return (
-    <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
         <p className="text-red-900 font-semibold">
           Error loading Page Redirecting to login...
@@ -211,12 +219,18 @@ if (error) {
 
 
   return (
-    <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] p-4 my-4">
-      <div>
+    <div  className={`flex flex-col justify-center items-center min-h-screen 2xl:mt-[-8rem] 
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
+      <div className="w-full mt-1">
         <h1 className="font-bold text-black mb-2 text-3xl">Users</h1>
       </div>
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className=" w-full grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard 
           label="Total Users" 
           value={stats.total} 
@@ -248,7 +262,7 @@ if (error) {
       </div>
 
       {/* Search */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+      <div className=" w-full my-4 bg-white rounded-xl border border-gray-100 shadow-sm p-4">
         <div className="flex items-center gap-3">
           <Search className="w-5 h-5 text-gray-400" />
           <input
@@ -273,7 +287,7 @@ if (error) {
       />
 
       {/* User Cards */}
-      <div className="space-y-4">
+      <div className=" w-full space-y-4 mt-2">
         {paginatedData.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-96 bg-white rounded-lg border border-gray-200">
             <UsersIcon className="w-12 h-12 text-gray-300 mb-3" />
@@ -284,7 +298,7 @@ if (error) {
           paginatedData.map((userItem) => (
             <div
               key={userItem.id}
-              className="bg-white rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-400 hover:shadow-md transition-all p-6 cursor-pointer"
+              className=" w-full bg-white rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-400 hover:shadow-md transition-all p-6 cursor-pointer"
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 {/* User Info */}

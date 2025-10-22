@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "@/services/api";
 import { ChevronLeft, MapPin, Calendar, DollarSign, Sparkles } from "lucide-react";
+import { useSidebar } from "@/context/sideBarContext";
 
 interface Booking {
   id: string;
@@ -88,6 +89,7 @@ export default function BookingDetails() {
   const navigate = useNavigate();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
+  const {isCollapsedDesktop} = useSidebar()
 
   useEffect(() => {
     const fetchBooking = async () => {
@@ -108,7 +110,13 @@ export default function BookingDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+      <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
         <div className="max-w-5xl mx-auto">
           <button
             onClick={() => navigate(-1)}
@@ -127,7 +135,13 @@ export default function BookingDetails() {
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 flex items-center justify-center">
+      <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-md">
           <p className="text-xl font-semibold text-gray-900 mb-2">Booking Not Found</p>
           <p className="text-gray-600 mb-6">The booking you're looking for doesn't exist.</p>
@@ -157,8 +171,14 @@ export default function BookingDetails() {
   });
 
   return (
-    <div className="min-h-screen w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
-      <div className="max-w-5xl mx-auto">
+    <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
+      <div className="w-full mx-auto">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between hover:text-white">
          <button onClick={()=>navigate(-1)} className=" hover:text-white transition-all mb-4 px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-300 bg-via-blue  shadow:sm rounded hover:bg-gray-100 flex items-center"> <ChevronLeft/> Back </button>

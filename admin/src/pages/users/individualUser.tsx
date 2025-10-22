@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUsers } from "@/hooks/useUsers";
+import { useEffect } from "react";
 import {
   ChevronLeft,
   User,
@@ -16,6 +17,8 @@ import {
   Phone,
 } from "lucide-react";
 import DeleteModal from "@/components/deleteModal";
+import { useSidebar } from "@/context/sideBarContext";
+
 
 type UserType = {
   id: string;
@@ -106,6 +109,7 @@ const UserDetailSkeleton = () => (
 
 const UserDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const {isCollapsedDesktop} = useSidebar()
   const navigate = useNavigate();
   const { allUsers, isLoading, deleteUserMutation,error } = useUsers();
   const [selectedUser, setSelectedUser] = React.useState<{
@@ -153,7 +157,7 @@ const UserDetailPage = () => {
 
 if (error) {
   return (
-    <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+    <div>
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
         <p className="text-red-900 font-semibold">
           Error loading Page Redirecting to login...
@@ -165,7 +169,13 @@ if (error) {
 
   if (isLoading) {
     return (
-      <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-8 px-4">
+      <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
         <div className=" mx-auto space-y-6">
           <div className="mb-6">
             <Skeleton className="h-10 w-24 rounded-lg" />
@@ -178,7 +188,13 @@ if (error) {
 
   if (!user) {
     return (
-      <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-8 px-4 flex items-center justify-center">
+      <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
         <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-md">
           <AlertCircle className="w-12 h-12 text-red-600 mx-auto mb-4" />
           <p className="text-xl font-semibold text-red-900">User Not Found</p>
@@ -205,8 +221,14 @@ if (error) {
   };
 
   return (
-    <div className="w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-8 px-4">
-      <div className=" mx-auto space-y-6">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
+      <div className="w-full mx-auto space-y-6">
         {/* Back Button */}
         <button
           onClick={() => navigate(-1)}

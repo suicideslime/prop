@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/services/api";
 import { toast } from "react-toastify";
 import { ChevronLeft, Calendar, User, Home, DollarSign } from "lucide-react";
+import { useSidebar } from "@/context/sideBarContext";
 
 interface BookingResponse {
   success: boolean;
@@ -71,6 +72,7 @@ export default function EditBookingPage() {
   const params = useParams();
   const id = params.id;
   const navigate = useNavigate();
+  const {isCollapsedDesktop}= useSidebar()
   const queryClient = useQueryClient();
 
   const [status, setStatus] = useState<string>("");
@@ -114,8 +116,14 @@ export default function EditBookingPage() {
   const booking = data?.data;
 
   return (
-    <div className="min-h-screen w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
-      <div className="">
+    <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
+      <div className="w-full">
         {/* Header */}
         <div className="mb-8 flex items-center gap-4">
           <button

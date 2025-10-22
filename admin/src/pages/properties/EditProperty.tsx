@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getPropertyById } from "@/services/propertyService/property";
+import { useSidebar } from "@/context/sideBarContext";
 
 interface FormState {
   title: string;
@@ -44,7 +45,7 @@ export default function EditPropertyPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-
+const {isCollapsedDesktop} = useSidebar()
   // Fetch property details
   const { data, isLoading,error } = useQuery({
     queryKey: ["property", id],
@@ -181,7 +182,13 @@ const handleSubmit = async (e: React.FormEvent) => {
 
 if (error) {
   return (
-    <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+    <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
         <p className="text-red-900 font-semibold">
           Error loading Page Redirecting to login...
@@ -192,18 +199,30 @@ if (error) {
 }
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center jsu h-screen text-gray-500">
+      <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
         Loading property details...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen   bg-gray-50 py-12">
-      <div className="max-w-4xl mx-auto px-6 bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Property</h1>
+    <div className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
+      <div className="w-full mx-auto px-6 bg-white rounded-lg shadow-md p-8">
+        <h1 className="w-full font-bold text-gray-900 mb-6">Edit Property</h1>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className=" w-full space-y-6">
           {/* Title */}
           <div>
             <label className="block text-sm font-medium text-gray-700">Title</label>

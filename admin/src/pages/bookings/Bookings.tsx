@@ -14,6 +14,7 @@ import {
 import { useBookings } from "@/hooks/useBookings"
 import { useNavigate } from "react-router-dom"
 import DeleteModal from "@/components/deleteModal"
+import { useSidebar } from "@/context/sideBarContext"
 
 export type Booking = {
   id: string
@@ -36,6 +37,7 @@ type SortConfig = { key: keyof Booking; direction: "asc" | "desc" } | null
 
 export default function BookingsPage() {
   const navigate = useNavigate()
+  const {isCollapsedDesktop} = useSidebar()
   const [searchTerm, setSearchTerm] = useState("")
   const [sortConfig, setSortConfig] = useState<SortConfig>(null)
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -135,8 +137,8 @@ export default function BookingsPage() {
       filteredData = [...filteredData].sort((a, b) => {
         const aValue = a[sortConfig.key]
         const bValue = b[sortConfig.key]
-        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1
-        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1
+        if (aValue!! < bValue!!) return sortConfig.direction === "asc" ? -1 : 1
+        if (aValue!! > bValue!!) return sortConfig.direction === "asc" ? 1 : -1
         return 0
       })
     }
@@ -162,10 +164,16 @@ export default function BookingsPage() {
   if (isError) return <div className="p-6 text-center text-red-500">Error loading bookings</div>
 
   return (
-    <div className="flex flex-col w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] h-full bg-slate-50">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       {/* Header Section */}
-      <div className="bg-white border-b border-gray-200 shadow-sm flex-shrink-0 sticky top-0 z-10">
-        <div className="p-6 space-y-6">
+      <div className="bg-white border-b border-gray-200 shadow-sm w-full sticky top-0 z-10">
+        <div className="p-6 space-y-6 w-full">
           {/* Title */}
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Bookings</h1>
@@ -181,7 +189,7 @@ export default function BookingsPage() {
           </div>
 
           {/* Search & Filter */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex w-full flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 relative w-full">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
@@ -215,7 +223,7 @@ export default function BookingsPage() {
       </div>
 
       {/* Content Section */}
-      <div className="flex-1 overflow-auto w-full">
+      <div className="flex-1  overflow-auto w-full">
         <div className="bg-slate-50 p-6">
           {paginatedData.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-96">

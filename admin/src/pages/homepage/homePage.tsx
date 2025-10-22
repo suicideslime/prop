@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getAnalytics } from '@/services/analyticsService/analytics'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useSidebar } from '@/context/sideBarContext'
 // Skeleton component
 const Skeleton = ({ className = '' }) => (
   <div className={`bg-gray-200 animate-pulse rounded ${className}`} />
@@ -131,6 +132,7 @@ const StatCard = ({ icon: Icon, label, value, trend, trendValue, bgColor, iconBg
 
 function HomePage() {
   const today = new Date()
+  const{isCollapsedDesktop}= useSidebar()
   const priorDate = new Date().setDate(today.getDate() - 30)
   const from = new Date(priorDate).toISOString().split("T")[0]
   const to = today.toISOString().split("T")[0]
@@ -175,7 +177,13 @@ function HomePage() {
      
      if (error) {
        return (
-         <div className="flex justify-center items-center w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh] min-h-screen p-4">
+         <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
            <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
              <p className="text-red-900 font-semibold">
                Error loading Page Redirecting to login...
@@ -186,7 +194,13 @@ function HomePage() {
      }
        
   return (
-    <div className="flex flex-col flex-1 w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 overflow-y-auto">
+    <div  className={`flex flex-col justify-center items-center min-h-screen p-4
+    ${
+      isCollapsedDesktop
+        ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+    }
+  `}>
       <main className="flex flex-col py-8 gap-8 px-4 sm:px-6 lg:px-8  w-full">
       
         
