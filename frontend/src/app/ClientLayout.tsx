@@ -10,7 +10,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       <ToastProvider>
         <SocketContext>
           <Providers>
-            <main className='relative'>
+            <main className='relative m-0'>
               {children}
             </main>
           </Providers>
