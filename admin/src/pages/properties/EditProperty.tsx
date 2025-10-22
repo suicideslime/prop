@@ -174,7 +174,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   if (error) {
     const timeout = setTimeout(() => {
       window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`;
-    }, 5000);
+    }, 10000);
 
     return () => clearTimeout(timeout);
   }
@@ -186,7 +186,7 @@ if (error) {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
@@ -203,7 +203,7 @@ if (error) {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
         Loading property details...
@@ -216,7 +216,7 @@ if (error) {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       <div className="w-full mx-auto px-6 bg-white rounded-lg shadow-md p-8">

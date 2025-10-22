@@ -6,10 +6,10 @@ export default function Page() {
   const { isCollapsedDesktop } = useSidebar()
 
   return (
-    <div className={`flex flex-col min-h-screen w-fit  transition-all ${isCollapsedDesktop ? "lg:ml-[70px]" : "lg:ml-[250px]"}`}>
+    <div className={`flex flex-col min-h-screen w-fit overflow-hidden  transition-all ${isCollapsedDesktop ? "l w-full overflow-x-hidden lg:ml-[70px]" : "lg:ml-[250px] overflow-x-hidden"}`}>
       <Sidebar />
       
-      <main className=" ml-4 px-0  overflow-auto bg-white">
+      <main className=" ml-4 px-0  overflow-x-hidden bg-white">
         <Outlet />
       </main>
     </div>

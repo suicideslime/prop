@@ -229,7 +229,7 @@ export default function PropertyPage() {
     if (error) {
       const timeout = setTimeout(() => {
         window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`;
-      }, 5000);
+      }, 10000);
   
       return () => clearTimeout(timeout);
     }
@@ -242,7 +242,7 @@ export default function PropertyPage() {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}
 >
@@ -261,7 +261,7 @@ export default function PropertyPage() {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       {/* Header Section */}

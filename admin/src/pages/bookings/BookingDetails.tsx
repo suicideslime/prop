@@ -114,7 +114,7 @@ export default function BookingDetails() {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
         <div className="max-w-5xl mx-auto">
@@ -135,11 +135,11 @@ export default function BookingDetails() {
 
   if (!booking) {
     return (
-      <div className={`flex flex-col justify-center items-center min-h-screen p-4
+       <div className={`flex flex-col justify-center items-center min-h-screen p-4
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[210vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-md">
@@ -175,7 +175,7 @@ export default function BookingDetails() {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       <div className="w-full mx-auto">

@@ -119,7 +119,7 @@ const PropertyDetails = () => {
     if (errorProperty || (!property && !loadingProperty)) {
       const timeout = setTimeout(() => {
         window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`;
-      }, 5000);
+      }, 10000);
   
       return () => clearTimeout(timeout);
     }
@@ -130,7 +130,7 @@ const PropertyDetails = () => {
       <div className = {`flex justify-center items-center ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[190vh] xl:w-[190vh] 2xl:w-[190vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     } min-h-screen p-4`}>
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
           <p className="text-red-900 font-semibold">
@@ -155,7 +155,7 @@ const PropertyDetails = () => {
     ${
       isCollapsedDesktop
         ? 'w-[180vh] sm:w-[120vh] md:w-[140vh] lg:w-[200vh] xl:w-[190vh] 2xl:w-[190vh]'
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       <button onClick={()=>navigate(-1)}  className="w-fit hover:text-white transition-all mb-4 px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-300 bg-via-blue  shadow:sm rounded hover:bg-gray-100 flex items-center">Back <ChevronLeft/></button>

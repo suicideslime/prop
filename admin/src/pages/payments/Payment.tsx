@@ -324,12 +324,18 @@ export default function PaymentsPage() {
    if (error) {
               useEffect(()=>{
                   const timeout = setTimeout(()=>{
-                       window.location.href = `${import.meta.env.VITE_FRONTEND_URL}/login`
-                  },5000)
+                       window.location.href = `${import.meta.env.VITE_FRONTEND_URL}`
+                  },10000)
                   return ()=>clearTimeout(timeout)
               },[navigate])
       return (
-        <div className=" flex justify-center items-center w-[170vh]  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh] min-h-screen   p-4">
+        <div className={`flex flex-col justify-center items-center min-h-screen p-4 overflow-x-hidden
+    ${
+      isCollapsedDesktop
+        ? 'w-[170vh] sm:w-[120vh] md:w-[140vh] lg:w-[170vh] xl:w-[190vh] 2xl:w-[190vh] '
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[170vh] xl:w-[10vh] 2xl:w-[165vh]'
+    }
+  `}>
           <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
             <p className="text-red-900 font-semibold">Error loading Page Redirecting to login...</p>
             <p></p>
@@ -342,8 +348,8 @@ export default function PaymentsPage() {
     <div  className={`flex flex-col justify-center items-center min-h-screen p-4 overflow-x-hidden
     ${
       isCollapsedDesktop
-        ? 'w-[170vh] sm:w-[120vh] md:w-[140vh] lg:w-[270vh] xl:w-[190vh] 2xl:w-[190vh] '
-        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh] 2xl:w-[170vh]'
+        ? 'w-[170vh] sm:w-[120vh] md:w-[140vh] lg:w-[170vh] xl:w-[190vh] 2xl:w-[190vh] '
+        : 'w-[170vh] sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh] 2xl:w-[165vh]'
     }
   `}>
       {/* Fixed Header */}
@@ -360,7 +366,7 @@ export default function PaymentsPage() {
           {isLoading ? (
             <StatsSkeleton />
           ) : (
-            <div className=" w-full  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[170vh]  2xl:w-[170vh]  grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            <div className=" w-full  sm:w-[90vh] md:w-[120vh] lg:w-[150vh] xl:w-[165vh]  2xl:w-[165vh]  grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
               <div className="bg-white p-4 rounded-lg border shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center ">
