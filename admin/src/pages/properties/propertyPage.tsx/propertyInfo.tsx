@@ -8,10 +8,9 @@ import {
   Car,
   Home,
   Ruler,
-  DollarSign,
 } from "lucide-react";
 
-const iconMap: Record<string, JSX.Element> = {
+const iconMap: Record<string, React.ReactElement> = {
   wifi: <Wifi className="w-4 h-4 mr-1" />,
   parking: <Car className="w-4 h-4 mr-1" />,
   kitchen: <Home className="w-4 h-4 mr-1" />,

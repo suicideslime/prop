@@ -36,6 +36,11 @@ export const getUsers = async (req: Request, res: Response) => {
                 role: true,
                 is_active: true,
                 created_at: true,
+                avatar_url:true,
+                profile:true,
+                properties:true,
+                phone_number:true
+
             },
         }),
     ]);
