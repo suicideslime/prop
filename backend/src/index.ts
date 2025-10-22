@@ -49,7 +49,17 @@ const allowedOrigins = [
 
 app.use(
     cors({
-        origin:allowedOrigins,
+        origin: (origin, callback) => {
+      // allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
+      
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        console.warn(`❌ CORS blocked request from origin: ${origin}`);
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
         credentials: true,
     })
 );
