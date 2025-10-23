@@ -31,7 +31,7 @@ const port = process.env.PORT || 3001;
 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 2000,
     message: {
         status: 429,
         message: "Too many requests, please try again later.",
