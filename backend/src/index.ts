@@ -47,23 +47,15 @@ const allowedOrigins = [
     process.env.ADMIN_URL || "",
 ];
 
-app.use(
-    cors({
-        origin: (origin, callback) => {
-      // allow requests with no origin (like mobile apps or curl)
-      if (!origin) return callback(null, true);
-      
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        console.warn(`❌ CORS blocked request from origin: ${origin}`);
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-        credentials: true,
-    })
-);
-app.options("*",cors())
+app.use(cors({
+  origin: [
+    process.env.FRONTEND_URL!,
+    process.env.ADMIN_URL!
+], // Your frontend URL
+  credentials: true, // Allow cookies if needed
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(morgan("dev"));
 app.use(helmet());
 
