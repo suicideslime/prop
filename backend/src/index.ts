@@ -47,15 +47,12 @@ const allowedOrigins = [
     process.env.ADMIN_URL || "",
 ];
 
-app.use(cors({
-  origin: [
-    process.env.FRONTEND_URL!,
-    process.env.ADMIN_URL!
-], // Your frontend URL
-  credentials: true, // Allow cookies if needed
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(
+    cors({
+        origin: [process.env.FRONTEND_URL!, process.env.ADMIN_URL!],
+        credentials: true, // Allow cookies if needed
+    })
+);
 app.use(morgan("dev"));
 app.use(helmet());
 
