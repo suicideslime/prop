@@ -39,7 +39,7 @@ export default function LoginPage() {
 
    
     } catch (err: any) {
-      console.log(err, "rr");
+      // console.log(err, "rr");
       toast.error(err?.message);
     } finally {
       setIsPending(false);
