@@ -18,52 +18,64 @@ import {
   Calendar
 } from 'lucide-react';
 import { api } from '@/services/api';
-import Image from 'next/image';
+
 import Skeleton from 'react-loading-skeleton';
 
 export const Navigation = () => {
   const { user, logout, isLoggedIn, loading } = useAuth() as any;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const [picture, setPicture] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Only run on client
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
   };
 
   const handleFetchProfileImage = async () => {
+    if (!isMounted) return; // isMounted is defined, not isClient
+    
     try {
-
-      const response = localStorage.getItem("profile-picture")
-
-      if (!response) {
-        const res = await api.get(`${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic?user_id=${user.id}`)
-        const image = res.data.data.image
-        const imageUrl = image?.replace(/"/g, '')
-        setPicture(imageUrl);
-        localStorage.setItem("profile-picture", picture)
+      // Check localStorage first
+      const cachedPicture = localStorage.getItem("profile-picture");
+      
+      if (cachedPicture) {
+        setPicture(cachedPicture);
+        return;
       }
 
-      setPicture(response?.replace(/"/g, ''))
-
+      // If not in cache, fetch from API
+      const res = await api.get(
+        `${process.env.NEXT_PUBLIC_ENDPOINT}/profile/getProfilePic?user_id=${user.id}`
+      );
+      
+      const image = res.data.image;
+      const imageUrl = image?.replace(/"/g, '');
+      
+      if (imageUrl) {
+        // Set state
+        setPicture(imageUrl);
+        
+        // Save to localStorage
+        localStorage.setItem("profile-picture", imageUrl);
+      }
+      
     } catch (error) {
       console.error("Failed to fetch profile picture:", error);
     }
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && isMounted) {
       handleFetchProfileImage();
     }
-
-  }, [user]);
-
-  useEffect(() => {
-    if (picture) {
-      console.log("Fetched profile picture:", picture);
-    }
-  }, [picture]);
+  }, [user, isMounted]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -77,6 +89,7 @@ export const Navigation = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
   const navItems = [
     { name: 'Home', path: '/', icon: <Home className="h-4 w-4" /> },
     { name: 'Properties', path: '/home/properties', icon: <Search className="h-4 w-4" /> },
@@ -90,26 +103,24 @@ export const Navigation = () => {
   ] : [];
 
   if (loading) {
-    return <nav className="shadow-sm flex items-center  h-16 sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
+    return <nav className="shadow-sm flex items-center h-16 sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
       <div className='flex mx-auto max-w-[80%] w-full justify-between'>
         <Skeleton width={150} height={25} />
         <div className='flex gap-4'>
           <Skeleton width={100} height={25} />
           <Skeleton width={100} height={25} />
-          {/* <Skeleton width={25} borderRadius={"50%"} height={25} /> */}
         </div>
         <div className='flex items-center gap-4'>
           <Skeleton width={50} height={25} />
-          <Skeleton width={25} borderRadius={"50%"} height={25} />
-
+          <Skeleton circle width={25} height={25} />
         </div>
       </div>
-    </nav>
+    </nav>;
   }
+
   return (
     <nav className="shadow-sm sticky z-[99999] w-full top-0 bg-white/40 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex items-center">
@@ -134,29 +145,17 @@ export const Navigation = () => {
                     onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                     className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 focus:outline-none"
                   >
-                    {picture ? (
-                      <div className="w-8 h-8 relative rounded-full overflow-hidden border">
-                        {/* <Image
-                          src={picture || '/default-avatar.png'}
-                          alt="Profile"
-                          fill
-                          className="object-cover"
-                        /> */}
-                      </div>
-
-                    ) : (
-                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                        <span className="text-indigo-600 font-medium text-sm">
-                          {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-                        </span>
-                      </div>
-                    )}
+                    <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 border border-gray-300">
+                      <span className="text-indigo-600 font-medium text-sm">
+                        {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </span>
+                    </div>
                     <span className="hidden sm:block">{user?.name || 'User'}</span>
                     <ChevronDown className="h-4 w-4" />
                   </button>
 
                   {isProfileDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border">
+                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="text-sm font-medium text-gray-900">{user?.name || 'User'}</p>
                         <p className="text-xs text-gray-500">{user?.email}</p>
@@ -166,25 +165,41 @@ export const Navigation = () => {
                       </div>
 
                       {userFeatures.map((item) => (
-                        <Link key={item.path} href={item.path} className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onClick={() => setIsProfileDropdownOpen(false)}>
+                        <Link 
+                          key={item.path} 
+                          href={item.path} 
+                          className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" 
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                        >
                           {item.icon}
                           <span className="ml-3">{item.name}</span>
                         </Link>
                       ))}
 
                       <div className="border-t border-gray-100 pt-1">
-                        <Link href="/dashboard" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onClick={() => setIsProfileDropdownOpen(false)}>
+                        <Link 
+                          href="/dashboard" 
+                          className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" 
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                        >
                           <User className="h-4 w-4" />
                           <span className="ml-3">Dashboard</span>
                         </Link>
-                        <Link href="/home/profile" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onClick={() => setIsProfileDropdownOpen(false)}>
+                        <Link 
+                          href="/home/profile" 
+                          className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" 
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                        >
                           <User className="h-4 w-4" />
                           <span className="ml-3">Profile</span>
                         </Link>
-                        <button onClick={() => {
-                          handleLogout();
-                          setIsProfileDropdownOpen(false);
-                        }} className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        <button 
+                          onClick={() => {
+                            handleLogout();
+                            setIsProfileDropdownOpen(false);
+                          }} 
+                          className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        >
                           <LogOut className="h-4 w-4" />
                           <span className="ml-3">Logout</span>
                         </button>
@@ -213,14 +228,24 @@ export const Navigation = () => {
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               {navItems.map((item) => (
-                <Link key={item.path} href={item.path} className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link 
+                  key={item.path} 
+                  href={item.path} 
+                  className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
                   {item.icon}
                   <span className="ml-3">{item.name}</span>
                 </Link>
               ))}
 
               {userFeatures.map((item) => (
-                <Link key={item.path} href={item.path} className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link 
+                  key={item.path} 
+                  href={item.path} 
+                  className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
                   {item.icon}
                   <span className="ml-3">{item.name}</span>
                 </Link>
@@ -228,18 +253,29 @@ export const Navigation = () => {
 
               {isLoggedIn && (
                 <>
-                  <Link href="/dashboard" className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link 
+                    href="/dashboard" 
+                    className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
                     <User className="h-4 w-4" />
                     <span className="ml-3">Dashboard</span>
                   </Link>
-                  <Link href="/home/profile" className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link 
+                    href="/home/profile" 
+                    className="flex items-center px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
                     <User className="h-4 w-4" />
                     <span className="ml-3">Profile</span>
                   </Link>
-                  <button onClick={() => {
-                    handleLogout();
-                    setIsMobileMenuOpen(false);
-                  }} className="flex items-center w-full px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900">
+                  <button 
+                    onClick={() => {
+                      handleLogout();
+                      setIsMobileMenuOpen(false);
+                    }} 
+                    className="flex items-center w-full px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900"
+                  >
                     <LogOut className="h-4 w-4" />
                     <span className="ml-3">Logout</span>
                   </button>
